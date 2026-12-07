@@ -57,7 +57,7 @@ body {
   outline: none;
 }
 
-#app :is(button, input, select, summary, a):focus-visible {
+#app :is(button, input, select, textarea, summary, a, [tabindex]):focus-visible {
   outline: 3px solid var(--warning);
   outline-offset: 3px;
 }
@@ -169,7 +169,7 @@ body {
 }
 .tab-list {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(142px, 1fr));
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: 6px 6px 0 0;
@@ -234,6 +234,61 @@ body {
 .field { min-width: 0; }
 .field label { display: block; margin-bottom: .35rem; color: var(--text-dim); font-size: .68rem; font-weight: 600; }
 .field-hint { display: block; min-height: 1.1rem; margin-top: .3rem; color: var(--text-muted); font-size: .62rem; line-height: 1.35; }
+
+/* A programming exercise shares the lab's visual language, with a generous
+   editor and a readable transcript rather than another preselected tactic. */
+.student-worlds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.student-worlds > section { padding: 1rem; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-raised); }
+.student-worlds h3 { margin: .35rem 0 .5rem; font-family: var(--display); font-size: 1.35rem; }
+.student-worlds p:last-child { margin: 0; color: var(--text-dim); font-size: .75rem; line-height: 1.65; }
+.student-game-rule { margin: 1rem 0 1.25rem; color: var(--text-dim); font-size: .76rem; line-height: 1.7; }
+.student-controls { grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr) minmax(0, 1fr); }
+.student-contract { padding: .8rem 1rem; border-bottom: 1px solid var(--border); background: var(--bg-raised); }
+.student-contract h3 { margin: 0 0 .4rem; font-size: .88rem; }
+.student-contract p { margin: .35rem 0; color: var(--text-dim); font-size: .73rem; line-height: 1.6; }
+.student-editor { margin-top: 1.4rem; }
+.student-editor-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: .65rem; }
+.student-editor-heading .field { flex: 1; }
+.student-editor-heading label { color: var(--text); font-size: .82rem; }
+.student-editor-heading .action-btn { flex-shrink: 0; }
+#app textarea#student-code { display: block; width: 100%; min-height: 19rem; max-width: 100%; padding: 1rem; border: 1px solid var(--border-strong); border-radius: 5px; background: var(--bg); color: var(--text); font: 400 .84rem/1.75 var(--mono); resize: vertical; tab-size: 2; }
+#student-runtime-help { margin-block: .6rem 1rem; max-width: 100ch; line-height: 1.6; }
+.student-run-buttons { margin-block: .8rem 1.25rem; }
+.student-results { margin-top: 1rem; }
+.student-stat-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: .85rem; }
+.student-stat-pair span { display: block; color: var(--text-muted); font-size: .65rem; }
+.student-stat-pair strong { display: block; margin-top: .3rem; color: var(--text); font-size: clamp(1.3rem, 3vw, 2rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.student-interval, .student-comparison { margin: .85rem 0 0; color: var(--text-dim); font-size: .7rem; line-height: 1.6; }
+.student-stat-explanation { margin: 1rem 0 0; color: var(--text-muted); font-size: .69rem; line-height: 1.7; }
+.ledger.student-ledger { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.student-trace-section { margin-top: 1.5rem; }
+.student-trace-section > h3 { margin: 0; font-family: var(--display); font-size: 1.45rem; }
+.student-transcript { margin-top: .75rem; font-size: .73rem; line-height: 1.6; }
+.student-query { margin-top: .65rem; border: 1px solid var(--border); border-radius: 4px; padding: .8rem 1rem; background: var(--bg-raised); }
+.student-query h4 { margin: 0 0 .6rem; color: var(--text-dim); font-size: .7rem; }
+.student-query dl { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: .6rem; margin: 0; }
+.student-query dt { color: var(--text-muted); font-size: .67rem; }
+.student-query dd { margin: 0; min-width: 0; color: var(--text); }
+.student-query code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.student-worked > p, .student-classroom > p, .student-classroom li { color: var(--text-dim); font-size: .74rem; line-height: 1.75; }
+.student-classroom ol { padding-left: 1.4rem; }
+.student-classroom li { padding-left: .25rem; margin-bottom: .6rem; }
+.student-reference-code { max-width: 100%; padding: 1rem; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--text); font: .75rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.student-reference-code code { white-space: inherit; }
+#student-reference p + p { margin-top: .7rem; }
+@media (max-width: 800px) {
+  .student-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .student-controls .field:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .student-worlds, .student-controls { grid-template-columns: 1fr; }
+  .student-editor-heading { flex-direction: column; }
+  .student-editor-heading .action-btn { align-self: flex-start; }
+  #app textarea#student-code { min-height: 21rem; padding: .75rem; font-size: .75rem; }
+  .student-query dl { grid-template-columns: 1fr; gap: .25rem; }
+  .student-query dd + dt { margin-top: .6rem; }
+  .ledger.student-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 #app :is(select, input[type='number']) {
   width: 100%;
@@ -518,7 +573,7 @@ td { color: var(--text-dim); }
   .scope-heading h2,
   .scope-heading > p:last-child { grid-column: 1; grid-row: auto; }
   .exhibit-nav { top: 62px; }
-  .tab-list { grid-template-columns: repeat(8, minmax(142px, 1fr)); }
+  .tab-list { grid-template-columns: repeat(9, minmax(142px, 1fr)); }
   .experiment-panel { min-height: 640px; padding: 1rem; }
   .control-deck { grid-template-columns: 1fr; }
   .proof-controls .button-row { justify-content: flex-start; }

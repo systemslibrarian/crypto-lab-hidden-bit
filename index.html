@@ -15,20 +15,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Interactive security games, adjacent AES hybrids, and a bounded Goldreich-Levin hard-core-predicate reconstruction over real browser cryptography."
+      content="Write and test your own cryptographic adversary, measure real-versus-random advantage, and explore security games, adjacent AES hybrids, and hard-core predicates."
     />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Hidden Bit — crypto-lab" />
     <meta
       property="og:description"
-      content="Run security games over real browser cryptography, account for adjacent hybrid steps, and verify a bounded hard-core-predicate reconstruction."
+      content="Write an adversary for real-versus-random security games, compare experiments with your mathematical prediction, and explore cryptographic definitions."
     />
     <meta property="og:url" content="https://systemslibrarian.github.io/crypto-lab-hidden-bit/" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Hidden Bit — crypto-lab" />
     <meta
       name="twitter:description"
-      content="Run security games over real browser cryptography, account for adjacent hybrid steps, and verify a bounded hard-core-predicate reconstruction."
+      content="Write an adversary for real-versus-random security games, compare experiments with your mathematical prediction, and explore cryptographic definitions."
     />
     <link
       rel="icon"
@@ -107,10 +107,11 @@
       <div class="cl-hero">
         <div class="cl-hero-main">
           <h1 class="cl-hero-title">Hidden Bit</h1>
-          <p class="cl-hero-sub">Security games · Adjacent hybrids · Hard-core predicates</p>
+          <p class="cl-hero-sub">Security games · Student-written attacks · Adjacent hybrids</p>
           <p class="cl-hero-desc">
-            Run hidden-bit games over real primitives, account for each AES hybrid hop, and turn a stipulated inner-product predictor into an independently verified bounded preimage list.
+            Run hidden-bit games over real primitives, write your own distinguishing attack, and connect experimental results with a precise security definition. Explore adjacent hybrids and bounded hard-core-predicate reconstruction in the later exhibits.
           </p>
+          <p class="cl-hero-desc"><a href="#student-adversary">Write your own adversary →</a></p>
         </div>
         <aside class="cl-hero-why" aria-label="Why it matters">
           <span class="cl-hero-why-label">WHY IT MATTERS</span>
@@ -164,6 +165,9 @@
           <button class="tab-btn" role="tab" id="tab-tcr" aria-selected="false" aria-controls="panel-tcr" data-panel="tcr" tabindex="-1">
             <span>08</span> Target collisions
           </button>
+          <button class="tab-btn" role="tab" id="tab-student" aria-selected="false" aria-controls="student-adversary" data-panel="student" tabindex="-1">
+            <span>09</span> Write an adversary
+          </button>
         </div>
       </nav>
 
@@ -176,13 +180,14 @@
         <section id="panel-multi-key" class="experiment-panel" role="tabpanel" aria-labelledby="tab-multi-key" hidden></section>
         <section id="panel-hybrid-proof" class="experiment-panel" role="tabpanel" aria-labelledby="tab-hybrid-proof" hidden></section>
         <section id="panel-tcr" class="experiment-panel" role="tabpanel" aria-labelledby="tab-tcr" hidden></section>
+        <section id="student-adversary" class="experiment-panel" role="tabpanel" aria-labelledby="tab-student" hidden></section>
       </main>
 
       <section class="scope-band" aria-labelledby="scope-title">
         <div class="scope-heading">
           <p class="section-index">BOUNDARIES</p>
           <h2 id="scope-title">What this lab is, and is not</h2>
-          <p>Real browser cryptography inside faithfully sampled games. Not production crypto; session keys stay in memory and the interface deliberately exposes internals for teaching.</p>
+          <p>Real browser cryptography inside faithfully sampled games. Not production crypto; session keys stay in memory. Built-in exhibits expose internals for teaching, while the student-code interface reveals the hidden bit only after a committed guess.</p>
         </div>
         <div class="scope-columns">
           <div>
@@ -195,7 +200,7 @@
           </div>
           <div>
             <h3>What this is not</h3>
-            <p>No proof assistant or symbolic analysis; see <a href="https://systemslibrarian.github.io/crypto-lab-protocol-checker/">Protocol Checker</a>. No CCA1, NM-CPA, visitor-authored code, TLS or Signal claims, or deployed-system verdicts.</p>
+            <p>No proof assistant or symbolic analysis; see <a href="https://systemslibrarian.github.io/crypto-lab-protocol-checker/">Protocol Checker</a>. No CCA1, NM-CPA, TLS or Signal claims, or deployed-system verdicts. Exhibit 09 supports bounded student-written JavaScript against three defined real-versus-random games; it is a classroom experiment, not an exam security boundary.</p>
           </div>
           <div>
             <h3>Where KEMs fit</h3>
