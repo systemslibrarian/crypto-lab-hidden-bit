@@ -105,7 +105,7 @@ All 12 runtime browser tests and six wire-validation unit tests passed. Producti
 
 The canonical package remains at the **root of the Hidden Bit repository** for this pilot. Consumers install that root Git package, pinned to a full commit SHA, then use its exports `crypto-lab-hidden-bit/experiments` and `crypto-lab-hidden-bit/experiments/style.css`. npm is never asked to install a repository subdirectory.
 
-A clean AES Modes clone installed an immutable local Git snapshot using npm 11.19.1 and Node 24.22.3. Public module/CSS imports, TypeScript checking, a Vite build, three consumer tests, and an actual production Worker game passed. [Installation instructions and evidence](shared-package.md) distinguish this local check from the final public HTTPS pin verification.
+A clean AES Modes clone first installed an immutable local Git snapshot, then the public HTTPS root package at `f5b595746824a4528d687e3b0a01195f96e2f08b`, using npm 11.19.1 and Node 24.22.3. The full HTTPS pin is retained in the dependency and lockfile. A clean `npm ci`, public module/CSS imports, TypeScript checking, a Vite build, three consumer tests, and an actual production Worker run passed. The public consumer completed one diagnostic game and a ten-game fixture, with zero page errors or surviving frames. [Installation instructions and evidence](shared-package.md) record both checks.
 
 Package upgrades intentionally follow a Hidden Bit commit; consumers retain explicit immutable pins and do not follow main. A dedicated repository remains an option for later extraction. The package centrally owns the iframe, CSP, protocol, lifecycle, editor/controller, and statistics. Each lab owns its exact construction and private success check.
 

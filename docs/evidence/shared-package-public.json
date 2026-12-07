@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-07",
+  "node": "24.22.3",
+  "npm": "11.19.1",
+  "consumer": "clean AES Modes clone with a deterministic package integration fixture",
+  "dependency": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#f5b595746824a4528d687e3b0a01195f96e2f08b",
+  "lockfileRootMatches": true,
+  "lockfileResolvedMatches": true,
+  "publicGitInstall": "passed",
+  "npmCi": "passed",
+  "typecheck": "passed",
+  "productionBuild": "passed",
+  "consumerUnitTests": { "passed": 3, "failed": 0 },
+  "productionBrowser": {
+    "diagnosticGameCompleted": true,
+    "completed": 10,
+    "wins": 10,
+    "survivingFrames": 0,
+    "pageErrors": []
+  },
+  "scope": "Package installation, public exports, CSS, and isolated execution; not a cryptographic security claim."
+}

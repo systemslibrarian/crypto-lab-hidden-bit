@@ -59,4 +59,12 @@ The temporary snapshot excluded build output, dependencies, and private environm
 
 The three unit tests checked the public workspace/CSS import, typed byte-oracle values with strict result parsing, and known passing and failing outcomes. The browser smoke exercised the production bundle's worker creation and serialized wire validator. This deterministic fixture checks package integration; it is not evidence for any cryptographic claim.
 
-This check establishes that the root package works as an actual **local Git dependency**. A clean install using the final public HTTPS Git URL and published commit is a separate release check; it was not performed by this local verification. Nothing was published to a registry or new repository for this check.
+This check establishes that the root package works as an actual **local Git dependency**. Nothing was published to a registry or new repository for this check.
+
+## Public Git-install verification
+
+The same clean AES consumer subsequently installed the public root package at **`f5b595746824a4528d687e3b0a01195f96e2f08b`**. Both `package.json` and the lockfile retain the full `git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#f5b595746824a4528d687e3b0a01195f96e2f08b` URL. A fresh `npm ci`, TypeScript check, production build, and all three consumer tests passed.
+
+npm 11 initially shortened the command-line GitHub URL and chose an SSH URL in the lockfile. The declared dependency, root lock entry and resolved URL were normalized explicitly to HTTPS, preserving the full commit and package integrity, before running `npm ci`. This clean install preserved all three HTTPS fields.
+
+The production browser check then completed a single diagnostic game and a ten-game deterministic package fixture: ten completed wins, no page errors, and zero surviving sandbox iframes. [The public-package evidence](evidence/shared-package-public.json) records the exact pin and results. The fixture validates installation and execution, not a cryptographic security claim.

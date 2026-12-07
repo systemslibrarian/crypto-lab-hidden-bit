@@ -136,6 +136,12 @@ test('exposed-bit extension preserves the one-query prediction and runs eight or
   expect(reference.text).toContain('511/512');
   expect(reference.text).toContain('255/256');
   expect(reference.text).toContain('not an upper bound');
+  // The explanatory paragraph mentions the two-query strategy separately.
+  // Inspect the eight-query prediction field itself so a correct explanation
+  // cannot conceal a corrupted displayed prediction.
+  await expect(page.locator('#student-extension-values')).toHaveText(
+    'Theoretical success: 1 − 2⁻⁹ = 511/512. Normalized advantage: 1 − 2⁻⁸ = 255/256.',
+  );
   await page.locator('#student-load-extension').click();
   await page.locator('#student-step').click();
   await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step');
