@@ -154,7 +154,20 @@
 .student-workspace .student-worlds p:last-child { margin: 0; color: var(--student-text-dim); font-size: .75rem; line-height: 1.65; }
 .student-workspace .student-game-rule { margin: 1rem 0 1.25rem; color: var(--student-text-dim); font-size: .76rem; line-height: 1.7; }
 .student-workspace .student-practice-note { margin: -.25rem 0 1.25rem; color: var(--student-text-dim); font-size: .7rem; line-height: 1.7; }
-.student-workspace .student-controls { grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr) minmax(0, 1fr); }
+.student-workspace .student-controls {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr) minmax(0, 1fr);
+  align-items: start;
+  row-gap: .35rem;
+}
+.student-workspace .student-controls > .field {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  row-gap: .35rem;
+}
+.student-workspace .student-controls > .field > label { align-self: end; margin: 0; }
+.student-workspace .student-controls .field-hint { margin: 0; }
+.student-workspace .student-controls :is(select, input[type='number']) { height: 2.7rem; }
 .student-workspace .student-contract { padding: .8rem 1rem; border-bottom: 1px solid var(--student-border); background: var(--student-bg-raised); }
 .student-workspace .student-contract h3 { margin: 0 0 .4rem; font-size: .88rem; }
 .student-workspace .student-contract p { margin: .35rem 0; color: var(--student-text-dim); font-size: .73rem; line-height: 1.6; }
@@ -198,6 +211,10 @@
 @media (max-width: 560px) {
 .student-workspace .student-worlds,
 .student-workspace .student-controls { grid-template-columns: 1fr; }
+.student-workspace .student-controls > .field { display: block; grid-row: auto; }
+.student-workspace .student-controls > .field + .field { margin-top: .75rem; }
+.student-workspace .student-controls > .field > label { margin-bottom: .35rem; }
+.student-workspace .student-controls .field-hint { margin-top: .3rem; }
 .student-workspace .student-editor-heading { flex-direction: column; }
 .student-workspace .student-editor-heading .action-btn { align-self: flex-start; }
 .student-workspace textarea#student-code { min-height: 21rem; padding: .75rem; font-size: .75rem; }
