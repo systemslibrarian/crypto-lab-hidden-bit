@@ -1,3 +1,5 @@
+@import './experiments/style.css';
+
 :root {
   --accent: #e4572e;
   --accent-hover: #ff7650;
@@ -57,7 +59,7 @@ body {
   outline: none;
 }
 
-#app :is(button, input, select, summary, a):focus-visible {
+#app :is(button, input, select, textarea, summary, a, [tabindex]):focus-visible {
   outline: 3px solid var(--warning);
   outline-offset: 3px;
 }
@@ -169,7 +171,7 @@ body {
 }
 .tab-list {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(142px, 1fr));
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: 6px 6px 0 0;
@@ -518,7 +520,7 @@ td { color: var(--text-dim); }
   .scope-heading h2,
   .scope-heading > p:last-child { grid-column: 1; grid-row: auto; }
   .exhibit-nav { top: 62px; }
-  .tab-list { grid-template-columns: repeat(8, minmax(142px, 1fr)); }
+  .tab-list { grid-template-columns: repeat(9, minmax(142px, 1fr)); }
   .experiment-panel { min-height: 640px; padding: 1rem; }
   .control-deck { grid-template-columns: 1fr; }
   .proof-controls .button-row { justify-content: flex-start; }

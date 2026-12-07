@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-07T15:32:22.429Z",
+  "selected": [
+    "inverted-checker",
+    "previous-game-bit",
+    "fixed-world-one",
+    "reused-world-bit",
+    "reused-aes-key",
+    "reused-toy-permutation",
+    "random-world-encrypts",
+    "toy-random-full-bytes",
+    "reused-random-reply",
+    "null-control-leaks-real",
+    "error-batch-reports-estimate",
+    "error-games-dropped"
+  ],
+  "allKilled": true,
+  "records": [
+    {
+      "id": "inverted-checker",
+      "description": "Invert the scorer's equality test.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "scores each committed guess against that game hidden bit"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/game/real-random.ts": {
+          "before": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234",
+          "mutated": "376e3d950c41ea58737efb9cf7f696ecb6f4c3ab8a2f559faa556dca43402d3f",
+          "restored": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "        won: guess === bit,",
+          "replace": "        won: guess !== bit,"
+        }
+      ],
+      "assertionFailure": "AssertionError: the checker truth table uses the current committed bit: expected false to be true // Object.is equality\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/src/game/student-evidence.test.ts:97:84\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
+    },
+    {
+      "id": "previous-game-bit",
+      "description": "Score with the preceding game's challenge bit.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "scores each committed guess against that game hidden bit"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/game/real-random.ts": {
+          "before": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234",
+          "mutated": "1924b6e77383770edb4485fb1dbcd8ff3205c7c9be1508541d2379fb6f951fce",
+          "restored": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "type EntropySource = (length: number) => Uint8Array;",
+          "replace": "type EntropySource = (length: number) => Uint8Array;\nlet checkerMutationPreviousBit: Bit = 0;"
+        },
+        {
+          "file": "src/game/real-random.ts",
+          "find": "  const bit = (random(1)[0]! & 1) as Bit;",
+          "replace": "  const bit = (random(1)[0]! & 1) as Bit;\n  const previousBit = checkerMutationPreviousBit;\n  checkerMutationPreviousBit = bit;"
+        },
+        {
+          "file": "src/game/real-random.ts",
+          "find": "        won: guess === bit,",
+          "replace": "        won: guess === previousBit,"
+        }
+      ],
+      "assertionFailure": "AssertionError: the checker truth table uses the current committed bit: expected true to be false // Object.is equality\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/src/game/student-evidence.test.ts:97:84\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
+    },
+    {
+      "id": "fixed-world-one",
+      "description": "Force every world to one while preserving the entropy draw.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "fresh trials consume the scheduled challenge bits independently"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/game/real-random.ts": {
+          "before": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234",
+          "mutated": "3ae49a6960ecb28e2d3c92c669e6db39afa581331e5d4f8a42b98187b5e22d18",
+          "restored": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "  const bit = (random(1)[0]! & 1) as Bit;",
+          "replace": "  const bit = ((random(1)[0]! & 0) | 1) as Bit;"
+        }
+      ],
+      "assertionFailure": "AssertionError: no challenge bit is fixed or carried into the next game: expected [ 1, 1, 1, 1, 1, 1, 1, 1 ] to deeply equal [ 1, +0, +0, 1, +0, 1, 1, +0 ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/src/game/student-evidence.test.ts:106:79\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
+    },
+    {
+      "id": "reused-world-bit",
+      "description": "Cache the first challenge bit and reuse it in later games.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "fresh trials consume the scheduled challenge bits independently"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/game/real-random.ts": {
+          "before": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234",
+          "mutated": "1668bc8416d448d8f520b9c573b6b5eadcb27430f72727f0fe8429856990c70b",
+          "restored": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "type EntropySource = (length: number) => Uint8Array;",
+          "replace": "type EntropySource = (length: number) => Uint8Array;\nlet checkerMutationBit: Bit | undefined;"
+        },
+        {
+          "file": "src/game/real-random.ts",
+          "find": "  const bit = (random(1)[0]! & 1) as Bit;",
+          "replace": "  const sampledBit = (random(1)[0]! & 1) as Bit;\n  const bit = checkerMutationBit ??= sampledBit;"
+        }
+      ],
+      "assertionFailure": "AssertionError: no challenge bit is fixed or carried into the next game: expected [ 1, 1, 1, 1, 1, 1, 1, 1 ] to deeply equal [ 1, +0, +0, 1, +0, 1, 1, +0 ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/src/game/student-evidence.test.ts:106:79\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
+    },
+    {
+      "id": "reused-aes-key",
+      "description": "Cache the first sampled key and reuse it in later games.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "fresh AES keys produce independent standard ciphertexts while each game retains its key"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/game/real-random.ts": {
+          "before": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234",
+          "mutated": "566c948cc221726d91aab165050bfdfe31c9f34c1c7cf1f05631a587bd71c3be",
+          "restored": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "type EntropySource = (length: number) => Uint8Array;",
+          "replace": "type EntropySource = (length: number) => Uint8Array;\nlet checkerMutationKey: Uint8Array | undefined;"
+        },
+        {
+          "file": "src/game/real-random.ts",
+          "find": "  const key = random(exercise === 'aes-ecb' ? 16 : 1);",
+          "replace": "  const sampledKey = random(exercise === 'aes-ecb' ? 16 : 1);\n  const key = checkerMutationKey ??= sampledKey;"
+        }
+      ],
+      "assertionFailure": "AssertionError: each game uses its own scheduled AES key, checked with Node/OpenSSL: expected [ …(4) ] to deeply equal [ …(4) ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/src/game/student-evidence.test.ts:145:91\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "reused-toy-permutation",
+      "description": "Cache the first toy permutation and reuse it in later games.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "fresh toy permutations retain known independent mappings inside each game"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/game/real-random.ts": {
+          "before": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234",
+          "mutated": "cc95b6dca8804108044669fff900562268bc589d01644b18a79609c22fe55dd4",
+          "restored": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "type EntropySource = (length: number) => Uint8Array;",
+          "replace": "type EntropySource = (length: number) => Uint8Array;\nlet checkerMutationPermutation: Uint8Array | undefined;"
+        },
+        {
+          "file": "src/game/real-random.ts",
+          "find": "  const permutation = exercise === 'toy-ecb' ? toyPermutation(random) : undefined;",
+          "replace": "  const sampledPermutation = exercise === 'toy-ecb' ? toyPermutation(random) : undefined;\n  const permutation = sampledPermutation ? (checkerMutationPermutation ??= sampledPermutation) : undefined;"
+        }
+      ],
+      "assertionFailure": "AssertionError: expected [ 1, 1, +0 ] to deeply equal [ +0, +0, 15 ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/src/game/student-evidence.test.ts:161:51\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "random-world-encrypts",
+      "description": "Return real encryption in the random world.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "random world returns the scheduled fresh strings on repeated queries"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/game/real-random.ts": {
+          "before": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234",
+          "mutated": "4908350dce1689cb1bf48e97561d53ef41b486757f66eb16fd290acd3e021760",
+          "restored": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "        const output = bit === 1 ? real : fake;",
+          "replace": "        const output = bit === 1 ? real : real;"
+        }
+      ],
+      "assertionFailure": "AssertionError: the random world neither encrypts nor reuses an earlier random answer: expected [ …(3) ] to deeply equal [ …(3) ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/src/game/student-evidence.test.ts:173:93\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "toy-random-full-bytes",
+      "description": "Remove the four-bit restriction from random toy replies.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "toy responses preserve four-bit support and exact reference and inverse probabilities"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/game/real-random.ts": {
+          "before": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234",
+          "mutated": "898a1abfcd70693e029173424defdd15bbe95dcbd396c9b650e329bb95af7e94",
+          "restored": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "fake[i] = fake[i]! & 15;",
+          "replace": "fake[i] = fake[i]!;"
+        }
+      ],
+      "assertionFailure": "AssertionError: each array element represents exactly one four-bit block: expected [ 128, 224 ] to deeply equal [ +0, +0 ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/src/game/student-evidence.test.ts:186:103\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "reused-random-reply",
+      "description": "Cache the first random response inside a game.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "random world returns the scheduled fresh strings on repeated queries"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/game/real-random.ts": {
+          "before": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234",
+          "mutated": "f481a999ac4a2b33b40c091e2d84fcd83a3939ff26dbc02b1157322c03e88213",
+          "restored": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "  const queries: RealRandomQuery[] = [];",
+          "replace": "  const queries: RealRandomQuery[] = [];\n  let checkerMutationReply: Uint8Array | undefined;"
+        },
+        {
+          "file": "src/game/real-random.ts",
+          "find": "        const fake = random(input.length);",
+          "replace": "        const fake = checkerMutationReply ??= random(input.length);"
+        }
+      ],
+      "assertionFailure": "AssertionError: the random world neither encrypts nor reuses an earlier random answer: expected [ …(3) ] to deeply equal [ …(3) ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/src/game/student-evidence.test.ts:173:93\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "null-control-leaks-real",
+      "description": "Accidentally keep the real construction in the control's real world.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "null control exposes identical values shapes and entropy work in both worlds"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/game/real-random.ts": {
+          "before": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234",
+          "mutated": "ac5eadda766b8f63a31881bf3dd028c79ff03e30c5c034c9d835a488e31d7df7",
+          "restored": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "        if (uniformReal) {",
+          "replace": "        if (uniformReal && bit === 0) {"
+        }
+      ],
+      "assertionFailure": "AssertionError: aes-ecb null transcript does not disclose the hidden bit: expected { …(11) } to deeply equal { …(11) }\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/src/game/student-evidence.test.ts:315:94\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "error-batch-reports-estimate",
+      "description": "Report a selected-sample estimate despite an aborted/error batch.",
+      "owner": {
+        "kind": "browser",
+        "file": "e2e/student-review.spec.ts",
+        "title": "abstention, invalid queries and timeouts invalidate the whole fixed batch"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": true,
+      "sourceHashes": {
+        "src/experiments/workspace.ts": {
+          "before": "d8d959ce3f1c6b78a3471bd5c592c4fc48cee9881b14431301c4aa3a203658c6",
+          "mutated": "3bfa1046185250811ce0381050c55c9c9fe1e612a036b40c5b0fbfcc63093f6b",
+          "restored": "d8d959ce3f1c6b78a3471bd5c592c4fc48cee9881b14431301c4aa3a203658c6"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/experiments/workspace.ts",
+          "find": "    const hasEstimate = state === 'complete' && result.completed >= 10 && result.errors === 0 && result.interrupted === 0;",
+          "replace": "    const hasEstimate = result.completed >= 10;"
+        }
+      ],
+      "assertionFailure": "Error: abstention must invalidate the entire requested 1000-game batch\n\nexpect(received).toContain(expected) // indexOf\n\nExpected substring: \"No batch estimate\"\nReceived string:    \"Success rate100.00%Signed advantage1.0000 Wilson 95% interval for advantage: 0.6777 to 1.0000 Compare this estimate and interval with your own calculation. A sample is not a proof.\"\n\n  64 |     await expect(page.locator('#student-attempted')).toHaveText('21');\n  65 |     const estimate = await readClaim(page, 'student-estimate');\n> 66 |     expect(estimate.text, 'abstention must invalidate the entire requested 1000-game batch').toContain('No batch estimate');\n     |                                                                                              ^\n  67 |     await expect(page.locator('#student-success')).toHaveText('—');\n  68 |     await expect(page.locator('#student-advantage')).toHaveText('—');\n  69 |     await expect(page.locator('#student-interval')).not.toHaveAttribute('data-low');\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/e2e/student-review.spec.ts:66:94"
+    },
+    {
+      "id": "error-games-dropped",
+      "description": "Drop failed games from the displayed error ledger.",
+      "owner": {
+        "kind": "browser",
+        "file": "e2e/student-review.spec.ts",
+        "title": "abstention, invalid queries and timeouts invalidate the whole fixed batch"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": true,
+      "sourceHashes": {
+        "src/experiments/workspace.ts": {
+          "before": "d8d959ce3f1c6b78a3471bd5c592c4fc48cee9881b14431301c4aa3a203658c6",
+          "mutated": "69525258ee9eef31034e0b86fc2a5a6a4d8261d3f53273877843745ac16439fc",
+          "restored": "d8d959ce3f1c6b78a3471bd5c592c4fc48cee9881b14431301c4aa3a203658c6"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/experiments/workspace.ts",
+          "find": "        if (inTrial) result.errors += 1;",
+          "replace": "        if (inTrial) result.errors += 0;"
+        }
+      ],
+      "assertionFailure": "Error: expect(locator).toHaveText(expected) failed\n\nLocator:  locator('#student-errors')\nExpected: \"1\"\nReceived: \"0\"\nTimeout:  20000ms\n\nCall log:\n  - Expect \"toHaveText\" locator('#student-errors') with timeout 20000ms\n  - waiting for locator('#student-errors')\n    43 × locator resolved to <strong id=\"student-errors\">0</strong>\n       - unexpected value \"0\"\n\n\n  61 |     await expect(page.locator('#student-completed')).toHaveText('20');\n  62 |     await expect(page.locator('#student-wins')).toHaveText('20');\n> 63 |     await expect(page.locator('#student-errors')).toHaveText('1');\n     |                                                   ^\n  64 |     await expect(page.locator('#student-attempted')).toHaveText('21');\n  65 |     const estimate = await readClaim(page, 'student-estimate');\n  66 |     expect(estimate.text, 'abstention must invalidate the entire requested 1000-game batch').toContain('No batch estimate');\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-hidden-bit/e2e/student-review.spec.ts:63:51"
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-12-07",
+  "source": "src/game/student-evidence.test.ts",
+  "test": "seeded independent null samples retain their fixed counts and uncertainty",
+  "command": "npx vitest run src/game/student-evidence.test.ts --reporter=dot",
+  "seed": "hidden-bit-review-null-2026-12-07-v1",
+  "sampling": "SHA-256 counter streams separately named for each probe's worlds, oracle entropy and attacker coins. The null challenger samples distinct independent candidate replies. The seed was specified before observing results and was not retried.",
+  "confusionRows": [
+    "world 0",
+    "world 1"
+  ],
+  "confusionColumns": [
+    "guess 0",
+    "guess 1"
+  ],
+  "intervalMetric": "signed normalized advantage, 2 * successRate - 1",
+  "results": [
+    {
+      "attack": "always-zero",
+      "wins": 500,
+      "confusion": [
+        [
+          500,
+          0
+        ],
+        [
+          500,
+          0
+        ]
+      ],
+      "signedAdvantage": 0,
+      "wilson95": [
+        -0.061860799,
+        0.061860799
+      ],
+      "trials": 1000,
+      "completed": 1000,
+      "errors": 0,
+      "successRate": 0.5
+    },
+    {
+      "attack": "always-one",
+      "wins": 506,
+      "confusion": [
+        [
+          0,
+          494
+        ],
+        [
+          0,
+          506
+        ]
+      ],
+      "signedAdvantage": 0.012,
+      "wilson95": [
+        -0.049902283,
+        0.073810441
+      ],
+      "trials": 1000,
+      "completed": 1000,
+      "errors": 0,
+      "successRate": 0.506
+    },
+    {
+      "attack": "independent-coin",
+      "wins": 524,
+      "confusion": [
+        [
+          250,
+          228
+        ],
+        [
+          248,
+          274
+        ]
+      ],
+      "signedAdvantage": 0.048,
+      "wilson95": [
+        -0.013973452,
+        0.109606083
+      ],
+      "trials": 1000,
+      "completed": 1000,
+      "errors": 0,
+      "successRate": 0.524
+    },
+    {
+      "attack": "shape-and-repeat",
+      "wins": 484,
+      "confusion": [
+        [
+          482,
+          1
+        ],
+        [
+          515,
+          2
+        ]
+      ],
+      "signedAdvantage": -0.032,
+      "wilson95": [
+        -0.093706783,
+        0.029951696
+      ],
+      "trials": 1000,
+      "completed": 1000,
+      "errors": 0,
+      "successRate": 0.484
+    },
+    {
+      "attack": "toy-repeated-blocks",
+      "wins": 524,
+      "confusion": [
+        [
+          485,
+          34
+        ],
+        [
+          442,
+          39
+        ]
+      ],
+      "signedAdvantage": 0.048,
+      "wilson95": [
+        -0.013973452,
+        0.109606083
+      ],
+      "trials": 1000,
+      "completed": 1000,
+      "errors": 0,
+      "successRate": 0.524
+    },
+    {
+      "attack": "exposed-low-bit",
+      "wins": 519,
+      "confusion": [
+        [
+          265,
+          225
+        ],
+        [
+          256,
+          254
+        ]
+      ],
+      "signedAdvantage": 0.038,
+      "wilson95": [
+        -0.023961707,
+        0.099670874
+      ],
+      "trials": 1000,
+      "completed": 1000,
+      "errors": 0,
+      "successRate": 0.519
+    },
+    {
+      "attack": "aes-repeated-blocks",
+      "wins": 513,
+      "confusion": [
+        [
+          513,
+          0
+        ],
+        [
+          487,
+          0
+        ]
+      ],
+      "signedAdvantage": 0.026,
+      "wilson95": [
+        -0.035939463,
+        0.087740471
+      ],
+      "trials": 1000,
+      "completed": 1000,
+      "errors": 0,
+      "successRate": 0.513
+    }
+  ],
+  "interpretation": "All seven intervals in this particular fixed fixture contain zero. This is deterministic regression evidence, not a requirement that every future 95% null interval cover zero, a formal cryptographic security proof, or a browser timing-resistance guarantee.",
+  "additionalStructuralEvidence": "Separate tests compare coupled transcripts, exhaustive distinct-candidate byte distributions, diagnostics, entropy draw lengths and actual AES-ECB encrypt invocations in both worlds. Ordinary and null AES games each invoke encrypt with message lengths [16,32], while calling the original cryptographic implementation."
+}

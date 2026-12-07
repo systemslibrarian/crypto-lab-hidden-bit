@@ -99,6 +99,16 @@ jobs:
       # assertion rather than a build error, a blank page or a timeout.
       - name: Verdict mutation sweep
         run: npm run test:mutations
+      - name: Challenger and statistical-accounting mutation gate
+        run: npm run test:mutations:challenger
+      - name: Preserve challenger mutation evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: challenger-mutation-evidence-${{ github.sha }}
+          path: test-results/challenger-mutations.json
+          if-no-files-found: error
+          retention-days: 30
 
   deploy:
     needs: [build, verdict-coverage]

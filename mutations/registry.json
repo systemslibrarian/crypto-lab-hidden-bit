@@ -45,11 +45,148 @@
   "port": 4667,
   "mutations": [
     {
+      "id": "student-batch-history-erased",
+      "marker": "student-batches",
+      "family": "claim",
+      "file": "src/experiments/workspace.ts",
+      "find": "const history = batches.get(versionKey()) ?? emptyHistory();",
+      "replace": "const history = emptyHistory();",
+      "spec": "e2e/student-review.spec.ts",
+      "grep": "batch history survives settings changes and returning to the same code and construction",
+      "why": "Erases recorded repeated attempts; a two-batch workflow independently checks retained history across edits and construction changes."
+    },
+    {
+      "id": "student-world-guesses-swapped",
+      "marker": "student-world-counts",
+      "family": "claim",
+      "file": "src/experiments/workspace.ts",
+      "find": "textContent = String(result.worlds[bit][guess]);",
+      "replace": "textContent = String(result.worlds[bit][1 - guess]);",
+      "spec": "e2e/student-review.spec.ts",
+      "grep": "per-world table independently accounts for both constant guesses and conditional gap",
+      "why": "Swaps the two guess columns within each world. Constant-guess programs on a fixed balanced bit schedule independently check all four cells, both denominators and the conditional gap."
+    },
+    {
+      "id": "student-extension-wrong-prediction",
+      "marker": "student-reference",
+      "family": "claim",
+      "file": "src/ui/student.ts",
+      "find": "prediction: 'Theoretical success: 1 − 2⁻⁹ = 511/512. Normalized advantage: 1 − 2⁻⁸ = 255/256.',",
+      "replace": "prediction: 'Theoretical success: 1/2. Normalized advantage: 0.',",
+      "spec": "e2e/student-review.spec.ts",
+      "grep": "exposed-bit extension preserves the one-query prediction and runs eight oracle queries",
+      "why": "Corrupts the separately labelled multi-query prediction; the test preserves one-query values and checks the extension against independent exhaustive counts."
+    },
+    {
+      "id": "student-contract-wrong-lengths",
+      "marker": "student-contract",
+      "family": "claim",
+      "file": "src/experiments/workspace.ts",
+      "find": "textContent = exercise.inputHint;",
+      "replace": "textContent = 'Incorrect oracle input contract.';",
+      "spec": "e2e/student.spec.ts",
+      "grep": "student exact game contract and public predictions follow the selected construction",
+      "why": "Disconnects the displayed admissible inputs from each game; the test checks all three independently specified contracts."
+    },
+    {
+      "id": "student-reference-wrong-probability",
+      "marker": "student-reference",
+      "family": "claim",
+      "file": "src/ui/student.ts",
+      "find": "`Theoretical success: ${exercise.referenceSuccess}. Normalized advantage: ${exercise.referenceAdvantage}.`",
+      "replace": "'Theoretical success: 0. Normalized advantage: 0.'",
+      "spec": "e2e/student.spec.ts",
+      "grep": "student exact game contract and public predictions follow the selected construction",
+      "why": "Pins the public worked-attack predictions to wrong values; the test checks AES's exact symbolic terms and both exactly counted toy probabilities."
+    },
+    {
+      "id": "student-ledger-extra-attempt",
+      "marker": "student-ledger",
+      "family": "claim",
+      "file": "src/experiments/workspace.ts",
+      "find": "      attempted: result.attempted,\n    };",
+      "replace": "      attempted: result.attempted + 1,\n    };",
+      "spec": "e2e/student.spec.ts",
+      "grep": "student completed ledger and interval match independent trial accounting",
+      "why": "Adds an unperformed trial to the displayed ledger; the independent twenty-game fixture checks every count."
+    },
+    {
+      "id": "student-estimate-zero-rate",
+      "marker": "student-estimate",
+      "family": "claim",
+      "file": "src/experiments/workspace.ts",
+      "find": "const rate = result.wins / result.completed;",
+      "replace": "const rate = 0;",
+      "spec": "e2e/student.spec.ts",
+      "grep": "student completed ledger and interval match independent trial accounting",
+      "why": "Disconnects the success-rate display from actual trials; the repeated-block attack in the forced real-world test fixture wins every game."
+    },
+    {
+      "id": "student-state-false-failure",
+      "marker": "student-state",
+      "family": "verdict",
+      "asserts": [
+        {
+          "text": "ONE GAME COMPLETED",
+          "state": "neutral"
+        },
+        {
+          "text": "ONE GAME COMPLETED",
+          "state": "neutral"
+        },
+        {
+          "text": "BATCH COMPLETE",
+          "state": "neutral"
+        }
+      ],
+      "file": "src/experiments/workspace.ts",
+      "find": "setState('complete', 'BATCH COMPLETE',",
+      "replace": "setState('complete', 'RUN DID NOT COMPLETE',",
+      "spec": "e2e/student.spec.ts",
+      "grep": "student state and last-game verdict follow the committed guess",
+      "why": "Makes a completed batch claim failure. The test separately checks the two single-game states and the completed batch's rendered verdict."
+    },
+    {
+      "id": "student-trial-inverted-guess",
+      "marker": "student-trial",
+      "family": "verdict",
+      "asserts": [
+        {
+          "text": "GUESS MATCHED THE WORLD",
+          "state": "neutral"
+        },
+        {
+          "text": "GUESS DID NOT MATCH",
+          "state": "neutral"
+        }
+      ],
+      "file": "src/ui/student.ts",
+      "find": "title: trace.won ? 'GUESS MATCHED THE WORLD' : 'GUESS DID NOT MATCH',",
+      "replace": "title: !trace.won ? 'GUESS MATCHED THE WORLD' : 'GUESS DID NOT MATCH',",
+      "spec": "e2e/student.spec.ts",
+      "grep": "student state and last-game verdict follow the committed guess",
+      "why": "Reverses the report of whether the committed guess matched the hidden world; fixed world and opposing student programs exercise both branches."
+    },
+    {
+      "id": "student-transcript-query-number",
+      "marker": "student-trace",
+      "family": "claim",
+      "file": "src/experiments/workspace.ts",
+      "find": "Query ${index + 1}",
+      "replace": "Query ${index + 2}",
+      "spec": "e2e/student.spec.ts",
+      "grep": "student transcript preserves the submitted queries and their order",
+      "why": "Misnumbers the transcript so the first displayed response no longer belongs to query one. The test checks both queries, their inputs, and fixed expected permutation outputs."
+    },
+    {
       "id": "kat-vector",
       "marker": "kat",
       "family": "verdict",
       "asserts": [
-        { "text": "Instruments agree", "state": "pass" }
+        {
+          "text": "Instruments agree",
+          "state": "pass"
+        }
       ],
       "file": "src/kats.ts",
       "find": "const aesExpected = '69c4e0d86a7b0430d8cdb78070b4c55a';",
@@ -64,7 +201,10 @@
       "marker": "cpa",
       "family": "verdict",
       "asserts": [
-        { "text": "BROKEN: ADVANTAGE", "state": "alarm" }
+        {
+          "text": "BROKEN: ADVANTAGE",
+          "state": "alarm"
+        }
       ],
       "file": "src/ui/cpa.ts",
       "find": "      } else if (estimate.low > 0) {",
@@ -78,7 +218,10 @@
       "marker": "cpa-negative",
       "family": "verdict",
       "asserts": [
-        { "text": "NO ADVANTAGE FOUND BY THESE ADVERSARIES — AND THE SCHEME IS BROKEN", "state": "alarm" }
+        {
+          "text": "NO ADVANTAGE FOUND BY THESE ADVERSARIES — AND THE SCHEME IS BROKEN",
+          "state": "alarm"
+        }
       ],
       "file": "src/ui/cpa.ts",
       "find": "      const promoted = flatlines.has('random') && flatlines.has('reencrypt');",
@@ -105,8 +248,14 @@
       "marker": "cca-boundary",
       "family": "verdict",
       "asserts": [
-        { "text": "EXACT CHALLENGE REFUSED", "state": "pass" },
-        { "text": "EXACT CHALLENGE REFUSED", "state": "pass" }
+        {
+          "text": "EXACT CHALLENGE REFUSED",
+          "state": "pass"
+        },
+        {
+          "text": "EXACT CHALLENGE REFUSED",
+          "state": "pass"
+        }
       ],
       "file": "src/game/cca.ts",
       "find": "        exactChallengeRejected = error instanceof ExactChallengeError;",
@@ -121,7 +270,10 @@
       "marker": "cca",
       "family": "verdict",
       "asserts": [
-        { "text": "BROKEN: ADVANTAGE", "state": "alarm" }
+        {
+          "text": "BROKEN: ADVANTAGE",
+          "state": "alarm"
+        }
       ],
       "file": "src/ui/cca.ts",
       "find": "    if (result.interval[0] > 0) {",
@@ -135,8 +287,14 @@
       "marker": "forgery",
       "family": "verdict",
       "asserts": [
-        { "text": "FORGED:", "state": "alarm" },
-        { "text": "REJECTED", "state": "pass" }
+        {
+          "text": "FORGED:",
+          "state": "alarm"
+        },
+        {
+          "text": "REJECTED",
+          "state": "pass"
+        }
       ],
       "file": "src/ui/forgery.ts",
       "find": "      if (result.alarm) {",
@@ -150,7 +308,10 @@
       "marker": "forgery-plain",
       "family": "verdict",
       "asserts": [
-        { "text": "PLAIN VERIFIER: ACCEPTED", "state": "alarm" }
+        {
+          "text": "PLAIN VERIFIER: ACCEPTED",
+          "state": "alarm"
+        }
       ],
       "file": "src/schemes/ecdsa.ts",
       "find": "    prehash: true,\n    lowS: false,\n    format: 'compact',\n  });",
@@ -164,7 +325,10 @@
       "marker": "forgery-lows",
       "family": "verdict",
       "asserts": [
-        { "text": "LOW-S VERIFIER: REJECTED", "state": "pass" }
+        {
+          "text": "LOW-S VERIFIER: REJECTED",
+          "state": "pass"
+        }
       ],
       "file": "src/schemes/ecdsa.ts",
       "find": "  return secp256k1.verify(signature, message, publicKey);",
@@ -178,7 +342,10 @@
       "marker": "switching",
       "family": "verdict",
       "asserts": [
-        { "text": "ALL MEASURED POINTS STAY WITHIN BOUND", "state": "pass" }
+        {
+          "text": "ALL MEASURED POINTS STAY WITHIN BOUND",
+          "state": "pass"
+        }
       ],
       "file": "src/prf/switching.ts",
       "find": "    withinTolerance: estimate.estimate <= bound + tolerance,",
@@ -192,7 +359,10 @@
       "marker": "reduction",
       "family": "verdict",
       "asserts": [
-        { "text": "PRESERVES THE EXPECTED FACTOR", "state": "pass" }
+        {
+          "text": "PRESERVES THE EXPECTED FACTOR",
+          "state": "pass"
+        }
       ],
       "file": "src/reduction/ddh.ts",
       "find": "    relationHolds: Math.abs(bAdvantage - expectedB) <= relationTolerance,",
@@ -439,7 +609,10 @@
       "marker": "hybrid-proof",
       "family": "verdict",
       "asserts": [
-        { "text": "ALL FIVE ADJACENT HOPS CLASSIFIED", "state": "pass" }
+        {
+          "text": "ALL FIVE ADJACENT HOPS CLASSIFIED",
+          "state": "pass"
+        }
       ],
       "file": "src/ui/hybridProof.ts",
       "find": "      const complete = ledger.through === 'H5';",
@@ -453,7 +626,10 @@
       "marker": "hardcore-proof",
       "family": "verdict",
       "asserts": [
-        { "text": "VERIFIED PREIMAGE FOUND", "state": "pass" }
+        {
+          "text": "VERIFIED PREIMAGE FOUND",
+          "state": "pass"
+        }
       ],
       "file": "src/ui/hybridProof.ts",
       "find": "      const recovered = result.status === 'recovered';",
@@ -473,202 +649,247 @@
       "grep": "GGM tree follows independent AES branches",
       "why": "Makes both AES expansion blocks identical; the browser claim must disagree with independently evaluated AES-ECB for the chosen leaf."
     },
-  {
-    "id": "tcr-win-inverted",
-    "marker": "tcr-game",
-    "family": "verdict",
-    "asserts": [ { "text": "TARGET COLLISION", "state": "alarm" }, { "text": "NO TARGET COLLISION", "state": "pass" } ],
-    "file": "src/game/tcr.ts",
-    "find": "  return familyHash(state.family, state.key, state.partner) === familyHash(state.family, state.key, state.target);",
-    "replace": "  return familyHash(state.family, state.key, state.partner) !== familyHash(state.family, state.key, state.target);",
-    "spec": "e2e/verdicts.spec.ts",
-    "grep": "target-collision verdict follows the machine outcome",
-    "why": "Inverts the target-before-key equality check, so the replayed key-0x00 collision reports NO TARGET COLLISION. The learner result calls this same machine predicate, and the pinned verdict fails inside the marker's own test."
-  },
-  {
-    "id": "tcr-loss-claims-the-definition-held",
-    "marker": "tcr-game",
-    "family": "verdict",
-    "asserts": [ { "text": "TARGET COLLISION", "state": "alarm" }, { "text": "NO TARGET COLLISION", "state": "pass" } ],
-    "file": "src/ui/tcr.ts",
-    "find": "The selected adversary lost this trial; one loss does not establish target collision resistance.",
-    "replace": "The definition held this game.",
-    "spec": "e2e/verdicts.spec.ts",
-    "grep": "target-collision verdict follows the machine outcome",
-    "why": "Restores the invalid inference from one adversary's one loss to security of the definition; the owning verdict test rejects that overclaim."
-  },
-  {
-    "id": "tcr-forfeit-counted-as-win",
-    "marker": "tcr-game",
-    "family": "verdict",
-    "asserts": [ { "text": "TARGET COLLISION", "state": "alarm" }, { "text": "NO TARGET COLLISION", "state": "pass" } ],
-    "file": "src/game/tcr.ts",
-    "find": "  if (state.partner === null) return false;",
-    "replace": "  if (state.partner === null) return true;",
-    "spec": "e2e/verdicts.spec.ts",
-    "grep": "target-collision verdict follows the machine outcome",
-    "why": "Turns the explicit no-answer terminal action into a win even though no partner exists. The learner result derives from the shared machine predicate, so the owning test's forfeit branch must change from NO TARGET COLLISION and the pinned verdict fails."
-  },
-  {
-    "id": "cr-shift-dropped",
-    "marker": "cr-game",
-    "family": "verdict",
-    "asserts": [ { "text": "COLLISION", "state": "alarm" }, { "text": "NO COLLISION", "state": "pass" } ],
-    "file": "src/game/tcr.ts",
-    "find": "      // The key is public: shift the planted inner pair past the input mask.\n      choose((PLANTED_A ^ key) & 0xff);",
-    "replace": "      // The key is public: shift the planted inner pair past the input mask.\n      choose(PLANTED_A);",
-    "spec": "e2e/verdicts.spec.ts",
-    "grep": "key-first collision verdict follows the machine outcome",
-    "why": "Drops the key-dependent shift from the plant-shift collision game, so the unmasked 0xF0/0x0F submission no longer collides under the replayed key and the pinned COLLISION verdict turns into its loss branch.",
-    "scope": "Also reddens the key-first transcript test's recomputed x field; the kill is recorded from this marker's own test via --grep."
-  },
-  {
-    "id": "cr-loss-claims-the-definition-held",
-    "marker": "cr-game",
-    "family": "verdict",
-    "asserts": [ { "text": "COLLISION", "state": "alarm" }, { "text": "NO COLLISION", "state": "pass" } ],
-    "file": "src/ui/tcr.ts",
-    "find": "The selected adversary lost this trial; one loss does not establish collision resistance.",
-    "replace": "The definition held this game.",
-    "spec": "e2e/verdicts.spec.ts",
-    "grep": "key-first collision verdict follows the machine outcome",
-    "why": "Restores the invalid inference from one failed submission to collision resistance; the owning verdict test rejects that overclaim."
-  },
-  {
-    "id": "tcr-spray-commit-collapsed",
-    "marker": "tcr-transcript",
-    "family": "claim",
-    "file": "src/game/tcr.ts",
-    "find": "      commit(PLANTED_A);\n      commit(PLANTED_B);",
-    "replace": "      commit(PLANTED_A);",
-    "spec": "e2e/verdicts.spec.ts",
-    "grep": "target-first transcript claim shows every adjudicated move",
-    "why": "Collapses the spray strategy to a single commit, so the machine's exactly-one-target refusal disappears from the transcript the claim test reads. The order-of-play enforcement this exhibit exists to demonstrate is what the mutation removes.",
-    "scope": "Verdict markers stay green under this mutation; the kill is the missing refusal row in this marker's own readClaim."
-  },
-  {
-    "id": "cr-transcript-digest-swapped",
-    "marker": "cr-transcript",
-    "family": "claim",
-    "file": "src/game/tcr.ts",
-    "find": "  const xHash = familyHash(family, key, state.x);",
-    "replace": "  const xHash = familyHash(family, key, state.partner ?? 0);",
-    "spec": "e2e/verdicts.spec.ts",
-    "grep": "key-first transcript claim shows the shifted pair",
-    "why": "Renders the chosen x's digest as the partner's digest. On the fold family the plant-shift game loses with two different digests, so the independently recomputed digest of x no longer matches the claim.",
-    "scope": "On the winning planted game both digests are equal, so only the losing branch catches it; the test pins that branch on purpose."
-  },
-  {
-    "id": "tcr-separation-halved",
-    "marker": "tcr-separation",
-    "family": "claim",
-    "file": "src/game/tcr.ts",
-    "find": "  const familyTargetWinnableChance = winnableInnerPoints.length / 256;",
-    "replace": "  const familyTargetWinnableChance = winnableInnerPoints.length / 512;",
-    "spec": "e2e/verdicts.spec.ts",
-    "grep": "target-collision separation claim distinguishes strategy from family winnability",
-    "why": "Halves family and uniform-challenge winnability while leaving selected-strategy outcomes intact; the independently pinned rows distinguish those metrics and fail.",
-    "scope": "The selected-strategy rows stay correct, so the kill specifically owns the family-level calculation."
-  },
-  {
-    "id": "tcr-direct-strategy-secretly-scans",
-    "marker": "tcr-separation",
-    "family": "claim",
-    "file": "src/game/tcr.ts",
-    "find": "    case 'plant-shift':\n      commit(PLANTED_A);\n      drawKey();\n      submit(state.key === null ? null : plantedPartnerForTarget(state.key, state.target ?? 0));",
-    "replace": "    case 'plant-shift':\n      commit(PLANTED_A);\n      drawKey();\n      submit(state.key === null ? null : firstPartner(family, state.key, state.target ?? 0));",
-    "spec": "e2e/verdicts.spec.ts",
-    "grep": "target-collision separation claim distinguishes strategy from family winnability",
-    "why": "Reintroduces the old strategy-identity defect: plant-shift silently becomes an exhaustive scan target-first. Its fold-family selected rate jumps from zero to one while key-first still uses only the planted pair."
-  },
-  {
-    "id": "tcr-selected-rate-replaced-by-family-winnability",
-    "marker": "tcr-separation",
-    "family": "claim",
-    "file": "src/game/tcr.ts",
-    "find": "    selectedTcrWinChance: selectedTcrWins / 256,",
-    "replace": "    selectedTcrWinChance: familyTargetWinnableChance,",
-    "spec": "e2e/verdicts.spec.ts",
-    "grep": "target-collision separation claim distinguishes strategy from family winnability",
-    "why": "Collapses the selected adversary's outcome into existence of some partner. The fold planted-strategy row must remain zero beside family winnability one."
-  },
-  {
-    "id": "tcr-uniform-challenge-qualification-dropped",
-    "marker": "tcr-definitions",
-    "family": "claim",
-    "file": "src/ui/tcr.ts",
-    "find": "key and uniformly sampled challenge first",
-    "replace": "key and challenge first",
-    "spec": "e2e/claims.spec.ts",
-    "grep": "target-collision definitions distinguish the three notions and the signed pair",
-    "why": "Drops the challenge distribution required to interpret the displayed second-preimage probability; the definitions claim pins it explicitly."
-  },
-  {
-    "id": "tcr-model-promoted-to-uowhf-proof",
-    "marker": "tcr-model-boundary",
-    "family": "claim",
-    "file": "src/ui/tcr.ts",
-    "find": "not a UOWHF construction or an asymptotic separation proof",
-    "replace": "a UOWHF construction and an asymptotic separation proof",
-    "spec": "e2e/claims.spec.ts",
-    "grep": "target-collision definitions distinguish the three notions and the signed pair",
-    "why": "Turns the finite length-preserving order-game fixture into a false construction and theorem claim; the visible model boundary must reject it."
-  },
-  {
-    "id": "tcr-win-and-survival-counts-swapped",
-    "marker": "tcr-model-boundary",
-    "family": "claim",
-    "file": "src/ui/tcr.ts",
-    "find": "wins for 2 of 256 keys, so the committed target survives for 254 of 256",
-    "replace": "survives for 2 of 256 keys, so the committed target wins for 254 of 256",
-    "spec": "e2e/claims.spec.ts",
-    "grep": "target-collision definitions distinguish the three notions and the signed pair",
-    "why": "Reintroduces the inverted README wording by swapping adversary wins with target survival; both counts are pinned in the learner-visible boundary."
-  },
-  {
-    "id": "tcr-malicious-signer-boundary-dropped",
-    "marker": "tcr-signature-boundary",
-    "family": "claim",
-    "file": "src/ui/tcr.ts",
-    "find": "This does not establish non-repudiation against a malicious signer:",
-    "replace": "This establishes non-repudiation even against a malicious signer:",
-    "spec": "e2e/claims.spec.ts",
-    "grep": "target-collision definitions distinguish the three notions and the signed pair",
-    "why": "Reverses the survey's limitation for a signer that chooses the key before finding a collision; the signed-pair claim must retain the outsider/malicious-signer distinction."
-  },
-  {
-    "id": "tcr-naor-yung-doi-points-to-unrelated-paper",
-    "marker": "tcr-sources",
-    "family": "claim",
-    "file": "src/ui/tcr.ts",
-    "find": "https://dl.acm.org/doi/10.1145/73007.73011",
-    "replace": "https://dl.acm.org/doi/10.1145/73007.73013",
-    "spec": "e2e/claims.spec.ts",
-    "grep": "target-collision definitions distinguish the three notions and the signed pair",
-    "why": "Restores the DOI for Chor–Kushilevitz's unrelated Boolean-privacy paper; the source claim pins the Naor–Yung publication href exactly."
-  },
-  {
-    "id": "tcr-rompel-doi-points-to-unrelated-paper",
-    "marker": "tcr-sources",
-    "family": "claim",
-    "file": "src/ui/tcr.ts",
-    "find": "https://dl.acm.org/doi/10.1145/100216.100269",
-    "replace": "https://dl.acm.org/doi/10.1145/100216.100273",
-    "spec": "e2e/claims.spec.ts",
-    "grep": "target-collision definitions distinguish the three notions and the signed pair",
-    "why": "Restores the DOI for Naor–Yung's unrelated chosen-ciphertext paper; the source claim pins the Rompel publication href exactly."
-  },
-  {
-    "id": "tcr-sample-wins-inflated",
-    "marker": "tcr-sample",
-    "family": "claim",
-    "file": "src/game/tcr.ts",
-    "find": "    if (won) wins += 1;",
-    "replace": "    wins += won ? 1 : 1;",
-    "spec": "e2e/verdicts.spec.ts",
-    "grep": "sample claim brackets deterministic and sampled orders",
-    "why": "Counts every sampled game as a win, so the fold family's plant-shift key-first sample, pinned at exactly 0 of 64 because the planted pair is not a fold collision, reports 64 of 64 and the deterministic-zero branch fails.",
-    "scope": "The 64-of-64 branches cannot distinguish this mutation; the zero branch is the kill, recorded from this marker's own test."
-  }
+    {
+      "id": "tcr-win-inverted",
+      "marker": "tcr-game",
+      "family": "verdict",
+      "asserts": [
+        {
+          "text": "TARGET COLLISION",
+          "state": "alarm"
+        },
+        {
+          "text": "NO TARGET COLLISION",
+          "state": "pass"
+        }
+      ],
+      "file": "src/game/tcr.ts",
+      "find": "  return familyHash(state.family, state.key, state.partner) === familyHash(state.family, state.key, state.target);",
+      "replace": "  return familyHash(state.family, state.key, state.partner) !== familyHash(state.family, state.key, state.target);",
+      "spec": "e2e/verdicts.spec.ts",
+      "grep": "target-collision verdict follows the machine outcome",
+      "why": "Inverts the target-before-key equality check, so the replayed key-0x00 collision reports NO TARGET COLLISION. The learner result calls this same machine predicate, and the pinned verdict fails inside the marker's own test."
+    },
+    {
+      "id": "tcr-loss-claims-the-definition-held",
+      "marker": "tcr-game",
+      "family": "verdict",
+      "asserts": [
+        {
+          "text": "TARGET COLLISION",
+          "state": "alarm"
+        },
+        {
+          "text": "NO TARGET COLLISION",
+          "state": "pass"
+        }
+      ],
+      "file": "src/ui/tcr.ts",
+      "find": "The selected adversary lost this trial; one loss does not establish target collision resistance.",
+      "replace": "The definition held this game.",
+      "spec": "e2e/verdicts.spec.ts",
+      "grep": "target-collision verdict follows the machine outcome",
+      "why": "Restores the invalid inference from one adversary's one loss to security of the definition; the owning verdict test rejects that overclaim."
+    },
+    {
+      "id": "tcr-forfeit-counted-as-win",
+      "marker": "tcr-game",
+      "family": "verdict",
+      "asserts": [
+        {
+          "text": "TARGET COLLISION",
+          "state": "alarm"
+        },
+        {
+          "text": "NO TARGET COLLISION",
+          "state": "pass"
+        }
+      ],
+      "file": "src/game/tcr.ts",
+      "find": "  if (state.partner === null) return false;",
+      "replace": "  if (state.partner === null) return true;",
+      "spec": "e2e/verdicts.spec.ts",
+      "grep": "target-collision verdict follows the machine outcome",
+      "why": "Turns the explicit no-answer terminal action into a win even though no partner exists. The learner result derives from the shared machine predicate, so the owning test's forfeit branch must change from NO TARGET COLLISION and the pinned verdict fails."
+    },
+    {
+      "id": "cr-shift-dropped",
+      "marker": "cr-game",
+      "family": "verdict",
+      "asserts": [
+        {
+          "text": "COLLISION",
+          "state": "alarm"
+        },
+        {
+          "text": "NO COLLISION",
+          "state": "pass"
+        }
+      ],
+      "file": "src/game/tcr.ts",
+      "find": "      // The key is public: shift the planted inner pair past the input mask.\n      choose((PLANTED_A ^ key) & 0xff);",
+      "replace": "      // The key is public: shift the planted inner pair past the input mask.\n      choose(PLANTED_A);",
+      "spec": "e2e/verdicts.spec.ts",
+      "grep": "key-first collision verdict follows the machine outcome",
+      "why": "Drops the key-dependent shift from the plant-shift collision game, so the unmasked 0xF0/0x0F submission no longer collides under the replayed key and the pinned COLLISION verdict turns into its loss branch.",
+      "scope": "Also reddens the key-first transcript test's recomputed x field; the kill is recorded from this marker's own test via --grep."
+    },
+    {
+      "id": "cr-loss-claims-the-definition-held",
+      "marker": "cr-game",
+      "family": "verdict",
+      "asserts": [
+        {
+          "text": "COLLISION",
+          "state": "alarm"
+        },
+        {
+          "text": "NO COLLISION",
+          "state": "pass"
+        }
+      ],
+      "file": "src/ui/tcr.ts",
+      "find": "The selected adversary lost this trial; one loss does not establish collision resistance.",
+      "replace": "The definition held this game.",
+      "spec": "e2e/verdicts.spec.ts",
+      "grep": "key-first collision verdict follows the machine outcome",
+      "why": "Restores the invalid inference from one failed submission to collision resistance; the owning verdict test rejects that overclaim."
+    },
+    {
+      "id": "tcr-spray-commit-collapsed",
+      "marker": "tcr-transcript",
+      "family": "claim",
+      "file": "src/game/tcr.ts",
+      "find": "      commit(PLANTED_A);\n      commit(PLANTED_B);",
+      "replace": "      commit(PLANTED_A);",
+      "spec": "e2e/verdicts.spec.ts",
+      "grep": "target-first transcript claim shows every adjudicated move",
+      "why": "Collapses the spray strategy to a single commit, so the machine's exactly-one-target refusal disappears from the transcript the claim test reads. The order-of-play enforcement this exhibit exists to demonstrate is what the mutation removes.",
+      "scope": "Verdict markers stay green under this mutation; the kill is the missing refusal row in this marker's own readClaim."
+    },
+    {
+      "id": "cr-transcript-digest-swapped",
+      "marker": "cr-transcript",
+      "family": "claim",
+      "file": "src/game/tcr.ts",
+      "find": "  const xHash = familyHash(family, key, state.x);",
+      "replace": "  const xHash = familyHash(family, key, state.partner ?? 0);",
+      "spec": "e2e/verdicts.spec.ts",
+      "grep": "key-first transcript claim shows the shifted pair",
+      "why": "Renders the chosen x's digest as the partner's digest. On the fold family the plant-shift game loses with two different digests, so the independently recomputed digest of x no longer matches the claim.",
+      "scope": "On the winning planted game both digests are equal, so only the losing branch catches it; the test pins that branch on purpose."
+    },
+    {
+      "id": "tcr-separation-halved",
+      "marker": "tcr-separation",
+      "family": "claim",
+      "file": "src/game/tcr.ts",
+      "find": "  const familyTargetWinnableChance = winnableInnerPoints.length / 256;",
+      "replace": "  const familyTargetWinnableChance = winnableInnerPoints.length / 512;",
+      "spec": "e2e/verdicts.spec.ts",
+      "grep": "target-collision separation claim distinguishes strategy from family winnability",
+      "why": "Halves family and uniform-challenge winnability while leaving selected-strategy outcomes intact; the independently pinned rows distinguish those metrics and fail.",
+      "scope": "The selected-strategy rows stay correct, so the kill specifically owns the family-level calculation."
+    },
+    {
+      "id": "tcr-direct-strategy-secretly-scans",
+      "marker": "tcr-separation",
+      "family": "claim",
+      "file": "src/game/tcr.ts",
+      "find": "    case 'plant-shift':\n      commit(PLANTED_A);\n      drawKey();\n      submit(state.key === null ? null : plantedPartnerForTarget(state.key, state.target ?? 0));",
+      "replace": "    case 'plant-shift':\n      commit(PLANTED_A);\n      drawKey();\n      submit(state.key === null ? null : firstPartner(family, state.key, state.target ?? 0));",
+      "spec": "e2e/verdicts.spec.ts",
+      "grep": "target-collision separation claim distinguishes strategy from family winnability",
+      "why": "Reintroduces the old strategy-identity defect: plant-shift silently becomes an exhaustive scan target-first. Its fold-family selected rate jumps from zero to one while key-first still uses only the planted pair."
+    },
+    {
+      "id": "tcr-selected-rate-replaced-by-family-winnability",
+      "marker": "tcr-separation",
+      "family": "claim",
+      "file": "src/game/tcr.ts",
+      "find": "    selectedTcrWinChance: selectedTcrWins / 256,",
+      "replace": "    selectedTcrWinChance: familyTargetWinnableChance,",
+      "spec": "e2e/verdicts.spec.ts",
+      "grep": "target-collision separation claim distinguishes strategy from family winnability",
+      "why": "Collapses the selected adversary's outcome into existence of some partner. The fold planted-strategy row must remain zero beside family winnability one."
+    },
+    {
+      "id": "tcr-uniform-challenge-qualification-dropped",
+      "marker": "tcr-definitions",
+      "family": "claim",
+      "file": "src/ui/tcr.ts",
+      "find": "key and uniformly sampled challenge first",
+      "replace": "key and challenge first",
+      "spec": "e2e/claims.spec.ts",
+      "grep": "target-collision definitions distinguish the three notions and the signed pair",
+      "why": "Drops the challenge distribution required to interpret the displayed second-preimage probability; the definitions claim pins it explicitly."
+    },
+    {
+      "id": "tcr-model-promoted-to-uowhf-proof",
+      "marker": "tcr-model-boundary",
+      "family": "claim",
+      "file": "src/ui/tcr.ts",
+      "find": "not a UOWHF construction or an asymptotic separation proof",
+      "replace": "a UOWHF construction and an asymptotic separation proof",
+      "spec": "e2e/claims.spec.ts",
+      "grep": "target-collision definitions distinguish the three notions and the signed pair",
+      "why": "Turns the finite length-preserving order-game fixture into a false construction and theorem claim; the visible model boundary must reject it."
+    },
+    {
+      "id": "tcr-win-and-survival-counts-swapped",
+      "marker": "tcr-model-boundary",
+      "family": "claim",
+      "file": "src/ui/tcr.ts",
+      "find": "wins for 2 of 256 keys, so the committed target survives for 254 of 256",
+      "replace": "survives for 2 of 256 keys, so the committed target wins for 254 of 256",
+      "spec": "e2e/claims.spec.ts",
+      "grep": "target-collision definitions distinguish the three notions and the signed pair",
+      "why": "Reintroduces the inverted README wording by swapping adversary wins with target survival; both counts are pinned in the learner-visible boundary."
+    },
+    {
+      "id": "tcr-malicious-signer-boundary-dropped",
+      "marker": "tcr-signature-boundary",
+      "family": "claim",
+      "file": "src/ui/tcr.ts",
+      "find": "This does not establish non-repudiation against a malicious signer:",
+      "replace": "This establishes non-repudiation even against a malicious signer:",
+      "spec": "e2e/claims.spec.ts",
+      "grep": "target-collision definitions distinguish the three notions and the signed pair",
+      "why": "Reverses the survey's limitation for a signer that chooses the key before finding a collision; the signed-pair claim must retain the outsider/malicious-signer distinction."
+    },
+    {
+      "id": "tcr-naor-yung-doi-points-to-unrelated-paper",
+      "marker": "tcr-sources",
+      "family": "claim",
+      "file": "src/ui/tcr.ts",
+      "find": "https://dl.acm.org/doi/10.1145/73007.73011",
+      "replace": "https://dl.acm.org/doi/10.1145/73007.73013",
+      "spec": "e2e/claims.spec.ts",
+      "grep": "target-collision definitions distinguish the three notions and the signed pair",
+      "why": "Restores the DOI for Chor–Kushilevitz's unrelated Boolean-privacy paper; the source claim pins the Naor–Yung publication href exactly."
+    },
+    {
+      "id": "tcr-rompel-doi-points-to-unrelated-paper",
+      "marker": "tcr-sources",
+      "family": "claim",
+      "file": "src/ui/tcr.ts",
+      "find": "https://dl.acm.org/doi/10.1145/100216.100269",
+      "replace": "https://dl.acm.org/doi/10.1145/100216.100273",
+      "spec": "e2e/claims.spec.ts",
+      "grep": "target-collision definitions distinguish the three notions and the signed pair",
+      "why": "Restores the DOI for Naor–Yung's unrelated chosen-ciphertext paper; the source claim pins the Rompel publication href exactly."
+    },
+    {
+      "id": "tcr-sample-wins-inflated",
+      "marker": "tcr-sample",
+      "family": "claim",
+      "file": "src/game/tcr.ts",
+      "find": "    if (won) wins += 1;",
+      "replace": "    wins += won ? 1 : 1;",
+      "spec": "e2e/verdicts.spec.ts",
+      "grep": "sample claim brackets deterministic and sampled orders",
+      "why": "Counts every sampled game as a win, so the fold family's plant-shift key-first sample, pinned at exactly 0 of 64 because the planted pair is not a fold collision, reports 64 of 64 and the deterministic-zero branch fails.",
+      "scope": "The 64-of-64 branches cannot distinguish this mutation; the zero branch is the kill, recorded from this marker's own test."
+    }
   ]
 }

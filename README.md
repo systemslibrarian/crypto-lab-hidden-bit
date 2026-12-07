@@ -2,7 +2,7 @@
 
 ## What It Is
 
-Hidden Bit is a browser lab for the experiments behind IND-CPA, IND-CCA2, EUF-CMA, strong unforgeability, the PRP/PRF switching lemma, adjacent-hybrid proofs, hard-core predicates, and target collision resistance. It runs real AES-128 ECB/CBC/CTR/GCM, RSA-2048 textbook/OAEP/PSS, ristretto255 ElGamal, secp256k1 ECDSA, and Ed25519 operations. Its hidden-bit guessing exhibits measure each named adversary with the normalized definition
+Hidden Bit is a browser lab for the experiments behind IND-CPA, IND-CCA2, EUF-CMA, strong unforgeability, the PRP/PRF switching lemma, adjacent-hybrid proofs, hard-core predicates, and target collision resistance. A student workspace also runs visitor-written JavaScript adversaries against three fixed **real-vs-random-string (`IND$-CPA`)** exercises: real ciphertexts in one world and fresh uniform strings of the same length in the other. The lab runs real AES-128 ECB/CBC/CTR/GCM, RSA-2048 textbook/OAEP/PSS, ristretto255 ElGamal, secp256k1 ECDSA, and Ed25519 operations. Its hidden-bit guessing exhibits report the signed normalized estimate
 
 $$
 \operatorname{Adv}(A)=2\frac{\text{wins}}{\text{trials}}-1.
@@ -26,19 +26,23 @@ The switching game's ideal permutation and ideal function are faithfully lazy-sa
 
 8. **Target collisions and the order of play (S09).** One small keyed family, $H_s(x) = h(x \oplus s)$, is played as two state machines. Target-first, the adversary commits $x$ before the key exists and the machine refuses a second target, a target after the key, and a partner equal to $x$; key-first, the key is published before any input is chosen and choosing early is refused. The planted family ($h$ = identity except one colliding pair at $\{0x0F, 0xF0\}$) separates the orders by exhaustive count: with its fixed $0xF0$ target, plant-shift wins every key-first game and only 2 of 256 target-first games. Mask symmetry separately shows that the family-level target winnability is 2 of 256 keys for every fixed target. The nibble-fold control has fifteen partners everywhere, so the exhaustive scan wins both orders; the direct planted-pair strategies lose both, keeping selected-strategy outcomes separate from family winnability. A signed (key, digest) pair panel explains why hash-then-sign with a committed message makes the forger face exactly the target-collision order, and every exact-analysis chance is a complete count over the key space, with a separate bounded sampler bracketed by Wilson intervals.
 
+9. **Student-written adversaries.** Write an `async function attack(oracle)` in JavaScript, query `oracle.encrypt(message)`, and return a real-vs-random-string guess. The three fixed exercises use AES-ECB, a uniformly sampled permutation on 4-bit blocks, and a one-byte XOR construction that preserves a plaintext bit. Each trial gets fresh secret state, a fair challenge bit, an isolated iframe, and a worker; all queries within that trial share its key and bit. The editor starts with a blind guess. Public worked answers give exact one-query calculations and stronger exposed-bit examples. Complete preset batches report success, signed normalized advantage, a Wilson interval, and a per-world guess table. Any failed or stopped game invalidates the batch estimate. Same-code batch history makes repeated attempts visible, and a completed experiment can be exported as JSON. This real-vs-random-string (`IND$-CPA`) contract differs from Exhibit 01's left-or-right interface. [Open the student workspace](https://systemslibrarian.github.io/crypto-lab-hidden-bit/#student-adversary) or use the [classroom worksheet and instructor notes](docs/student-adversaries.md).
+
 The chained-IV CBC fixture is the lab's negative claim: random guessing and re-encryption can both flatten while all three KATs pass, yet the BEAST-style IV predictor still reaches advantage one. A near-zero measurement means those adversaries failed; it is not evidence of IND-CPA security.
 
 ## When to Use It
 
 Use this lab to learn how game-based definitions constrain an oracle, how an advantage estimate is assembled, how a chosen-ciphertext or chosen-message attack crosses a definition boundary, what a reduction actually does with an adversary, and why a proof must account for every adjacent game change.
 
-Do not use it to assess TLS, Signal, a deployed key-management system, or a protocol implementation. Do not treat a flat histogram, a small-domain reconstruction, or one successful random run as a proof. The lab covers neither proof assistants nor symbolic analysis, CCA1, NM-CPA, arbitrary visitor-authored adversaries, nor KEM definitions.
+Do not use it to assess TLS, Signal, a deployed key-management system, or a protocol implementation. Do not treat a flat histogram, a small-domain reconstruction, or one successful random run as a proof. The lab covers neither proof assistants nor symbolic analysis, CCA1, NM-CPA, nor KEM definitions. Visitor-authored JavaScript is supported in the bounded student workspace for its three listed games; the other exhibits use their named built-in adversaries.
+
+The student workspace is for practice. Its oracle interface does not provide the secret key or challenge bit, and the runner applies query, input, trial-count, and time limits. Public worked solutions and post-game reveals are teaching aids; the page does not provide private assessment or verify independent authorship. A person controlling their browser can inspect or modify the host page. Instructors should assess the code and explanation alongside the measurements.
 
 ## Live Demo
 
 [Open Hidden Bit on GitHub Pages](https://systemslibrarian.github.io/crypto-lab-hidden-bit/).
 
-Everything runs locally in the browser. No key, message, trial result, or telemetry is sent to a backend.
+The built-in experiments and student-game runner execute locally in the browser. The project has no grading or telemetry backend.
 
 ## What Can Go Wrong
 
@@ -48,6 +52,10 @@ Everything runs locally in the browser. No key, message, trial result, or teleme
 - **Algebraic signatures invite forgeries.** Textbook RSA signatures preserve multiplication and blinding.
 - **ECDSA has two valid $s$ values.** A plain verifier accepts $(r,n-s)$; canonical low-S verification removes that encoding malleability. [BIP-146](https://github.com/bitcoin/bips/blob/master/bip-0146.mediawiki) is a closed proposal that documents the rule and its relay-policy history, not a claim that this lab implements Bitcoin consensus.
 - **Finite samples fluctuate.** Every advantage estimate carries a Wilson 95% interval; the switching chart uses a separately displayed conservative alarm tolerance.
+- **The game definition changes the question.** The student workspace uses real-vs-random-string (`IND$-CPA`): real ciphertexts versus fresh uniform strings on every call, including repeated messages. The original IND-CPA exhibit compares encryptions of a chosen left or right message. A claim about one game must identify its oracle and resources. Within a student trial the key and challenge bit are fixed; between trials both are fresh.
+- **A reference formula belongs to a reference attack.** The toy-ECB prediction $p=31/32$, $\operatorname{Adv}=15/16$ describes the one-query repeated-block program. The exposed-bit prediction $p=3/4$, $\operatorname{Adv}=1/2$ describes its one-query program. A two-query XOR test exploits the fixed mask, while eight low-bit checks exploit independent random-world bits; each specified strategy has $p=511/512$ and advantage $255/256$. Those calculations are not upper bounds for arbitrary code.
+- **Dropping failed games can manufacture success.** Rule (b) invalidates the entire preset batch after any error, timeout, invalid query or guess, or cancellation. Completed counts remain diagnostic; no estimate or confidence interval is reported for the selected prefix. The worksheet gives the exact abstaining program and the 1,000-game regression scenario.
+- **Selecting a favorable rerun changes the evidence.** The page counts attempted, completed, failed, and stopped batches for the same exact code and construction during the current session. Settings changes and editing away and back do not erase those counts. Reloading clears them, and changed source text creates a distinct entry. The history is a teaching aid; a single-batch 95% interval does not adjust for choosing among repeated attempts.
 - **Single-key claims need their own multi-key analysis.** The toy's $Q\epsilon$ ceiling is a union bound on its independent, publicly marked rare events. Real security definitions and reductions may have different resource accounting and tighter bounds. See Bellare, Boldyreva and Micali, [*Public-Key Encryption in a Multi-User Setting*](https://cseweb.ucsd.edu/~mihir/papers/musu.pdf), and Bose, Hoang and Tessaro, [*Revisiting AES-GCM-SIV: Multi-user Security, Faster Key Derivation, and Better Bounds*](https://eprint.iacr.org/2018/136).
 - **Winning one order of play says nothing about the other.** Collision resistance hands the adversary the key before it picks anything; target collision resistance makes it commit the target first. On the planted toy, both the direct planted-pair strategy and the exhaustive scan win target-first for 2 of 256 keys and key-first for all 256; the committed target therefore survives 254 of 256 target-first keys. This fixed, length-preserving 8-to-8-bit model illustrates challenge order only. It is not a UOWHF construction, an asymptotic separation proof, or evidence about real hashes; see the exhibit's guard rails and the [UOWHF survey](https://doi.org/10.1007/978-3-030-71522-9_624).
 - **A broken generator defeats the tree construction.** With $G(s)=s\parallel s$, all input paths have the same leaf state and bit. The AES-based generator is a length-doubling PRG candidate under the AES-128 PRP assumption; its one sample of distinct-looking branches is not a security proof.
@@ -80,6 +88,28 @@ The formal construction consumes one input bit per tree level; for a 128-bit inp
 
 The browser fixes $n=8$, caps the sample family and reconstruction work, and uses fresh uniform WebCrypto bits. The bounded decoder enumerates every $\sigma$ guess, takes coordinate-wise majorities, deduplicates the list, and verifies candidates by recomputing the public image. It may honestly miss; the page makes at most one fresh retry and reports both attempts and total predictor queries. Those caps and the retry are teaching controls, not theorem parameters or a claim about asymptotic success.
 
+## Student-workspace evidence and reuse
+
+Choose the trial count before running. **Step one** is diagnostic; a batch requires 10–1,000 games and stops at the first failure. Rule (b) keeps completed, error, and interrupted counts separate and suppresses the whole batch's estimates if any game fails or the run is stopped. In particular, the program that queries the exposed-bit oracle, throws when the low response bit is zero, and otherwise returns zero completes only correct guesses. Those selected wins cannot justify an advantage estimate. The browser regression deliberately supplies 20 such wins followed by an abstention in a requested 1,000-game batch and checks for 21 attempted games, 20 completed, 1 error, and no estimate. See the [complete example and reasoning](docs/student-adversaries.md#fixed-batches-and-failures-rule-b).
+
+The per-world table counts both possible guesses for each actual bit and displays each denominator. It reports the signed conditional gap
+
+$$
+\widehat\Delta=\widehat{\Pr}[b'=1\mid b=1]-\widehat{\Pr}[b'=1\mid b=0].
+$$
+
+This can differ from $2\widehat p-1$ in a finite batch because the fair coin need not produce equally many games in each world. Both signs are retained. Missing denominators are explicit, and incomplete runs have no conditional estimate. The Wilson interval displayed beside the win-rate statistic is not an interval for the difference of conditional rates.
+
+Every student game creates a fresh opaque-origin iframe and worker. The host retains the key, hidden bit, and later reveals; the worker gets only the advertised oracle interface and public execution metadata. The frame's CSP blocks network access. Browser tests execute `fetch`, `importScripts`, and `WebSocket` inside student code and check that each is blocked without an outgoing request or socket. Success, error, timeout, and cancellation paths remove the frame and worker. These checks are in [`e2e/student-runtime.spec.ts`](e2e/student-runtime.spec.ts).
+
+A completed batch or single game can be downloaded as JSON with the current source, construction, settings, trial counts, session batch history, and last completed trace. Eligible batch statistics are included; a single-game export has none. Editing retires the previous result. The record supports a classroom hand-in together with the student's calculation and explanation; it does not verify authorship or archive every earlier transcript.
+
+The reusable workspace has one canonical implementation under `src/experiments/`, with the code runtime under `src/student/`. The **root** `crypto-lab-hidden-bit` package exports `crypto-lab-hidden-bit/experiments` and `crypto-lab-hidden-bit/experiments/style.css`; Hidden Bit supplies a thin adapter for its three games. See [Shared student workspace package](docs/shared-package.md) for installation, exact version pinning, and the adapter contract. Distinguishing adapters report signed normalized advantage; forgery adapters report raw success and a Wilson interval without a guessing-advantage label.
+
+The [challenger review response](docs/review-response.md) records the abstention rule, null-control results, named checker mutations and their failing assertions, isolation tests, and package decision.
+
+The page currently exposes exactly three fixed exercises. It has no instructor exercise-authoring form, roster, or grading service. Additional examples need a precise game contract, an adapter, a worked calculation, and independent challenger checks; Tung's representative exercises and course requirements will guide that next work.
+
 ## Real-World Usage
 
 Modern encryption APIs randomize ciphertexts and authenticate them because deterministic equality and malleability are directly exploitable. RSA-OAEP and RSA-PSS encode those protections around RSA; AES-GCM combines confidentiality with authentication; canonical low-S policies remove one ECDSA encoding ambiguity. Production protocol claims still require a complete protocol model, assumptions, implementation review, key lifecycle, and side-channel analysis beyond this page.
@@ -110,11 +140,14 @@ npm run build
 npx playwright install --with-deps chromium
 npm run test:a11y
 npm run test:mutations
+npm run test:mutations:challenger
 ```
 
-The unit gate contains **151 tests** in 19 files. It includes **3 published known-answer cases**: FIPS 197 AES-128, RFC 6979 P-256 ECDSA, and RFC 8032 Ed25519. Coverage is measured over the cryptographic and game logic only — `src/game/`, `src/schemes/`, `src/adversaries/`, `src/prf/`, `src/proofs/`, `src/reduction/` and `src/kats.ts` — because that is the code whose correctness the claims rest on; the presentation layer (`src/ui/`, `src/main.ts`) is excluded from the measurement and is covered instead by the browser tests below. Over that scope the enforced baseline is 90% statements, 80% branches, 90% functions, and 90% lines; the latest local unit run measured 95.07%, 88.05%, 95.78%, and 97.13%, respectively.
+The unit gate checks the cryptographic and game logic, including published known-answer cases for FIPS 197 AES-128, RFC 6979 P-256 ECDSA, and RFC 8032 Ed25519. Coverage is measured over `src/game/`, `src/schemes/`, `src/adversaries/`, `src/prf/`, `src/proofs/`, `src/reduction/`, and `src/kats.ts`. The enforced baseline is 90% statements, 80% branches, 90% functions, and 90% lines. The editor and presentation code are outside that coverage scope; browser tests exercise their behavior, and separate wire-format unit tests exercise the runtime's accepted values.
 
-The Playwright gate contains **51 browser tests** in 3 files: 16 truth and workflow claims (`e2e/claims.spec.ts`), including independent raw-RSA modular exponentiation, secp256k1 point arithmetic, AES-ECB, SHA-256, proof-parameter recomputation and target-collision arithmetic; 33 marker-coverage and marker-branching tests (`e2e/verdicts.spec.ts`); and 2 WCAG state walks (`e2e/a11y.spec.ts`). It builds before serving, drives real controls at desktop and 380 px, requires zero WCAG 2.1 A/AA violations, inspects axe's incomplete bucket, and independently checks text contrast, control-boundary contrast, reduced motion, reflow, focus targets, scroll regions, and hidden states.
+The Playwright gate includes truth and workflow claims (`e2e/claims.spec.ts`), marker coverage and branching (`e2e/verdicts.spec.ts`), WCAG state walks (`e2e/a11y.spec.ts`), student workflows and accounting (`e2e/student.spec.ts`), runtime isolation and transport (`e2e/student-runtime.spec.ts`), and failure-selection, batch-history, and per-world checks (`e2e/student-review.spec.ts`). It builds before serving, drives real controls at desktop and 380 px, requires zero WCAG 2.1 A/AA violations, inspects axe's incomplete bucket, and independently checks text contrast, control-boundary contrast, reduced motion, reflow, focus targets, scroll regions, and hidden states.
+
+The independent student challenger tests in [`src/game/student-evidence.test.ts`](src/game/student-evidence.test.ts) check more than the rendered labels: committed-bit scoring, fresh keys and bits, within-game key reuse, real AES outputs against Node's crypto implementation, exact small-domain outcomes, and a tests-only null control in which both worlds return uniform output. The separate `test:mutations:challenger` command patches the challenger itself and requires those independently specified checks to reject the fault. This supplements the rendered-marker mutation gate described below; changing the displayed answer alone does not test the hidden checker.
 
 ### Every rendered verdict and every rendered number is mutation-covered
 
@@ -191,10 +224,10 @@ exhibits, because a list is a self-report:
   adjacent hybrid prefix, executable oracle checks, a fresh reconstruction,
   both target-collision families, all three target-collision strategies, all
   four key modes, both order games, the explicit no-answer forfeit, the spray
-  refusal, and fresh, retired and invalid sample states. A state the walk never
+  refusal, fresh, retired and invalid sample states, and all three student constructions with single games, completed batches, invalid input, errors, cancellation, worked answers and retirement. A state the walk never
   reaches is outside the set the coverage rules judge, however carefully those
   rules are written;
-- `npm run test:mutations` applies **52 recorded mutations across 44 markers**
+- `npm run test:mutations` applies the recorded mutations in `mutations/registry.json`
   and requires a **kill** for each: the
   unmutated baseline passing in the same run, and the failure being that
   marker's own assertion rather than a build error, a blank page, a timeout, or
@@ -210,7 +243,7 @@ push to `main` included — and the Pages deployment.
 
 ## Performance
 
-The default 200-trial games are intended to complete interactively on a current desktop browser. RSA-2048 key generation happens once per page session and is shared by textbook RSA, OAEP, and PSS. The 5,000-trial cap prevents accidental unbounded work. The hard-core lesson separately caps dimensions, subset XORs and reconstruction votes, then reports any retry work. Runtime still varies by browser, CPU, selected primitive, and query count.
+The default 200-trial built-in games are intended to complete interactively on a current desktop browser. RSA-2048 key generation happens once per page session and is shared by textbook RSA, OAEP, and PSS. Those built-in guessing games have a 5,000-trial cap. The student workspace separately allows at most 1,000 trials per run, 8 oracle queries per trial, and 2 seconds per trial; it creates a fresh challenger, isolated iframe, and worker for every trial, then removes that execution context before the next game. The hard-core lesson separately caps dimensions, subset XORs and reconstruction votes, then reports any retry work. Runtime still varies by browser, CPU, selected primitive, and query count.
 
 ## Primary Sources
 

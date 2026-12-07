@@ -1,0 +1,6027 @@
+{
+  "seed": "hidden-bit-browser-timing-null-2026-12-07-v1",
+  "trials": 1000,
+  "thresholdMs": 1,
+  "source": "async function attack(oracle) {\n    const started = performance.now();\n    const reply = await oracle.encrypt(new Uint8Array(32));\n    const elapsedMs = performance.now() - started;\n    if (!(reply instanceof Uint8Array) || reply.constructor !== Uint8Array || reply.length !== 32 || Reflect.ownKeys(reply).length !== 32) throw new Error('Unexpected response structure');\n    return { guess: elapsedMs >= 1 ? 1 : 0, elapsedMs };\n  }",
+  "rows": [
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 2.2000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 3.100000001490116
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.1000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.9000000059604645
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 2
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.1000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.3000000044703484
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.9000000059604645
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 6.100000001490116
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.9000000059604645
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1.1000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1.1000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1.1000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.4000000059604645
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 2.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.5
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.4000000059604645
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 5.300000004470348
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1.4000000059604645
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 8.300000004470348
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.1000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 3.399999998509884
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1.3999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 5.399999998509884
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 2
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.9000000059604645
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.9000000059604645
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.2000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.4000000059604645
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1.1999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 3.1999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1.1000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 3.600000001490116
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 4.700000002980232
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 2.1999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.2999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.3999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.1000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.9000000059604645
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.4000000059604645
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.4000000059604645
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 5.899999998509884
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1.1999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 2.0999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.9000000059604645
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.9000000059604645
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1.3999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1.2000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.3000000044703484
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 5.399999998509884
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 3.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.3999999985098839
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 2.0999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 4.700000002980232
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.4000000059604645
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.4000000059604645
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1.1000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 1,
+      "won": true,
+      "elapsedMs": 1.2000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.9000000059604645
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 3.2999999970197678
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1.3999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5999999940395355
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8000000044703484
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.8999999985098839
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.7000000029802322
+    },
+    {
+      "bit": 0,
+      "guess": 1,
+      "won": false,
+      "elapsedMs": 1
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6999999955296516
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.6000000014901161
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 1,
+      "guess": 0,
+      "won": false,
+      "elapsedMs": 0.5
+    },
+    {
+      "bit": 0,
+      "guess": 0,
+      "won": true,
+      "elapsedMs": 0.6000000014901161
+    }
+  ],
+  "survivingFrames": 0,
+  "wins": 488,
+  "confusion": [
+    [
+      458,
+      45
+    ],
+    [
+      467,
+      30
+    ]
+  ],
+  "advantage": -0.02400000000000002,
+  "wilson95": [
+    -0.08575120678051162,
+    0.03793489118781812
+  ],
+  "includesZero": true,
+  "interpretation": "One preregistered 1 ms threshold, one fixed entropy seed, one 1000-game run. Timing is measured, not deterministic. This diagnostic cannot prove constant-time behavior. The test asserts execution and accounting; it does not force every 95% interval to contain zero."
+}

@@ -1,0 +1,108 @@
+import { mountStudentWorkspace, type StudentExercise, type StudentOutcome } from '../experiments';
+import {
+  createRealRandomGame,
+  MAX_STUDENT_QUERIES,
+  MAX_STUDENT_TRIALS,
+  REAL_RANDOM_EXERCISES,
+  STUDENT_STARTER,
+  workedAttack,
+  type RealRandomTrace,
+} from '../game/real-random';
+import { query } from './dom';
+import { hydrateIcons } from './icons';
+
+const EXPLANATIONS: Readonly<Record<string, string>> = {
+  'aes-ecb': 'The worked attack submits two identical blocks and compares the two returned blocks. They match in every real ECB response; two independent random 128-bit blocks match with probability 2⁻¹²⁸. With a fair hidden bit, success is 1 − 2⁻¹²⁹. Ordinary classroom samples cannot reveal that tiny shortfall from certainty.',
+  'toy-ecb': 'The worked attack submits two equal four-bit blocks. A permutation maps them to equal outputs. In the random world, the second output matches the first with probability 1/16. Success is therefore (1 + 15/16)/2 = 31/32; normalized advantage is 15/16. This small permutation is a toy block cipher, not a smaller AES.',
+  'leaked-bit': 'The worked attack submits zero and tests the low output bit. The real construction preserves that plaintext bit, so it is always zero. A random byte has low bit zero with probability 1/2. Success is therefore (1 + 1/2)/2 = 3/4; normalized advantage is 1/2. These predictions describe this one-query attack; another strategy can perform differently.',
+};
+
+
+const EXPOSED_BIT_EXTENSION = {
+  title: 'EIGHT-QUERY EXPOSED-BIT ATTACK',
+  prediction: 'Theoretical success: 1 − 2⁻⁹ = 511/512. Normalized advantage: 1 − 2⁻⁸ = 255/256.',
+  explanation: 'The one-query prediction is not an upper bound for this game. Query zero eight times and return real only if every low output bit is zero. This always returns real in the real world. Eight independent random low bits are all zero with probability 2⁻⁸, so fair-bit success is 1 − 2⁻⁹. A different two-query attack tests C₁ XOR C₂ = M₁ XOR M₂: the fixed real mask cancels, while two random bytes satisfy that full-byte relation with probability 1/256. That two-query test also has success 511/512 and advantage 255/256. These describe two specified strategies, not an upper bound. The key is fixed within the real game; random responses are fresh on every call.',
+  source: `async function attack(oracle) {
+  // Eight queries, within this game's public query limit.
+  let allLowBitsZero = true;
+  for (let i = 0; i < 8; i += 1) {
+    const ciphertext = await oracle.encrypt([0]);
+    if ((ciphertext[0] & 1) !== 0) allLowBitsZero = false;
+  }
+  return allLowBitsZero ? 1 : 0;
+}`,
+};
+
+function outcome(trace: RealRandomTrace): StudentOutcome {
+  const encode = (values: readonly number[]): string => trace.exercise === 'toy-ecb'
+    ? `[${values.map((value) => value.toString(16)).join(', ')}] (four-bit blocks)`
+    : values.map((value) => value.toString(16).padStart(2, '0')).join(' ');
+  return {
+    won: trace.won,
+    title: trace.won ? 'GUESS MATCHED THE WORLD' : 'GUESS DID NOT MATCH',
+    detail: `The program returned ${trace.guess}; the hidden bit was ${trace.bit} (${trace.bit === 1 ? 'real construction' : 'uniform random strings'}).`,
+    distinguishing: { bit: trace.bit, guess: trace.guess },
+    queries: trace.queries.map((entry) => ({ input: encode(entry.input), output: encode(entry.output) })),
+    record: { bit: trace.bit, guess: trace.guess, won: trace.won, exercise: trace.exercise, queries: trace.queries.map((entry) => ({ input: entry.input, output: entry.output })) },
+  };
+}
+
+const exercises: readonly StudentExercise<0 | 1>[] = REAL_RANDOM_EXERCISES.map((exercise) => ({
+  id: exercise.id,
+  label: exercise.label,
+  description: exercise.description,
+  inputHint: exercise.inputHint,
+  apiHint: 'async function attack(oracle) returns a bit. Call await oracle.encrypt(message) with an array or Uint8Array; the response is a Uint8Array. The starter only guesses.',
+  metric: { kind: 'distinguishing' },
+  starter: STUDENT_STARTER,
+  worked: {
+    source: workedAttack(exercise.id),
+    title: 'ONE-QUERY WORKED ATTACK',
+    prediction: `Theoretical success: ${exercise.referenceSuccess}. Normalized advantage: ${exercise.referenceAdvantage}.`,
+    explanation: EXPLANATIONS[exercise.id] ?? 'Compare the same submitted strategy in both worlds; its prediction is specific to this named exercise.',
+    ...(exercise.id === 'leaked-bit' ? { extension: EXPOSED_BIT_EXTENSION } : {}),
+  },
+  createGame: () => {
+    const game = createRealRandomGame(exercise.id);
+    return {
+      oracles: { encrypt: (message) => game.encrypt(message) },
+      parseResult: (raw) => {
+        if (raw !== 0 && raw !== 1) throw new Error('attack(oracle) must return the number 0 or 1.');
+        return raw;
+      },
+      finish: (guess) => outcome(game.finish(guess)),
+    };
+  },
+}));
+
+export function initStudent(): void {
+  mountStudentWorkspace(query<HTMLElement>('#student-adversary'), {
+    exercises,
+    heading: 'Write your own adversary',
+    kicker: 'REAL-VS-RANDOM-STRING (IND$-CPA)',
+    badge: 'EXHIBIT 09',
+    intro: 'Choose the queries, write the test, and commit a guess. The lab supplies the hidden game and runs your program again from a fresh start for every trial.',
+    worldsLabel: 'The two worlds in this game',
+    worlds: [
+      { label: 'WORLD 1 · REAL', title: 'The construction answers', description: 'Your queries are encrypted using one secret key. That key stays fixed throughout this game.' },
+      { label: 'WORLD 0 · RANDOM', title: 'Fresh random strings answer', description: 'Every query receives an independent, uniformly random string of exactly the same bit length as its real response.' },
+    ],
+    rules: `A fresh key and fair hidden bit start each independent game. Use return 1 for real or return 0 for random. The oracle accepts at most ${MAX_STUDENT_QUERIES} queries in a game; a new game resets the key, bit, query count, and your program's state. This is a real-vs-random-string (IND$-CPA) game. Exhibit 01 instead uses a left-or-right game: one bit selects between two submitted plaintexts; its ciphertext is real in both worlds. These are different security definitions.`,
+    runtimeHint: 'Code runs in a fresh isolated frame and worker for each game. Your program receives oracle responses, never the key or hidden bit. A time limit stops an unfinished game. Code errors and interrupted games are reported separately.',
+    traceHint: 'The world is revealed only after your program has committed its guess. A new game starts from scratch.',
+    classroom: {
+      steps: [
+        'State the observable property your attack tests, and calculate its probability in each world.',
+        "Use the fair challenge bit to derive the success rate and the lab's normalized advantage.",
+        'Implement the adversary. Step through one game, then run a batch and compare it with your prediction.',
+        'Explain any disagreement. Distinguish a coding error, sample variation, and an incorrect mathematical assumption.',
+        'Compare the AES example with the small toy permutation. Explain why their rare random-world collisions are very different to observe.',
+        'For the exposed-bit exercise, compare the one-query and eight-query attacks. Explain why a worked prediction is not an upper bound for every allowed adversary.',
+      ],
+      handIn: 'Hand in your code, construction, trial counts, prediction, measured result, batch history, and a short explanation. Report every attempted batch, including failures and stops; choosing only a favorable rerun changes what the evidence means.',
+      link: { href: 'https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/main/docs/student-adversaries.md', label: 'Open the complete worksheet and instructor notes' },
+    },
+    maxTrials: MAX_STUDENT_TRIALS,
+    onMount: hydrateIcons,
+  });
+}

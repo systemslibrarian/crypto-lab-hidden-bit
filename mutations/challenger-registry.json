@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "description": "Concrete checker and accounting mutations. Each owner must pass, fail a named assertion under the fault, and pass again after exact restoration.",
+  "mutations": [
+    {
+      "id": "inverted-checker",
+      "description": "Invert the scorer's equality test.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "scores each committed guess against that game hidden bit"
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "        won: guess === bit,",
+          "replace": "        won: guess !== bit,"
+        }
+      ]
+    },
+    {
+      "id": "previous-game-bit",
+      "description": "Score with the preceding game's challenge bit.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "scores each committed guess against that game hidden bit"
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "type EntropySource = (length: number) => Uint8Array;",
+          "replace": "type EntropySource = (length: number) => Uint8Array;\nlet checkerMutationPreviousBit: Bit = 0;"
+        },
+        {
+          "file": "src/game/real-random.ts",
+          "find": "  const bit = (random(1)[0]! & 1) as Bit;",
+          "replace": "  const bit = (random(1)[0]! & 1) as Bit;\n  const previousBit = checkerMutationPreviousBit;\n  checkerMutationPreviousBit = bit;"
+        },
+        {
+          "file": "src/game/real-random.ts",
+          "find": "        won: guess === bit,",
+          "replace": "        won: guess === previousBit,"
+        }
+      ]
+    },
+    {
+      "id": "fixed-world-one",
+      "description": "Force every world to one while preserving the entropy draw.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "fresh trials consume the scheduled challenge bits independently"
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "  const bit = (random(1)[0]! & 1) as Bit;",
+          "replace": "  const bit = ((random(1)[0]! & 0) | 1) as Bit;"
+        }
+      ]
+    },
+    {
+      "id": "reused-world-bit",
+      "description": "Cache the first challenge bit and reuse it in later games.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "fresh trials consume the scheduled challenge bits independently"
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "type EntropySource = (length: number) => Uint8Array;",
+          "replace": "type EntropySource = (length: number) => Uint8Array;\nlet checkerMutationBit: Bit | undefined;"
+        },
+        {
+          "file": "src/game/real-random.ts",
+          "find": "  const bit = (random(1)[0]! & 1) as Bit;",
+          "replace": "  const sampledBit = (random(1)[0]! & 1) as Bit;\n  const bit = checkerMutationBit ??= sampledBit;"
+        }
+      ]
+    },
+    {
+      "id": "reused-aes-key",
+      "description": "Cache the first sampled key and reuse it in later games.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "fresh AES keys produce independent standard ciphertexts while each game retains its key"
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "type EntropySource = (length: number) => Uint8Array;",
+          "replace": "type EntropySource = (length: number) => Uint8Array;\nlet checkerMutationKey: Uint8Array | undefined;"
+        },
+        {
+          "file": "src/game/real-random.ts",
+          "find": "  const key = random(exercise === 'aes-ecb' ? 16 : 1);",
+          "replace": "  const sampledKey = random(exercise === 'aes-ecb' ? 16 : 1);\n  const key = checkerMutationKey ??= sampledKey;"
+        }
+      ]
+    },
+    {
+      "id": "reused-toy-permutation",
+      "description": "Cache the first toy permutation and reuse it in later games.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "fresh toy permutations retain known independent mappings inside each game"
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "type EntropySource = (length: number) => Uint8Array;",
+          "replace": "type EntropySource = (length: number) => Uint8Array;\nlet checkerMutationPermutation: Uint8Array | undefined;"
+        },
+        {
+          "file": "src/game/real-random.ts",
+          "find": "  const permutation = exercise === 'toy-ecb' ? toyPermutation(random) : undefined;",
+          "replace": "  const sampledPermutation = exercise === 'toy-ecb' ? toyPermutation(random) : undefined;\n  const permutation = sampledPermutation ? (checkerMutationPermutation ??= sampledPermutation) : undefined;"
+        }
+      ]
+    },
+    {
+      "id": "random-world-encrypts",
+      "description": "Return real encryption in the random world.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "random world returns the scheduled fresh strings on repeated queries"
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "        const output = bit === 1 ? real : fake;",
+          "replace": "        const output = bit === 1 ? real : real;"
+        }
+      ]
+    },
+    {
+      "id": "toy-random-full-bytes",
+      "description": "Remove the four-bit restriction from random toy replies.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "toy responses preserve four-bit support and exact reference and inverse probabilities"
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "fake[i] = fake[i]! & 15;",
+          "replace": "fake[i] = fake[i]!;"
+        }
+      ]
+    },
+    {
+      "id": "reused-random-reply",
+      "description": "Cache the first random response inside a game.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "random world returns the scheduled fresh strings on repeated queries"
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "  const queries: RealRandomQuery[] = [];",
+          "replace": "  const queries: RealRandomQuery[] = [];\n  let checkerMutationReply: Uint8Array | undefined;"
+        },
+        {
+          "file": "src/game/real-random.ts",
+          "find": "        const fake = random(input.length);",
+          "replace": "        const fake = checkerMutationReply ??= random(input.length);"
+        }
+      ]
+    },
+    {
+      "id": "null-control-leaks-real",
+      "description": "Accidentally keep the real construction in the control's real world.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/student-evidence.test.ts",
+        "title": "null control exposes identical values shapes and entropy work in both worlds"
+      },
+      "patches": [
+        {
+          "file": "src/game/real-random.ts",
+          "find": "        if (uniformReal) {",
+          "replace": "        if (uniformReal && bit === 0) {"
+        }
+      ]
+    },
+    {
+      "id": "error-batch-reports-estimate",
+      "description": "Report a selected-sample estimate despite an aborted/error batch.",
+      "owner": {
+        "kind": "browser",
+        "file": "e2e/student-review.spec.ts",
+        "title": "abstention, invalid queries and timeouts invalidate the whole fixed batch"
+      },
+      "patches": [
+        {
+          "file": "src/experiments/workspace.ts",
+          "find": "    const hasEstimate = state === 'complete' && result.completed >= 10 && result.errors === 0 && result.interrupted === 0;",
+          "replace": "    const hasEstimate = result.completed >= 10;"
+        }
+      ]
+    },
+    {
+      "id": "error-games-dropped",
+      "description": "Drop failed games from the displayed error ledger.",
+      "owner": {
+        "kind": "browser",
+        "file": "e2e/student-review.spec.ts",
+        "title": "abstention, invalid queries and timeouts invalidate the whole fixed batch"
+      },
+      "patches": [
+        {
+          "file": "src/experiments/workspace.ts",
+          "find": "        if (inTrial) result.errors += 1;",
+          "replace": "        if (inTrial) result.errors += 0;"
+        }
+      ]
+    }
+  ]
+}

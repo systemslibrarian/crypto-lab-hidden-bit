@@ -1,0 +1,62 @@
+# Shared student experiments package
+
+The canonical package is the **root of `systemslibrarian/crypto-lab-hidden-bit`**. Its public module is `crypto-lab-hidden-bit/experiments`, and its stylesheet is `crypto-lab-hidden-bit/experiments/style.css`. `src/experiments` is a source directory within that root package; it is not a separate Git-installable package.
+
+## Install and import
+
+Pin a reviewed, published full Git commit in the consuming lab's `package.json`, then commit its updated lockfile:
+
+```json
+{
+  "dependencies": {
+    "crypto-lab-hidden-bit": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#FULL_40_CHARACTER_COMMIT_SHA"
+  }
+}
+```
+
+`FULL_40_CHARACTER_COMMIT_SHA` is a placeholder. Replace it with the public commit that passed the release checks. The dependency URL identifies the repository root; do not append `/src/experiments` or a GitHub tree URL.
+
+```ts
+import {
+  mountStudentWorkspace,
+  type StudentExercise,
+  type StudentWorkspace,
+} from 'crypto-lab-hidden-bit/experiments';
+import 'crypto-lab-hidden-bit/experiments/style.css';
+```
+
+The exports point to TypeScript source and CSS, for a TypeScript/Vite consumer to compile. A consumer should use these public subpaths rather than reach into internal source files. The root package currently requires Node 22.12 or later.
+
+## What is shared
+
+The package owns the editor, experiment runner, results and accounting presentation, isolated student runtime, iframe/Worker lifecycle, CSP, message validation, timeout, and cancellation machinery. A consuming lab supplies a `StudentExercise` adapter: public description and examples, fresh per-game oracle handlers, a strict result parser, and a final success verifier. Keys, challenge bits, and verifier state stay in that adapter's parent-side game state.
+
+The consumer's build bundles the imported JavaScript and CSS into its own static assets. It does not load a script from the hosted Hidden Bit website. The same centrally maintained runtime therefore supports each consumer while each lab retains its own construction and success definition.
+
+## Version and installation tradeoffs
+
+Pinning a full commit makes the shared source reproducible. It also couples shared-runtime releases to commits in the Hidden Bit application repository. A fix in Hidden Bit does not update already pinned consumers: each consumer must deliberately advance its commit, refresh its lockfile, and rerun its relevant checks. The root package also brings its declared dependencies; this is not a separately minimized distribution.
+
+The root package has a `build` script and currently has **no `prepare` script**. With the npm version tested below, a Git dependency with a `build` script qualifies for temporary dependency preparation, but npm does not automatically run that `build` script. Its Git packer runs `prepare` only when that script exists. The source exports work because the consuming Vite build compiles them. Adding a preparation script later changes installation behavior and requires another clean Git-install check.
+
+## Local Git-install verification
+
+Verified on **2026-12-07**, using **Node 24.22.3** and **npm 11.19.1**. An isolated source snapshot of the root package was committed locally as `f910f39fbac72519932f6fb9377b249074f88af1`. A clean clone of the AES Modes repository installed it with:
+
+```sh
+npm install --save-exact --no-audit --no-fund --foreground-scripts 'git+file:///tmp/hidden-bit-package-review-uw3854n9/hidden-bit-root#f910f39fbac72519932f6fb9377b249074f88af1'
+```
+
+The temporary snapshot excluded build output, dependencies, and private environment files. The original working trees were preserved. The clean consumer contained a temporary fixture importing the public module, its types, and its CSS; its main entry mounted that fixture so the production build exercised the actual dependency.
+
+| Check | Result |
+| --- | --- |
+| Actual npm Git-root installation, including npm's preparation path | Passed; 14.762 seconds; lockfile resolved to the exact local Git URL and full commit |
+| `npx tsc --noEmit --pretty false` | Passed; 0.866 seconds |
+| `npm run build` | Passed; the AES consumer bundled the imported workspace and runtime |
+| `npx vitest run src/package-consumer-fixture.test.ts` | Passed; 3 tests; 1.274 seconds wall time |
+| Built consumer browser smoke | Passed; one imported student program completed and won the deterministic fixture; no page errors and no surviving sandbox iframe |
+
+The three unit tests checked the public workspace/CSS import, typed byte-oracle values with strict result parsing, and known passing and failing outcomes. The browser smoke exercised the production bundle's worker creation and serialized wire validator. This deterministic fixture checks package integration; it is not evidence for any cryptographic claim.
+
+This check establishes that the root package works as an actual **local Git dependency**. A clean install using the final public HTTPS Git URL and published commit is a separate release check; it was not performed by this local verification. Nothing was published to a registry or new repository for this check.
