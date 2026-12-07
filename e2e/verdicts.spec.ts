@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { REGISTRY, family, requiredHelper } from './mutation-registry';
-import { driveStudentStates } from './student-controls';
 import { SWITCHING_BITS, SWITCHING_QUERIES, SWITCHING_TRIALS } from './switching-params';
 import {
   claimField,
@@ -173,7 +172,7 @@ async function optionValues(page: Page, selector: string): Promise<string[]> {
  *
  * Controls enumerated, by exhibit:
  *
- *   tab list (9)       — each tab renders a different panel.
+ *   tab list (8)       — each tab renders a different panel.
  *   #cpa-scheme (7)    — every option, read from the DOM.
  *   #cpa-adversary (3) — every option, walked on chained-IV CBC, the one scheme
  *                        that offers all three.
@@ -457,9 +456,6 @@ async function driveEveryState(
   await page.locator('#tcr-sample-run').click();
   await expect(page.locator('#tcr-status')).toContainText('Trials must be an integer');
   await visit('exhibit 08, sample budget outside the teaching range refused');
-  // Student-source contents are unbounded; the walk covers every listed
-  // construction and the editor's distinct completion/error/stop states.
-  await driveStudentStates(page, visit);
 }
 
 /**

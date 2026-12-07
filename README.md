@@ -2,7 +2,7 @@
 
 ## What It Is
 
-Hidden Bit is a browser lab for the experiments behind IND-CPA, IND-CCA2, EUF-CMA, strong unforgeability, the PRP/PRF switching lemma, adjacent-hybrid proofs, hard-core predicates, and target collision resistance. A student workspace also runs visitor-written JavaScript adversaries against three precisely defined real-encryption-versus-uniform-output games. The lab runs real AES-128 ECB/CBC/CTR/GCM, RSA-2048 textbook/OAEP/PSS, ristretto255 ElGamal, secp256k1 ECDSA, and Ed25519 operations. Its hidden-bit guessing exhibits report the signed normalized estimate
+Hidden Bit is a browser lab for the experiments behind IND-CPA, IND-CCA2, EUF-CMA, strong unforgeability, the PRP/PRF switching lemma, adjacent-hybrid proofs, hard-core predicates, and target collision resistance. It runs real AES-128 ECB/CBC/CTR/GCM, RSA-2048 textbook/OAEP/PSS, ristretto255 ElGamal, secp256k1 ECDSA, and Ed25519 operations. Its hidden-bit guessing exhibits measure each named adversary with the normalized definition
 
 $$
 \operatorname{Adv}(A)=2\frac{\text{wins}}{\text{trials}}-1.
@@ -26,23 +26,19 @@ The switching game's ideal permutation and ideal function are faithfully lazy-sa
 
 8. **Target collisions and the order of play (S09).** One small keyed family, $H_s(x) = h(x \oplus s)$, is played as two state machines. Target-first, the adversary commits $x$ before the key exists and the machine refuses a second target, a target after the key, and a partner equal to $x$; key-first, the key is published before any input is chosen and choosing early is refused. The planted family ($h$ = identity except one colliding pair at $\{0x0F, 0xF0\}$) separates the orders by exhaustive count: with its fixed $0xF0$ target, plant-shift wins every key-first game and only 2 of 256 target-first games. Mask symmetry separately shows that the family-level target winnability is 2 of 256 keys for every fixed target. The nibble-fold control has fifteen partners everywhere, so the exhaustive scan wins both orders; the direct planted-pair strategies lose both, keeping selected-strategy outcomes separate from family winnability. A signed (key, digest) pair panel explains why hash-then-sign with a committed message makes the forger face exactly the target-collision order, and every exact-analysis chance is a complete count over the key space, with a separate bounded sampler bracketed by Wilson intervals.
 
-9. **Student-written adversaries.** Write an `async function attack(oracle)` in JavaScript, query `oracle.encrypt(message)`, and return a real-or-random guess. The three exercises use AES-ECB, a uniformly sampled permutation on 4-bit blocks, and a one-byte XOR construction that preserves a plaintext bit. Each independent trial creates fresh secret state and a fair challenge bit; all queries within that trial share them. The editor starts with a blind guess. Public worked answers explain the repeated-block and leaked-bit attacks, including their exact success probabilities. Runs report completed trials, wins, signed normalized advantage, and sampling uncertainty. This is a separate real-versus-uniform-output contract; the original IND-CPA exhibit retains its left-or-right game. [Open the student workspace](https://systemslibrarian.github.io/crypto-lab-hidden-bit/#student-adversary) or use the [classroom worksheet and instructor notes](docs/student-adversaries.md).
-
 The chained-IV CBC fixture is the lab's negative claim: random guessing and re-encryption can both flatten while all three KATs pass, yet the BEAST-style IV predictor still reaches advantage one. A near-zero measurement means those adversaries failed; it is not evidence of IND-CPA security.
 
 ## When to Use It
 
 Use this lab to learn how game-based definitions constrain an oracle, how an advantage estimate is assembled, how a chosen-ciphertext or chosen-message attack crosses a definition boundary, what a reduction actually does with an adversary, and why a proof must account for every adjacent game change.
 
-Do not use it to assess TLS, Signal, a deployed key-management system, or a protocol implementation. Do not treat a flat histogram, a small-domain reconstruction, or one successful random run as a proof. The lab covers neither proof assistants nor symbolic analysis, CCA1, NM-CPA, nor KEM definitions. Visitor-authored JavaScript is supported in the bounded student workspace for its three listed games; the other exhibits use their named built-in adversaries.
-
-The student workspace is for classroom experimentation. Its oracle interface does not provide the secret key or challenge bit, and the runner applies query, input, trial-count, and time limits. Those controls do not make a browser page an examination-security system or a general-purpose hostile-code sandbox. A person controlling their browser can inspect or modify the page. Public worked solutions and instructor notes are teaching material, not protected answer keys.
+Do not use it to assess TLS, Signal, a deployed key-management system, or a protocol implementation. Do not treat a flat histogram, a small-domain reconstruction, or one successful random run as a proof. The lab covers neither proof assistants nor symbolic analysis, CCA1, NM-CPA, arbitrary visitor-authored adversaries, nor KEM definitions.
 
 ## Live Demo
 
 [Open Hidden Bit on GitHub Pages](https://systemslibrarian.github.io/crypto-lab-hidden-bit/).
 
-The built-in experiments and student-game runner execute locally in the browser. The project has no grading or telemetry backend.
+Everything runs locally in the browser. No key, message, trial result, or telemetry is sent to a backend.
 
 ## What Can Go Wrong
 
@@ -52,8 +48,6 @@ The built-in experiments and student-game runner execute locally in the browser.
 - **Algebraic signatures invite forgeries.** Textbook RSA signatures preserve multiplication and blinding.
 - **ECDSA has two valid $s$ values.** A plain verifier accepts $(r,n-s)$; canonical low-S verification removes that encoding malleability. [BIP-146](https://github.com/bitcoin/bips/blob/master/bip-0146.mediawiki) is a closed proposal that documents the rule and its relay-policy history, not a claim that this lab implements Bitcoin consensus.
 - **Finite samples fluctuate.** Every advantage estimate carries a Wilson 95% interval; the switching chart uses a separately displayed conservative alarm tolerance.
-- **The game definition changes the question.** The student workspace compares real encryption with fresh uniform output, while the original IND-CPA exhibit compares encryptions of a chosen left or right message. A claim about one game must identify that game's oracle and resources. Within a student trial the key and challenge bit are fixed; between trials both are fresh.
-- **A reference formula belongs to a reference attack.** The toy-ECB prediction $p=31/32$, $\operatorname{Adv}=15/16$ describes the one-query repeated-block program. The leaked-bit prediction $p=3/4$, $\operatorname{Adv}=1/2$ describes its one-query program. Neither is a prediction for arbitrary code; extra queries or a different test require a new calculation. Errors, timeouts, and invalid guesses are reported separately from cryptographic losses.
 - **Single-key claims need their own multi-key analysis.** The toy's $Q\epsilon$ ceiling is a union bound on its independent, publicly marked rare events. Real security definitions and reductions may have different resource accounting and tighter bounds. See Bellare, Boldyreva and Micali, [*Public-Key Encryption in a Multi-User Setting*](https://cseweb.ucsd.edu/~mihir/papers/musu.pdf), and Bose, Hoang and Tessaro, [*Revisiting AES-GCM-SIV: Multi-user Security, Faster Key Derivation, and Better Bounds*](https://eprint.iacr.org/2018/136).
 - **Winning one order of play says nothing about the other.** Collision resistance hands the adversary the key before it picks anything; target collision resistance makes it commit the target first. On the planted toy, both the direct planted-pair strategy and the exhaustive scan win target-first for 2 of 256 keys and key-first for all 256; the committed target therefore survives 254 of 256 target-first keys. This fixed, length-preserving 8-to-8-bit model illustrates challenge order only. It is not a UOWHF construction, an asymptotic separation proof, or evidence about real hashes; see the exhibit's guard rails and the [UOWHF survey](https://doi.org/10.1007/978-3-030-71522-9_624).
 - **A broken generator defeats the tree construction.** With $G(s)=s\parallel s$, all input paths have the same leaf state and bit. The AES-based generator is a length-doubling PRG candidate under the AES-128 PRP assumption; its one sample of distinct-looking branches is not a security proof.
@@ -118,9 +112,9 @@ npm run test:a11y
 npm run test:mutations
 ```
 
-The unit gate contains **179 tests** in 20 files. It includes **3 published known-answer cases**: FIPS 197 AES-128, RFC 6979 P-256 ECDSA, and RFC 8032 Ed25519. Coverage is measured over the cryptographic and game logic only — `src/game/`, `src/schemes/`, `src/adversaries/`, `src/prf/`, `src/proofs/`, `src/reduction/` and `src/kats.ts` — because that is the code whose correctness the claims rest on; the presentation layer (`src/ui/`, `src/main.ts`) is excluded from the measurement and is covered instead by the browser tests below. Over that scope the enforced baseline is 90% statements, 80% branches, 90% functions, and 90% lines; the latest local unit run measured 95.44%, 89.25%, 96.05%, and 97.34%, respectively.
+The unit gate contains **151 tests** in 19 files. It includes **3 published known-answer cases**: FIPS 197 AES-128, RFC 6979 P-256 ECDSA, and RFC 8032 Ed25519. Coverage is measured over the cryptographic and game logic only — `src/game/`, `src/schemes/`, `src/adversaries/`, `src/prf/`, `src/proofs/`, `src/reduction/` and `src/kats.ts` — because that is the code whose correctness the claims rest on; the presentation layer (`src/ui/`, `src/main.ts`) is excluded from the measurement and is covered instead by the browser tests below. Over that scope the enforced baseline is 90% statements, 80% branches, 90% functions, and 90% lines; the latest local unit run measured 95.07%, 88.05%, 95.78%, and 97.13%, respectively.
 
-The Playwright gate contains **65 browser tests** in 5 files: 16 truth and workflow claims (`e2e/claims.spec.ts`), including independent raw-RSA modular exponentiation, secp256k1 point arithmetic, AES-ECB, SHA-256, proof-parameter recomputation and target-collision arithmetic; 33 marker-coverage and marker-branching tests (`e2e/verdicts.spec.ts`); 2 WCAG state walks (`e2e/a11y.spec.ts`); 7 student-game workflow and accounting tests (`e2e/student.spec.ts`); and 7 student-runtime isolation, input, failure, and cancellation tests (`e2e/student-runtime.spec.ts`). It builds before serving, drives real controls at desktop and 380 px, requires zero WCAG 2.1 A/AA violations, inspects axe's incomplete bucket, and independently checks text contrast, control-boundary contrast, reduced motion, reflow, focus targets, scroll regions, and hidden states.
+The Playwright gate contains **51 browser tests** in 3 files: 16 truth and workflow claims (`e2e/claims.spec.ts`), including independent raw-RSA modular exponentiation, secp256k1 point arithmetic, AES-ECB, SHA-256, proof-parameter recomputation and target-collision arithmetic; 33 marker-coverage and marker-branching tests (`e2e/verdicts.spec.ts`); and 2 WCAG state walks (`e2e/a11y.spec.ts`). It builds before serving, drives real controls at desktop and 380 px, requires zero WCAG 2.1 A/AA violations, inspects axe's incomplete bucket, and independently checks text contrast, control-boundary contrast, reduced motion, reflow, focus targets, scroll regions, and hidden states.
 
 ### Every rendered verdict and every rendered number is mutation-covered
 
@@ -197,10 +191,10 @@ exhibits, because a list is a self-report:
   adjacent hybrid prefix, executable oracle checks, a fresh reconstruction,
   both target-collision families, all three target-collision strategies, all
   four key modes, both order games, the explicit no-answer forfeit, the spray
-  refusal, fresh, retired and invalid sample states, and all three student constructions with single games, completed batches, invalid input, errors, cancellation, worked answers and retirement. A state the walk never
+  refusal, and fresh, retired and invalid sample states. A state the walk never
   reaches is outside the set the coverage rules judge, however carefully those
   rules are written;
-- `npm run test:mutations` applies **59 recorded mutations across 51 markers**
+- `npm run test:mutations` applies **52 recorded mutations across 44 markers**
   and requires a **kill** for each: the
   unmutated baseline passing in the same run, and the failure being that
   marker's own assertion rather than a build error, a blank page, a timeout, or
@@ -216,7 +210,7 @@ push to `main` included — and the Pages deployment.
 
 ## Performance
 
-The default 200-trial built-in games are intended to complete interactively on a current desktop browser. RSA-2048 key generation happens once per page session and is shared by textbook RSA, OAEP, and PSS. Those built-in guessing games have a 5,000-trial cap. The student workspace separately allows at most 1,000 trials per run, 8 oracle queries per trial, and 2 seconds per trial; it creates fresh game and adversary state for every trial. The hard-core lesson separately caps dimensions, subset XORs and reconstruction votes, then reports any retry work. Runtime still varies by browser, CPU, selected primitive, and query count.
+The default 200-trial games are intended to complete interactively on a current desktop browser. RSA-2048 key generation happens once per page session and is shared by textbook RSA, OAEP, and PSS. The 5,000-trial cap prevents accidental unbounded work. The hard-core lesson separately caps dimensions, subset XORs and reconstruction votes, then reports any retry work. Runtime still varies by browser, CPU, selected primitive, and query count.
 
 ## Primary Sources
 

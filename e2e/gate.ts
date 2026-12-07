@@ -5,7 +5,6 @@ import { auditControlNames, formatControlNameFailures } from './control-names';
 import { auditNonText, formatNonTextFailures } from './nontext';
 import { NONTEXT_BASELINE } from './nontext-baseline';
 import { assertThisLab } from './identity';
-import { driveStudentStates } from './student-controls';
 
 export const NARROW = { width: 380, height: 800 };
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -91,11 +90,11 @@ export async function boot(page: Page): Promise<void> {
   await expect(page.locator('#app')).toHaveCount(1);
   await expect(page.locator('#theme-toggle, #themeToggle, .theme-toggle, [data-theme-toggle]')).toHaveCount(0);
   const tabList = page.locator('.tab-list');
-  await expect(tabList.getByRole('tab')).toHaveCount(9);
+  await expect(tabList.getByRole('tab')).toHaveCount(8);
   const tabTracks = await tabList.evaluate((element) =>
     getComputedStyle(element).gridTemplateColumns.split(/\s+/).filter(Boolean).length,
   );
-  expect(tabTracks, 'the tab grid must allocate one track for each of the nine exhibits').toBe(9);
+  expect(tabTracks, 'the tab grid must allocate one track for each of the eight exhibits').toBe(8);
 }
 
 export async function scan(page: Page, label: string): Promise<void> {
@@ -246,5 +245,4 @@ export async function driveAllStates(page: Page, viewport: string): Promise<void
   await page.locator('#tcr-sample-run').click();
   await expect(page.locator('#tcr-status')).toContainText('Trials must be an integer');
   await scan(page, `${viewport} / target-collision invalid sample budget`);
-  await driveStudentStates(page, (label) => scan(page, `${viewport} / ${label}`));
 }
