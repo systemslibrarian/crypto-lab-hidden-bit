@@ -26,6 +26,26 @@ export interface StudentGame<T> {
   readonly dispose?: () => void;
 }
 
+export type StudentMetricKind = 'distinguishing' | 'forgery' | 'ciphertext-forgery' | 'collision';
+
+/**
+ * Text fields are escaped. The diagram is trusted SVG markup written by the
+ * exercise adapter (never student input); it must carry its own accessible
+ * name (role="img" with aria-label or a <title>).
+ */
+export interface StudentExerciseCard {
+  readonly construction: string;
+  readonly diagram?: string;
+  readonly diagramCaption?: string;
+  readonly game: string;
+  readonly budget: string;
+  /** The value a student should derive before running: success or advantage. */
+  readonly predict: string;
+  readonly notes?: readonly string[];
+  readonly credit?: string;
+  readonly links?: readonly { readonly href: string; readonly label: string }[];
+}
+
 export interface StudentExercise<T> {
   readonly id: string;
   readonly label: string;
@@ -33,9 +53,24 @@ export interface StudentExercise<T> {
   readonly inputHint: string;
   /** Plain text describing the oracle methods and the required return value. */
   readonly apiHint: string;
-  readonly metric: { readonly kind: 'distinguishing' | 'forgery' };
+  /**
+   * distinguishing: guess a fair hidden bit. forgery: a fresh message and tag
+   * must verify. ciphertext-forgery: a ciphertext the encryption oracle never
+   * returned must decrypt. collision: two different inputs must hash equally.
+   * Every kind except distinguishing reports a success probability.
+   */
+  readonly metric: { readonly kind: StudentMetricKind };
+  /** Optional heading used to group exercises in the construction menu. */
+  readonly group?: string;
+  /** Optional construction card shown above the editor. */
+  readonly card?: StudentExerciseCard;
   readonly starter: string;
-  readonly worked: {
+  /**
+   * A public worked answer shown on the page. Omit it for an exercise whose
+   * reference attack must stay out of the page bundle: the worked-answer
+   * disclosure is then hidden for that exercise.
+   */
+  readonly worked?: {
     readonly source: string;
     readonly title: string;
     readonly prediction: string;
@@ -73,6 +108,10 @@ export interface StudentWorkspaceOptions<T> {
     readonly handIn?: string;
     readonly link?: { readonly href: string; readonly label: string };
   };
+  /** Link to the JavaScript primer. Defaults to the hub primer; false hides it. */
+  readonly primer?: { readonly href: string; readonly label: string } | false;
+  /** Menu label for exercises without a group, when any exercise has one. */
+  readonly defaultGroup?: string;
   readonly defaultTrials?: number;
   readonly maxTrials?: number;
   readonly exportFilename?: string;

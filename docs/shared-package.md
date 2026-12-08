@@ -33,6 +33,12 @@ The package owns the editor, experiment runner, results and accounting presentat
 
 The consumer's build bundles the imported JavaScript and CSS into its own static assets. It does not load a script from the hosted Hidden Bit website. The same centrally maintained runtime therefore supports each consumer while each lab retains its own construction and success definition.
 
+### Helpers, cards and the budgeted-game kit
+
+Every program that runs in the workspace has the same seven helpers in scope: `hex`, `bytes`, `xor`, `blocks`, `concat`, `equal` and `complement` (`createStudentHelpers`, `STUDENT_HELPER_NAMES`). The worker and the page share one implementation. `lintStudentSource` warns about `===` between byte arrays, a missing `return`, and an oracle call without `await`.
+
+An exercise may carry a `card` (construction, SVG `diagram`, game, budget, prediction, notes, credit and links) and a `group` for the menu, and may omit `worked`. `createBudgetedGame`, `readBytes`, `readGuess` and `readRecord` build a game with a counted budget, free public tools, plain length errors and fail-closed handling. `metric.kind` is one of `distinguishing`, `forgery`, `ciphertext-forgery` and `collision`. Every panel links the primer at `STUDENT_PRIMER_URL` unless `primer: false`.
+
 ## Version and installation tradeoffs
 
 Pinning a full commit makes the shared source reproducible. It also couples shared-runtime releases to commits in the Hidden Bit application repository. A fix in Hidden Bit does not update already pinned consumers: each consumer must deliberately advance its commit, refresh its lockfile, and rerun its relevant checks. The root package also brings its declared dependencies; this is not a separately minimized distribution.

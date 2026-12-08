@@ -14,8 +14,12 @@ test.beforeAll(async () => {
   const runtimePath = fileURLToPath(new URL('../src/student/runtime.ts', import.meta.url));
   const wire = await transformWithOxc(readFileSync(wirePath, 'utf8'), wirePath);
   const wireUrl = `data:text/javascript;base64,${Buffer.from(wire.code).toString('base64')}`;
+  const helpersPath = fileURLToPath(new URL('../src/student/helpers.ts', import.meta.url));
+  const helpers = await transformWithOxc(readFileSync(helpersPath, 'utf8'), helpersPath);
+  const helpersUrl = `data:text/javascript;base64,${Buffer.from(helpers.code).toString('base64')}`;
   const sandbox = await transformWithOxc(readFileSync(sandboxPath, 'utf8'), sandboxPath);
-  const sandboxModule = sandbox.code.replace(/from\s+['"]\.\/wire['"]/g, `from ${JSON.stringify(wireUrl)}`);
+  const sandboxModule = sandbox.code.replace(/from\s+['"]\.\/wire['"]/g, `from ${JSON.stringify(wireUrl)}`)
+    .replace(/from\s+['"]\.\/helpers['"]/g, `from ${JSON.stringify(helpersUrl)}`);
   const sandboxUrl = `data:text/javascript;base64,${Buffer.from(sandboxModule).toString('base64')}`;
   const runtime = await transformWithOxc(readFileSync(runtimePath, 'utf8'), runtimePath);
   const module = runtime.code.replace(/from\s+['"]\.\/sandbox['"]/g, `from ${JSON.stringify(sandboxUrl)}`)
@@ -142,7 +146,9 @@ test('syntax errors, thrown errors, and invalid guesses are reported as errors',
   expect(result[0]).not.toBe('UNEXPECTED SUCCESS');
   expect(result[0]).not.toContain('time limit');
   expect(result[1]).toBe('student failure');
-  expect(result.slice(2)).toEqual(Array(3).fill('attack(oracle) must return the number 0 or 1.'));
+  expect(result.slice(2, 4)).toEqual(Array(2).fill('attack(oracle) must return the number 0 or 1.'));
+  // A program that returns nothing gets the plain missing-return error; it is still an error, never a guess.
+  expect(result[4]).toMatch(/^attack\(oracle\) finished without returning anything\./);
 });
 
 test('an oracle error ends the trial even when student code tries to catch it', async ({ page }) => {

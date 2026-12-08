@@ -8,6 +8,7 @@ import {
   workedAttack,
   type RealRandomTrace,
 } from '../game/real-random';
+import { lectureExercises, type LectureAnswer } from '../game/lecture/exercises';
 import { query } from './dom';
 import { hydrateIcons } from './icons';
 
@@ -77,17 +78,20 @@ const exercises: readonly StudentExercise<0 | 1>[] = REAL_RANDOM_EXERCISES.map((
 
 export function initStudent(): void {
   mountStudentWorkspace(query<HTMLElement>('#student-adversary'), {
-    exercises,
+    // The original three exercises keep their public worked answers; the
+    // lecture-note exercises ship a card and starter but no reference attack.
+    exercises: [...exercises, ...lectureExercises('weak')] as StudentExercise<LectureAnswer>[],
+    defaultGroup: 'Real vs random strings (original exercises)',
     heading: 'Write your own adversary',
-    kicker: 'REAL-VS-RANDOM-STRING (IND$-CPA)',
+    kicker: 'STUDENT-WRITTEN ADVERSARIES',
     badge: 'EXHIBIT 09',
     intro: 'Choose the queries, write the test, and commit a guess. The lab supplies the hidden game and runs your program again from a fresh start for every trial.',
     worldsLabel: 'The two worlds in this game',
     worlds: [
-      { label: 'WORLD 1 · REAL', title: 'The construction answers', description: 'Your queries are encrypted using one secret key. That key stays fixed throughout this game.' },
-      { label: 'WORLD 0 · RANDOM', title: 'Fresh random strings answer', description: 'Every query receives an independent, uniformly random string of exactly the same bit length as its real response.' },
+      { label: 'WORLD 1 · REAL', title: 'The construction answers', description: 'Your queries go to the construction under one secret key. That key stays fixed throughout this game.' },
+      { label: 'WORLD 0 · RANDOM', title: 'Randomness answers', description: 'In the original exercises and the encryption games, every query receives a fresh uniform string of the real response\u2019s length. In the PRF games, a random function answers: a repeated input gets the same answer. Each card states its game.' },
     ],
-    rules: `A fresh key and fair hidden bit start each independent game. Use return 1 for real or return 0 for random. The oracle accepts at most ${MAX_STUDENT_QUERIES} queries in a game; a new game resets the key, bit, query count, and your program's state. This is a real-vs-random-string (IND$-CPA) game. Exhibit 01 instead uses a left-or-right game: one bit selects between two submitted plaintexts; its ciphertext is real in both worlds. These are different security definitions.`,
+    rules: `A fresh key and fair hidden bit start each independent distinguishing game: return 1 for real or 0 for random (in the left-or-right game, 1 means M1 was encrypted). A collision game has no secret: return { x1, x2 }. In the three original exercises the oracle accepts at most ${MAX_STUDENT_QUERIES} queries in a real-vs-random-string (IND$-CPA) game; each lecture-note exercise states its own game, query budget and target on its card, and its collision games have no hidden bit. A new game resets the key, bit, query count, and your program's state. Exhibit 01 also uses a left-or-right game: one bit selects between two submitted plaintexts; its ciphertext is real in both worlds. These are different security definitions.`,
     runtimeHint: 'Code runs in a fresh isolated frame and worker for each game. Your program receives oracle responses, never the key or hidden bit. A time limit stops an unfinished game. Code errors and interrupted games are reported separately.',
     traceHint: 'The world is revealed only after your program has committed its guess. A new game starts from scratch.',
     classroom: {

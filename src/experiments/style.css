@@ -254,3 +254,25 @@
 @media (prefers-reduced-motion: reduce) {
   .student-workspace *, .student-workspace *::before, .student-workspace *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* Construction card: diagram, game, budget and the value to predict. */
+.student-workspace .student-card { margin-top: .7rem; display: grid; gap: .7rem; }
+.student-workspace .student-card-diagram { margin: 0; padding: .6rem; border: 1px solid var(--student-border); border-radius: 4px; background: var(--student-bg); overflow-x: auto; }
+.student-workspace .student-card-diagram svg { display: block; width: 100%; max-width: 640px; height: auto; color: var(--student-text); }
+.student-workspace .student-card-diagram svg .sd-box { fill: var(--student-surface-2); stroke: var(--student-border-strong); stroke-width: 1.5; }
+.student-workspace .student-card-diagram svg .sd-key { fill: var(--student-bg-raised); stroke: var(--student-accent-hover); stroke-width: 1.5; }
+.student-workspace .student-card-diagram svg .sd-line { fill: none; stroke: var(--student-text-dim); stroke-width: 1.5; }
+.student-workspace .student-card-diagram svg .sd-text { fill: var(--student-text); font: 12px var(--student-mono); }
+.student-workspace .student-card-diagram svg .sd-dim { fill: var(--student-text-dim); font: 11px var(--student-mono); }
+.student-workspace .student-card-diagram svg .sd-arrow { fill: var(--student-text-dim); }
+.student-workspace .student-card-diagram figcaption { margin-top: .4rem; color: var(--student-text-dim); font-size: .7rem; line-height: 1.5; }
+.student-workspace .student-card-facts { display: grid; gap: .4rem; margin: 0; }
+.student-workspace .student-card-facts > div { display: grid; grid-template-columns: minmax(8rem, 11rem) 1fr; gap: .6rem; }
+.student-workspace .student-card-facts dt { color: var(--student-text-muted); font-size: .68rem; letter-spacing: .04em; text-transform: uppercase; }
+.student-workspace .student-card-facts dd { margin: 0; color: var(--student-text); font-size: .74rem; line-height: 1.55; overflow-wrap: anywhere; }
+.student-workspace .student-card-credit { font-style: italic; }
+.student-workspace .student-lint:empty { display: none; }
+.student-workspace .student-lint p { margin: .35rem 0; padding: .45rem .6rem; border-left: 3px solid var(--student-warning); background: var(--student-warning-bg); color: var(--student-text); font-size: .72rem; line-height: 1.5; }
+@media (max-width: 560px) {
+  .student-workspace .student-card-facts > div { grid-template-columns: 1fr; gap: .1rem; }
+}

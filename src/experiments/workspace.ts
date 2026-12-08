@@ -1,7 +1,43 @@
 import { estimateAdvantage } from '../game/advantage';
+import { lintStudentSource, STUDENT_HELPER_NAMES } from '../student/helpers';
 import { createStudentRuntime } from '../student/runtime';
 import { escapeHtml, formatNumber, nextFrame, query } from '../ui/dom';
-import type { StudentExercise, StudentGame, StudentOutcome, StudentWorkspace, StudentWorkspaceOptions } from './types';
+import type { StudentExercise, StudentExerciseCard, StudentGame, StudentMetricKind, StudentOutcome, StudentWorkspace, StudentWorkspaceOptions } from './types';
+
+/** The hub page that teaches enough JavaScript to write an adversary. */
+export const STUDENT_PRIMER_URL = 'https://crypto-lab.systemslibrarian.dev/learn/write-an-adversary/';
+
+const METRIC_EXPLANATION: Readonly<Record<StudentMetricKind, string>> = {
+  distinguishing: "Success rate is wins / completed games. This lab reports 2 × success rate − 1, retaining negative sample estimates. An advantage near zero describes this program's performance; it does not prove the construction secure.",
+  forgery: 'Forgery success is wins / completed games: the fraction of independent games in which a fresh submitted message and tag pass the verifier. The Wilson interval describes sampling uncertainty for this program. A sample does not prove that the construction is unforgeable.',
+  'ciphertext-forgery': 'Forgery success is wins / completed games: the fraction of independent games in which a submitted ciphertext that the encryption oracle never returned is accepted by decryption. The Wilson interval describes sampling uncertainty for this program. A sample does not prove that the scheme resists forgery.',
+  collision: 'Collision success is wins / completed games: the fraction of independent games in which two different submitted inputs have the same hash value. The Wilson interval describes sampling uncertainty for this program. A sample does not prove that the hash is collision resistant.',
+};
+
+function exerciseOptions<T>(options: StudentWorkspaceOptions<T>): string {
+  const option = (exercise: StudentExercise<T>): string => `<option value="${escapeHtml(exercise.id)}">${escapeHtml(exercise.label)}</option>`;
+  if (!options.exercises.some((exercise) => exercise.group)) return options.exercises.map(option).join('');
+  const groups = new Map<string, StudentExercise<T>[]>();
+  for (const exercise of options.exercises) {
+    const label = exercise.group ?? options.defaultGroup ?? 'Exercises';
+    groups.set(label, [...(groups.get(label) ?? []), exercise]);
+  }
+  return [...groups].map(([label, members]) => `<optgroup label="${escapeHtml(label)}">${members.map(option).join('')}</optgroup>`).join('');
+}
+
+function cardMarkup(card: StudentExerciseCard): string {
+  const row = (term: string, value: string): string => `<div><dt>${escapeHtml(term)}</dt><dd>${escapeHtml(value)}</dd></div>`;
+  return `${card.diagram ? `<figure class="student-card-diagram">${card.diagram}${card.diagramCaption ? `<figcaption>${escapeHtml(card.diagramCaption)}</figcaption>` : ''}</figure>` : ''}
+    <dl class="student-card-facts">
+      ${row('Construction', card.construction)}
+      ${row('Game', card.game)}
+      ${row('Query budget', card.budget)}
+      ${row('Predict before you run', card.predict)}
+    </dl>
+    ${(card.notes ?? []).map((note) => `<p class="field-hint">${escapeHtml(note)}</p>`).join('')}
+    ${card.links?.length ? `<p class="student-card-links">${card.links.map((link) => `<a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a>`).join(' · ')}</p>` : ''}
+    ${card.credit ? `<p class="student-card-credit">${escapeHtml(card.credit)}</p>` : ''}`;
+}
 
 type RunState = 'ready' | 'running' | 'complete' | 'step' | 'stopped' | 'error' | 'retired';
 
@@ -50,7 +86,7 @@ function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defau
     <div class="control-deck student-controls">
       <div class="field">
         <label for="student-exercise">Construction to investigate</label>
-        <select id="student-exercise">${options.exercises.map((exercise) => `<option value="${exercise.id}">${escapeHtml(exercise.label)}</option>`).join('')}</select>
+        <select id="student-exercise">${exerciseOptions(options)}</select>
       </div>
       <div class="field">
         <label for="student-trials">Independent trials</label>
@@ -67,6 +103,7 @@ function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defau
       <h3 id="student-construction-title"></h3>
       <p id="student-description"></p>
       <p id="student-input-hint"></p>
+      <div id="student-card" class="student-card" hidden></div>
     </section>
 
     <section class="student-editor" aria-labelledby="student-code-label">
@@ -78,6 +115,9 @@ function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defau
         <button id="student-reset" class="action-btn" type="button">Restore starter</button>
       </div>
       <textarea id="student-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" maxlength="16000" aria-describedby="student-code-help student-runtime-help"></textarea>
+      <p id="student-helpers-help" class="field-hint">Helpers already in scope: ${STUDENT_HELPER_NAMES.map((name) => `<code>${name}</code>`).join(', ')}. Compare byte arrays with <code>equal(a, b)</code>, never with <code>===</code>.</p>
+      ${options.primer === false ? '' : `<p id="student-primer" class="field-hint student-primer">New to JavaScript? <a href="${escapeHtml((options.primer ?? { href: STUDENT_PRIMER_URL }).href)}">${escapeHtml(options.primer ? options.primer.label : 'Read the primer: write an adversary in JavaScript')}</a>. It covers values, loops, byte arrays, these helpers and the oracle.</p>`}
+      <div id="student-lint" class="student-lint" role="status" aria-live="polite"></div>
       <p id="student-runtime-help" class="field-hint">${escapeHtml(options.runtimeHint ?? "Code runs in a separate, fresh worker for each game. Your program receives the named oracle responses, while the challenger keeps its private state. A time limit stops an unfinished game. Code errors and interrupted games are reported separately.")}</p>
       <div class="button-row student-run-buttons">
         <button id="student-step" class="action-btn" type="button"><i data-lucide="step-forward"></i>Step one</button>
@@ -236,21 +276,29 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
     query<HTMLElement>('#student-description', panel).textContent = exercise.description;
     query<HTMLElement>('#student-input-hint', panel).textContent = exercise.inputHint;
     query<HTMLElement>('#student-code-help', panel).textContent = exercise.apiHint;
-    query<HTMLElement>('#student-reference-title', panel).textContent = exercise.worked.title;
-    query<HTMLElement>('#student-reference-values', panel).textContent = exercise.worked.prediction;
-    query<HTMLElement>('#student-reference-explanation', panel).textContent = exercise.worked.explanation;
-    query<HTMLElement>('#student-worked-code', panel).textContent = exercise.worked.source;
+    const card = query<HTMLElement>('#student-card', panel);
+    card.hidden = !exercise.card;
+    card.innerHTML = exercise.card ? cardMarkup(exercise.card) : '';
+    const worked = exercise.worked;
+    query<HTMLElement>('#student-worked', panel).hidden = !worked;
+    query<HTMLElement>('#student-reference-title', panel).textContent = worked?.title ?? '';
+    query<HTMLElement>('#student-reference-values', panel).textContent = worked?.prediction ?? '';
+    query<HTMLElement>('#student-reference-explanation', panel).textContent = worked?.explanation ?? '';
+    query<HTMLElement>('#student-worked-code', panel).textContent = worked?.source ?? '';
     query<HTMLElement>('#student-world-counts', panel).hidden = !distinguishing;
-    const extension = exercise.worked.extension;
+    const extension = worked?.extension;
     query<HTMLElement>('#student-extension', panel).hidden = !extension;
     query<HTMLElement>('#student-extension-title', panel).textContent = extension?.title ?? '';
     query<HTMLElement>('#student-extension-values', panel).textContent = extension?.prediction ?? '';
     query<HTMLElement>('#student-extension-explanation', panel).textContent = extension?.explanation ?? '';
     query<HTMLElement>('#student-extension-code', panel).textContent = extension?.source ?? '';
     query<HTMLElement>('#student-stat-pair', panel).innerHTML = `<div><span>Success rate</span><strong id="student-success">—</strong></div>${distinguishing ? '<div><span>Signed advantage</span><strong id="student-advantage">—</strong></div>' : ''}`;
-    query<HTMLElement>('#student-stat-explanation', panel).textContent = distinguishing
-      ? "Success rate is wins / completed games. This lab reports 2 × success rate − 1, retaining negative sample estimates. An advantage near zero describes this program's performance; it does not prove the construction secure."
-      : "Forgery success is wins / completed games: the fraction of independent games in which a fresh submitted message and tag pass the verifier. The Wilson interval describes sampling uncertainty for this program. A sample does not prove that the construction is unforgeable.";
+    query<HTMLElement>('#student-stat-explanation', panel).textContent = METRIC_EXPLANATION[exercise.metric.kind];
+  };
+
+  const lint = (): void => {
+    const warnings = lintStudentSource(codeInput.value);
+    query<HTMLElement>('#student-lint', panel).innerHTML = warnings.map((warning) => `<p>${escapeHtml(warning)}</p>`).join('');
   };
 
   const render = (): void => {
@@ -499,18 +547,29 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   };
 
   const events = { signal: lifetime.signal };
-  exerciseInput.addEventListener('change', () => { updateExercise(); retire(); }, events);
+  exerciseInput.addEventListener('change', () => {
+    // An unedited starter follows the selected exercise; edited code is kept.
+    if (options.exercises.some((exercise) => exercise.starter === codeInput.value)) codeInput.value = selectedExercise().starter;
+    updateExercise();
+    lint();
+    retire();
+  }, events);
   for (const control of [trialsInput, predictionInput, codeInput]) control.addEventListener('input', retire, events);
-  resetButton.addEventListener('click', () => { codeInput.value = selectedExercise().starter; retire(); }, events);
+  codeInput.addEventListener('input', lint, events);
+  resetButton.addEventListener('click', () => { codeInput.value = selectedExercise().starter; retire(); lint(); }, events);
   workedButton.addEventListener('click', () => {
-    codeInput.value = selectedExercise().worked.source;
+    const worked = selectedExercise().worked;
+    if (!worked) return;
+    codeInput.value = worked.source;
+    lint();
     retire();
     codeInput.focus();
   }, events);
   extensionButton.addEventListener('click', () => {
-    const extension = selectedExercise().worked.extension;
+    const extension = selectedExercise().worked?.extension;
     if (!extension) return;
     codeInput.value = extension.source;
+    lint();
     retire();
     codeInput.focus();
   }, events);
@@ -527,6 +586,7 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   };
   window.addEventListener('pagehide', dispose, events);
   updateExercise();
+  lint();
   render();
   return { dispose };
 }
