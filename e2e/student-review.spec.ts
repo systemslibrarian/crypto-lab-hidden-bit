@@ -6,6 +6,8 @@ import { readClaim } from './verdict-audit';
 async function enter(page: Page): Promise<void> {
   await boot(page);
   await page.getByRole('tab', { name: 'Write an adversary' }).click();
+  // The page opens on the first lecture-note exercise; these tests are about the original games.
+  await page.locator('#student-exercise').selectOption('aes-ecb');
 }
 
 // Parent-only regression fixture, installed after boot. The first twenty games

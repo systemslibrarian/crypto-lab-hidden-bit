@@ -48,10 +48,16 @@ function outcome(trace: RealRandomTrace): StudentOutcome {
   };
 }
 
+/** The two toy-parameter exercises sit in their own section, after the lecture-note games. */
+const WARM_UP_GROUP = 'Warm-up · toy parameters';
+const WARM_UP_IDS: ReadonlySet<string> = new Set(['toy-ecb', 'leaked-bit']);
+export const WARM_UP_SCOPE_NOTE = 'Warm-up with toy parameters, for practising oracle queries. The lecture-note exercises use full-size primitives and test how they are composed.';
+
 const exercises: readonly StudentExercise<0 | 1>[] = REAL_RANDOM_EXERCISES.map((exercise) => ({
   id: exercise.id,
   label: exercise.label,
-  description: exercise.description,
+  ...(WARM_UP_IDS.has(exercise.id) ? { group: WARM_UP_GROUP } : {}),
+  description: WARM_UP_IDS.has(exercise.id) ? `${exercise.description} ${WARM_UP_SCOPE_NOTE}` : exercise.description,
   inputHint: exercise.inputHint,
   apiHint: 'async function attack(oracle) returns a bit. Call await oracle.encrypt(message) with an array or Uint8Array; the response is a Uint8Array. The starter only guesses.',
   metric: { kind: 'distinguishing' },
@@ -78,9 +84,10 @@ const exercises: readonly StudentExercise<0 | 1>[] = REAL_RANDOM_EXERCISES.map((
 
 export function initStudent(): void {
   mountStudentWorkspace(query<HTMLElement>('#student-adversary'), {
-    // The original three exercises keep their public worked answers; the
-    // lecture-note exercises ship a card and starter but no reference attack.
-    exercises: [...exercises, ...lectureExercises('weak')] as StudentExercise<LectureAnswer>[],
+    // The lecture-note exercises come first, so the page opens on H1. They ship a
+    // card and starter but no reference attack. The original three keep their
+    // public worked answers: AES-ECB in its own section, then the two toys as a warm-up.
+    exercises: [...lectureExercises('weak'), ...exercises] as StudentExercise<LectureAnswer>[],
     defaultGroup: 'Real vs random strings (original exercises)',
     heading: 'Write your own adversary',
     kicker: 'STUDENT-WRITTEN ADVERSARIES',

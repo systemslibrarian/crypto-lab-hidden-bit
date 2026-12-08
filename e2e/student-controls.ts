@@ -4,6 +4,8 @@ import { expect, type Page } from '@playwright/test';
 export async function driveStudentStates(page: Page, visit: (label: string) => Promise<void>): Promise<void> {
   await page.getByRole('tab', { name: 'Write an adversary' }).click();
   await visit('student initial editor');
+  // The page opens on a lecture-note exercise, which has no public worked attack.
+  await page.locator('#student-exercise').selectOption('aes-ecb');
   await page.locator('#student-worked > summary').click();
   for (const exercise of ['aes-ecb', 'toy-ecb', 'leaked-bit']) {
     await page.locator('#student-exercise').selectOption(exercise);

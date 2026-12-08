@@ -108,7 +108,7 @@ The reusable workspace has one canonical implementation under `src/experiments/`
 
 The [challenger review response](docs/review-response.md) records the abstention rule, null-control results, named checker mutations and their failing assertions, isolation tests, and package decision.
 
-The workspace offers the three original exercises (AES-ECB, toy 4-bit ECB, the exposed-bit toy) and thirteen **lecture-note exercises**:
+The workspace opens on thirteen **lecture-note exercises**. After them come the original AES-ECB exercise and a **warm-up section** holding the two toy-parameter exercises: toy 4-bit ECB and the exposed-bit toy. Their cards say they are for practising oracle queries, while the lecture-note exercises use full-size primitives and test how they are composed. The lecture-note exercises are:
 
 - **PRF games H1–H6:** M ⊕ K; π(M ⊕ K) with a public π; E_K(M) ‖ E_K(M̄); two-round Feistel; HMAC ‖ 0x00; FF1 on six decimal digits (a generic birthday distinguisher, with batched queries).
 - **Encryption games H7–H9:** left-or-right ECB; XOR-chain; CBC with a chained IV.

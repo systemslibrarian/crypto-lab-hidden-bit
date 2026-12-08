@@ -18,7 +18,31 @@ async function forceRealWorld(page: Page): Promise<void> {
 async function enterStudent(page: Page): Promise<void> {
   await boot(page);
   await page.getByRole('tab', { name: 'Write an adversary' }).click();
+  // The page opens on the first lecture-note exercise; these tests are about the original AES-ECB game.
+  await page.locator('#student-exercise').selectOption('aes-ecb');
 }
+
+test('the menu opens on the lecture-note games, with the two toy exercises last in a warm-up section', async ({ page }) => {
+  await boot(page);
+  await page.getByRole('tab', { name: 'Write an adversary' }).click();
+  await expect(page.locator('#student-exercise')).toHaveValue('prf-xor-key');
+  const groups = await page.locator('#student-exercise optgroup').evaluateAll((nodes) => nodes.map((node) => ({
+    label: node.getAttribute('label'),
+    ids: [...node.querySelectorAll('option')].map((option) => option.value),
+  })));
+  expect(groups.map((group) => group.label)).toEqual([
+    'Lecture notes · PRF games', 'Lecture notes · encryption games', 'Lecture notes · collision games',
+    'Real vs random strings (original exercises)', 'Warm-up · toy parameters',
+  ]);
+  expect(groups.at(-2)!.ids).toEqual(['aes-ecb']);
+  expect(groups.at(-1)!.ids).toEqual(['toy-ecb', 'leaked-bit']);
+  for (const id of ['toy-ecb', 'leaked-bit']) {
+    await page.locator('#student-exercise').selectOption(id);
+    await expect(page.locator('#student-description')).toContainText('Warm-up with toy parameters, for practising oracle queries. The lecture-note exercises use full-size primitives and test how they are composed.');
+  }
+  await page.locator('#student-exercise').selectOption('aes-ecb');
+  await expect(page.locator('#student-description')).not.toContainText('Warm-up');
+});
 
 async function runBatch(page: Page, source: string, trials = 20): Promise<void> {
   await page.locator('#student-code').fill(source);
