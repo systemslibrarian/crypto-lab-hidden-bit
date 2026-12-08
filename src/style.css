@@ -234,6 +234,22 @@ body {
   background-color: var(--bg-raised);
 }
 .field { min-width: 0; }
+/* Desktop: labels, controls and hints each share one row across the deck, so a
+   one-line hint cannot push its field below its neighbours, and the buttons
+   line up with the controls rather than with the hints.
+   Every item is locked to a row, so items fill columns in document order.
+   The student workspace deck lives in the shared package and is left alone. */
+@media (min-width: 901px) {
+  .control-deck:not(.student-controls) { grid-template-rows: auto auto auto; align-items: start; row-gap: 0; }
+  .control-deck:not(.student-controls) > .field { grid-row: 1 / span 3; display: grid; grid-template-rows: subgrid; align-items: start; }
+  .control-deck:not(.student-controls) > .field > label { align-self: end; }
+  .control-deck:not(.student-controls) > .button-row { grid-row: 2; align-self: center; }
+}
+/* Two columns: top alignment keeps a one-line hint from lowering its field. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .control-deck:not(.student-controls) { align-items: start; }
+  .control-deck:not(.student-controls) > .button-row { align-self: center; }
+}
 .field label { display: block; margin-bottom: .35rem; color: var(--text-dim); font-size: .68rem; font-weight: 600; }
 .field-hint { display: block; min-height: 1.1rem; margin-top: .3rem; color: var(--text-muted); font-size: .62rem; line-height: 1.35; }
 
