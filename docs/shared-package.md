@@ -37,7 +37,7 @@ The consumer's build bundles the imported JavaScript and CSS into its own static
 
 Every program that runs in the workspace has the same seven helpers in scope: `hex`, `bytes`, `xor`, `blocks`, `concat`, `equal` and `complement` (`createStudentHelpers`, `STUDENT_HELPER_NAMES`). The worker and the page share one implementation. `lintStudentSource` warns about `===` between byte arrays, a missing `return`, and an oracle call without `await`.
 
-An exercise may carry a `card` (construction, SVG `diagram`, game, budget, prediction, notes, credit and links) and a `group` for the menu, and may omit `worked`. `createBudgetedGame`, `readBytes`, `readGuess` and `readRecord` build a game with a counted budget, free public tools, plain length errors and fail-closed handling. `metric.kind` is one of `distinguishing`, `forgery`, `ciphertext-forgery` and `collision`. Every panel links the primer at `STUDENT_PRIMER_URL` unless `primer: false`.
+An exercise may carry a `card` (construction, SVG `diagram`, game, budget, prediction, notes, credit and links) and a `group` for the menu, and may omit `worked`. `createBudgetedGame`, `readBytes`, `readGuess` and `readRecord` build a game with a counted budget, free public tools, plain length errors and fail-closed handling. A method may declare `cost(argument)` to charge one call for several queries; H6 charges a batch of inputs by its length. The budget check runs before the oracle. Without `cost` a call counts once, so existing games are unchanged. Logged outputs may be any wire value, not only bytes. `metric.kind` is one of `distinguishing`, `forgery`, `ciphertext-forgery` and `collision`. Every panel links the primer at `STUDENT_PRIMER_URL` unless `primer: false`.
 
 ## Version and installation tradeoffs
 

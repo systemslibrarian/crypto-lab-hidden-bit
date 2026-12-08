@@ -81,3 +81,9 @@ export const dmDesDiagram = diagram(460, 130, 'Davies–Meyer on DES: v is encry
   .text(30, 64, 'v').line([[45, 60], [130, 60]]).box(130, 42, 90, 36, 'DES').line([[220, 60], [291, 60]]).xor(300, 60)
   .line([[80, 60], [80, 100], [300, 100], [300, 69]]).line([[309, 60], [360, 60]]).text(405, 64, 'h(x ‖ v)')
   .text(175, 20, 'x (8-byte DES key)', { dim: true }).line([[175, 26], [175, 42]]).text(230, 122, '64-bit block: x and v are 8 bytes each', { dim: true }).toString();
+
+export const ff1SmallDomainDiagram = diagram(520, 130, 'A six-digit number x goes through FF1 under the secret key K and comes out as a six-digit number y. The domain has one million values.')
+  .text(40, 44, 'x').text(40, 62, '6 digits', { dim: true }).line([[70, 40], [170, 40]])
+  .box(170, 20, 130, 40, 'FF1_K').text(235, 76, 'radix 10, AES-128', { dim: true })
+  .line([[300, 40], [400, 40]]).text(440, 44, 'y').text(440, 62, '6 digits', { dim: true })
+  .text(260, 112, 'domain = range = {000000, …, 999999}, N = 10⁶', { dim: true }).toString();

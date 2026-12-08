@@ -325,7 +325,7 @@ These execution controls support the stated classroom experiment. A person contr
 
 The editor, run controller, accounting, transcript rendering, and runtime have one canonical implementation in this repository. The **root** `crypto-lab-hidden-bit` package exports `crypto-lab-hidden-bit/experiments` and `crypto-lab-hidden-bit/experiments/style.css`; Hidden Bit supplies its three game adapters to that workspace. See [Shared student workspace package](shared-package.md) for the interface, source-package installation, and version pinning.
 
-This reuse does not add an instructor authoring interface to the page. Besides AES-ECB, toy 4-bit ECB and the one-byte exposed-bit construction, the menu now holds twelve lecture-note exercises (H1–H5, H7–H13), adapted from V. T. Hoang, CIS 5371 lecture notes (FSU). They have no public worked answers; their contracts, measurements and limits are in [Lecture-note exercises](lecture-exercises.md).
+This reuse does not add an instructor authoring interface to the page. Besides AES-ECB, toy 4-bit ECB and the one-byte exposed-bit construction, the menu now holds thirteen lecture-note exercises (H1–H13), adapted from V. T. Hoang, CIS 5371 lecture notes (FSU). They have no public worked answers; their contracts, measurements and limits are in [Lecture-note exercises](lecture-exercises.md).
 
 ## Sources
 

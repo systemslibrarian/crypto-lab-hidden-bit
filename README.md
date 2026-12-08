@@ -108,13 +108,13 @@ The reusable workspace has one canonical implementation under `src/experiments/`
 
 The [challenger review response](docs/review-response.md) records the abstention rule, null-control results, named checker mutations and their failing assertions, isolation tests, and package decision.
 
-The workspace offers the three original exercises (AES-ECB, toy 4-bit ECB, the exposed-bit toy) and twelve **lecture-note exercises**:
+The workspace offers the three original exercises (AES-ECB, toy 4-bit ECB, the exposed-bit toy) and thirteen **lecture-note exercises**:
 
-- **PRF games H1–H5:** M ⊕ K; π(M ⊕ K) with a public π; E_K(M) ‖ E_K(M̄); two-round Feistel; HMAC ‖ 0x00.
+- **PRF games H1–H6:** M ⊕ K; π(M ⊕ K) with a public π; E_K(M) ‖ E_K(M̄); two-round Feistel; HMAC ‖ 0x00; FF1 on six decimal digits (a generic birthday distinguisher, with batched queries).
 - **Encryption games H7–H9:** left-or-right ECB; XOR-chain; CBC with a chained IV.
 - **Collision games H10–H13:** MD with a public π; MD with a planted fixed point; h = E_x(v); Davies–Meyer on DES.
 
-Adapted from V. T. Hoang, CIS 5371 lecture notes (FSU). Each card states the construction with a fresh diagram, the game, the query budget and the theoretical value, and opens with a starter that has no attack logic. Reference attacks live only in the tests. Each one, run for 200 games through this page's harness, lands inside the reported 95% interval of the stated value. The same attack against a sound replacement measures about zero. See [Lecture-note exercises](docs/lecture-exercises.md) for the measurements, the fail-closed tests and why H6 is not built.
+Adapted from V. T. Hoang, CIS 5371 lecture notes (FSU). Each card states the construction with a fresh diagram, the game, the query budget and the theoretical value, and opens with a starter that has no attack logic. Reference attacks live only in the tests. Each one, run for 200 games through this page's harness, lands inside the reported 95% interval of the stated value. The same attack against a sound replacement measures about zero. See [Lecture-note exercises](docs/lecture-exercises.md) for the measurements and the fail-closed tests.
 
 The page has no instructor exercise-authoring form, roster, or grading service. New to JavaScript? The hub primer [Write an adversary in JavaScript](https://crypto-lab.systemslibrarian.dev/learn/write-an-adversary/) is linked from every Challenge panel.
 

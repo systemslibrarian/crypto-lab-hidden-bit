@@ -1,3 +1,4 @@
+import { FF1 } from '@noble/ciphers/ff1.js';
 import { createBudgetedGame, readBytes, readGuess, readRecord, type KitJudgement, type KitMethod } from '../../experiments/game-kit';
 import type { StudentExercise, StudentExerciseCard, StudentGame } from '../../experiments/types';
 import { LECTURE_CREDIT, PUBLIC_PI_KEY_HEX } from './credit';
@@ -8,7 +9,7 @@ import {
 } from './primitives';
 
 /**
- * Lecture-note exercises for Hidden Bit (H1–H5, H7–H13).
+ * Lecture-note exercises for Hidden Bit (H1–H13).
  *
  * `weak` is the construction the page ships. `sound` swaps in a sound
  * construction behind the same oracle interface; it exists so tests can show
@@ -113,6 +114,99 @@ export function feistel(keys: readonly Uint8Array[], block: Uint8Array): Uint8Ar
   }
   return concatBytes(left, right);
 }
+
+// ─── H6: FF1 on a small domain, as a PRF ──────────────────────────────────
+
+/** H6 domain: 6-digit decimal strings, read as whole numbers 0..999,999. */
+export const FF1_DIGITS = 6;
+export const FF1_DOMAIN = 10 ** FF1_DIGITS;
+/** H6 query budget, counted per input across batched calls. */
+export const FF1_QUERIES = 2000;
+/** The sound control keeps the same inputs and maps them through FF1 on 15 digits. */
+const FF1_SOUND_DIGITS = 15;
+
+/**
+ * Exact probability that q distinct inputs to a uniformly random function on
+ * n points produce at least one output collision: 1 − ∏_{i=1}^{q−1} (1 − i/n).
+ * The no-collision distinguisher's advantage against a permutation equals it.
+ */
+export function birthdayCollisionProbability(q: number, n: number): number {
+  let none = 1;
+  for (let i = 1; i < q; i += 1) none *= 1 - i / n;
+  return 1 - none;
+}
+
+const toDigits = (value: number, digits: number): number[] => {
+  const out = new Array<number>(digits);
+  let rest = value;
+  for (let index = digits - 1; index >= 0; index -= 1) { out[index] = rest % 10; rest = Math.floor(rest / 10); }
+  return out;
+};
+const fromDigits = (digits: readonly number[]): number => digits.reduce((total, digit) => total * 10 + digit, 0);
+
+/** Uniform whole number in [0, range), range ≤ 2^50, by rejection sampling. */
+function uniformBelow(range: number): number {
+  const space = 2 ** 50;
+  const ceiling = space - (space % range);
+  const words = new Uint32Array(2);
+  for (;;) {
+    crypto.getRandomValues(words);
+    const value = (words[0]! & 0x3ffff) * 2 ** 32 + words[1]!;
+    if (value < ceiling) return value % range;
+  }
+}
+
+function readDigitList(argument: unknown): number[] {
+  if (!Array.isArray(argument)) {
+    throw new Error('oracle.f(list) needs an array of whole numbers, for example await oracle.f([0, 1, 2]). A single number must be wrapped: oracle.f([x]).');
+  }
+  if (argument.length === 0) throw new Error('oracle.f(list): the list is empty. Send at least one number.');
+  argument.forEach((item: unknown, index) => {
+    if (typeof item !== 'number' || !Number.isInteger(item) || item < 0 || item >= FF1_DOMAIN) {
+      throw new Error(`oracle.f(list): item ${index} is ${typeof item === 'number' ? item : typeof item}. Every input must be a whole number from 0 to ${FF1_DOMAIN - 1}.`);
+    }
+  });
+  return argument as number[];
+}
+
+/**
+ * H6 game. `forcedBit` exists for unit tests that must look at one world;
+ * the exercise itself always draws the bit here, inside the host.
+ * The random world's table is filled as inputs arrive and kept for the whole
+ * game, so a repeated input (in one batch or across batches) gets the same output.
+ */
+export function ff1BirthdayGame(variant: LectureVariant, forcedBit?: 0 | 1): StudentGame<0 | 1> {
+  const bit = forcedBit ?? ((randomBytes(1)[0]! & 1) as 0 | 1);
+  const digits = variant === 'weak' ? FF1_DIGITS : FF1_SOUND_DIGITS;
+  const range = 10 ** digits;
+  const cipher = FF1(10, randomBytes(16));
+  const table = new Map<number, number>();
+  const real = (x: number): number => fromDigits(cipher.encrypt(toDigits(x, digits)));
+  const random = (x: number): number => {
+    if (!table.has(x)) table.set(x, uniformBelow(range));
+    return table.get(x)!;
+  };
+  return createBudgetedGame<0 | 1>({
+    methods: {
+      f: {
+        counted: true,
+        cost: (argument) => (Array.isArray(argument) ? argument.length : 1),
+        run: (argument) => readDigitList(argument).map(bit === 1 ? real : random),
+      },
+    },
+    budget: FF1_QUERIES,
+    parseResult: readGuess,
+    judge: (guess): KitJudgement => ({
+      won: guess === bit,
+      title: guess === bit ? 'GUESS MATCHED THE WORLD' : 'GUESS DID NOT MATCH',
+      detail: `The program returned ${guess}; the hidden bit was ${bit} (${bit === 1 ? 'real construction' : 'random function'}).`,
+      distinguishing: { bit, guess },
+      record: { bit, guess, won: guess === bit },
+    }),
+  });
+}
+
+const FF1_ADVANTAGE = birthdayCollisionProbability(FF1_QUERIES, FF1_DOMAIN);
 
 // ─── encryption games ──────────────────────────────────────────────────────
 
@@ -309,6 +403,40 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
       const key = randomBytes(32);
       return { inputRule: { max: 64 }, f: async (m) => (variant === 'weak' ? concatBytes(await hmacSha256(key, m), new Uint8Array(1)) : hmacSha256(key, m)) };
     }),
+  },
+  {
+    id: 'prf-ff1-small-domain', ref: 'H6', group: PRF_GROUP, metric: { kind: 'distinguishing' },
+    label: 'H6 · FF1 on six digits, used as a PRF',
+    description: 'FF1 is the NIST format-preserving cipher: it encrypts a six-digit number to a six-digit number. Is it a PRF on this domain? This exercise allows many queries, so one call can carry a whole list of inputs.',
+    inputHint: `oracle.f(list): an array of whole numbers from 0 to ${FF1_DOMAIN - 1}; it returns their images in the same order. ${FF1_QUERIES.toLocaleString('en-US')} inputs in total across all calls.`,
+    apiHint: `async function attack(oracle) returns 0 or 1. Call await oracle.f([x1, x2, …]); each number in the list counts as one query, ${FF1_QUERIES.toLocaleString('en-US')} in total.`,
+    card: card({
+      construction: 'F_K(x) = FF1-AES-128_K(x) on 6-digit decimal strings (radix 10, no tweak), read as whole numbers 0–999,999. K is a fresh 128-bit key per game. FF1 is specified in NIST SP 800-38G.',
+      diagram: D.ff1SmallDomainDiagram,
+      game: 'PRF game. A fresh key and a fair hidden bit start each game. Real (bit 1): oracle.f returns FF1_K of each input. Random (bit 0): a lazily sampled random function from {0, …, 999,999} to itself: a new uniform value for a new input, the same value if an input repeats. Return 1 for real, 0 for random.',
+      budget: `${FF1_QUERIES.toLocaleString('en-US')} queries in total. One call can carry a list: await oracle.f([x1, x2, …]) returns [y1, y2, …], and each input counts as one query. A repeated input counts again each time it appears, including twice in the same list; it returns the same output each time in both worlds.`,
+      predict: advLine(`≈ ${FF1_ADVANTAGE.toFixed(3)}`, `≈ ${((1 + FF1_ADVANTAGE) / 2).toFixed(3)}`),
+      notes: [
+        'Six decimal digits (N = 10^6) is exactly the minimum FF1 domain in NIST SP 800-38G Rev. 1 (draft): radix^minlen ≥ 1,000,000.',
+        'The distinguisher this game rewards is generic: it works against any permutation on a 10^6-point domain, so it is not a weakness of FF1. FF1 is here only because it makes a small domain easy to set up.',
+        'Further reading: real attacks on format-preserving encryption over small domains go further and recover messages. See Bellare, Hoang and Tessaro, “Message-Recovery Attacks on Feistel-Based Format Preserving Encryption” (ACM CCS 2016), and Hoang, Tessaro and Trieu, “The Curse of Small Domains: New Attacks on Format-Preserving Encryption” (CRYPTO 2018).',
+      ],
+      links: [
+        { href: 'https://systemslibrarian.github.io/crypto-lab-format-ward/', label: 'Format Ward: FF1 and FF3-1 with the NIST sample vectors' },
+        { href: 'https://systemslibrarian.github.io/crypto-lab-feistel-forge/', label: 'Feistel Forge: a birthday-bound experiment on 64-bit blocks' },
+      ],
+    }),
+    starter: `async function attack(oracle) {
+  // Real world: oracle.f is FF1 on six-digit numbers. Random world: a random function.
+  // oracle.f([x1, x2, ...]) takes an array of whole numbers 0-999999 and returns their images in order.
+  // Budget: ${FF1_QUERIES} inputs in total, across as many calls as you like.
+  // ${HELPERS}
+  const xs = [0, 1, 2];             // choose your inputs
+  // const outputs = await oracle.f(xs);
+  // TODO: test a property the real construction always has but a random function rarely does.
+  return 0;                         // return 1 for "real", 0 for "random"
+}`,
+    create: (variant) => ff1BirthdayGame(variant),
   },
   {
     id: 'lr-ecb', ref: 'H7', group: ENC_GROUP, metric: { kind: 'distinguishing' },

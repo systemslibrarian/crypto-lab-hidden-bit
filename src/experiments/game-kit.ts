@@ -16,13 +16,19 @@ import type { StudentGame, StudentOutcome, StudentQuery } from './types';
 export interface KitMethod {
   /** Counted calls draw on the game's budget; public helpers do not. */
   readonly counted: boolean;
-  readonly run: (argument: unknown) => Promise<Uint8Array> | Uint8Array;
+  /**
+   * How many queries one call spends, for a batched oracle that takes a list
+   * of inputs in one call. Defaults to 1. It runs before the oracle does, so a
+   * call that would go over the budget is refused before anything is computed.
+   */
+  readonly cost?: (argument: unknown) => number;
+  readonly run: (argument: unknown) => Promise<WireValue> | WireValue;
 }
 
 export interface KitLogEntry {
   readonly method: string;
   readonly input: unknown;
-  readonly output: Uint8Array;
+  readonly output: WireValue;
   readonly counted: boolean;
 }
 
@@ -48,7 +54,11 @@ export const hexString = (bytes: Uint8Array): string => Array.from(bytes, (byte)
 
 function display(value: unknown): string {
   if (value instanceof Uint8Array) return value.length === 0 ? '(empty)' : hexString(value);
-  if (Array.isArray(value)) return value.map(display).join(' , ');
+  if (Array.isArray(value)) {
+    // A batched query can carry thousands of values; show its ends and its size.
+    if (value.length > 12) return `${value.slice(0, 6).map(display).join(' , ')} , … , ${value.slice(-2).map(display).join(' , ')} (${value.length} values)`;
+    return value.map(display).join(' , ');
+  }
   if (value && typeof value === 'object') return Object.entries(value).map(([key, item]) => `${key}: ${display(item)}`).join(' ; ');
   return String(value);
 }
@@ -72,13 +82,16 @@ export function createBudgetedGame<T>(options: BudgetedGameOptions<T>): StudentG
   };
   const oracles: Record<string, (argument: unknown) => Promise<WireValue>> = {};
   for (const [name, method] of Object.entries(options.methods)) {
-    oracles[name] = async (argument: unknown): Promise<Uint8Array> => {
+    oracles[name] = async (argument: unknown): Promise<WireValue> => {
       assertOpen();
       try {
         if (method.counted) {
-          counted += 1;
+          const cost = method.cost ? method.cost(argument) : 1;
+          counted += cost;
           if (counted > options.budget) {
-            throw new Error(`Over budget: this game allows ${options.budget} oracle ${options.budget === 1 ? 'call' : 'calls'}, and your program made call number ${counted} (oracle.${name}). The game ends as an error, never a win.`);
+            throw new Error(method.cost
+              ? `Over budget: this game allows ${options.budget} queries in total, and this call to oracle.${name} with ${cost} ${cost === 1 ? 'input' : 'inputs'} brings your total to ${counted}. The game ends as an error, never a win.`
+              : `Over budget: this game allows ${options.budget} oracle ${options.budget === 1 ? 'call' : 'calls'}, and your program made call number ${counted} (oracle.${name}). The game ends as an error, never a win.`);
           }
         } else {
           uncounted += 1;
@@ -88,8 +101,8 @@ export function createBudgetedGame<T>(options: BudgetedGameOptions<T>): StudentG
         try {
           const output = await method.run(argument);
           assertOpen();
-          log.push({ method: name, input: copy(argument), output: output.slice(), counted: method.counted });
-          return output.slice();
+          log.push({ method: name, input: copy(argument), output: copy(output) as WireValue, counted: method.counted });
+          return copy(output) as WireValue;
         } finally {
           pending -= 1;
         }

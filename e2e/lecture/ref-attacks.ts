@@ -1,5 +1,5 @@
 /**
- * TEST-ONLY reference attacks for the lecture-note exercises (H1–H5, H7–H13).
+ * TEST-ONLY reference attacks for the lecture-note exercises (H1–H13).
  * Never imported by src/ outside *.test.ts; `e2e/lecture/dist-scan.spec.ts`
  * greps the built bundle to prove none of this text ships.
  *
@@ -75,6 +75,18 @@ export const REF_CASES: readonly RefCase[] = [
   // REF-H5: the last byte is always zero
   const y = await oracle.f(bytes(0));
   return y[y.length - 1] === 0 ? 1 : 0;
+}`, nullAttack: coin,
+  },
+  {
+    // Stated value is the exact birthday probability 1 − ∏_{i<2000}(1 − i/10^6) ≈ 0.86471 (ln of the product ≈ −2.00033),
+    // which the card prints to three places; the test compares within the CI.
+    id: 'prf-ff1-small-domain', ref: 'H6', kind: 'distinguishing', stated: 0.864710, statedText: '≈ 0.865',
+    attack: `async function attack(oracle) {
+  // REF-H6: a permutation never maps two distinct inputs to one output
+  const xs = [];
+  for (let i = 0; i < 2000; i++) xs.push(i);
+  const ys = await oracle.f(xs);
+  return new Set(ys).size === ys.length ? 1 : 0;
 }`, nullAttack: coin,
   },
   {

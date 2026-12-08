@@ -1,4 +1,4 @@
-# Lecture-note exercises (H1–H5, H7–H13)
+# Lecture-note exercises (H1–H13)
 
 Adapted from V. T. Hoang, CIS 5371 lecture notes (FSU).
 
@@ -8,8 +8,8 @@ renders it from there. Every construction diagram was drawn fresh for this lab
 ([`src/game/lecture/diagrams.ts`](../src/game/lecture/diagrams.ts)); none is a copy
 of a slide figure.
 
-In every exercise n = 128 and E = AES-128 under a key that is fresh in each
-game. Each card states the construction with a diagram, the game, the query
+Except in H6, n = 128 and E = AES-128 under a key that is fresh in each
+game.  H6 works on six-digit decimal numbers. Each card states the construction with a diagram, the game, the query
 budget and the theoretical value. Each opens with a starter that has the
 right shape and no attack logic.
 
@@ -22,6 +22,7 @@ right shape and no attack logic.
 | H3 | `prf-complement-pair` | F_K(M) = E_K(M) ‖ E_K(M̄) | PRF | 2 | Adv 1 − 2^-2n |
 | H4 | `prf-feistel-2` | two-round Feistel, independent K1, K2, round function AES truncated to 64 bits | PRF | 2 | Adv 1 − 2^-64 |
 | H5 | `prf-mac-not-prf` | F_K(M) = HMAC-SHA256_K(M) ‖ 0x00 (links to MAC Race) | PRF | 1 | Adv 1 − 2^-8 |
+| H6 | `prf-ff1-small-domain` | F_K(x) = FF1-AES-128_K(x) on 6 decimal digits (N = 10^6, no tweak), as whole numbers 0–999,999 | PRF; the random world is a random function on the same 10^6 points | 2,000 inputs, batched: `oracle.f([x1, …])`, each input counts, repeats included | Adv 1 − ∏_{i<2000}(1 − i/10^6) ≈ 0.865 |
 | H7 | `lr-ecb` | ECB | left-or-right; equal lengths enforced | 1 | Adv 1 |
 | H8 | `ror-xor-chain` | XOR-chain: C0 random, C_i = E_K(M_i) ⊕ C_{i−1} | real-or-random: the random world is a fresh string of the real ciphertext’s length | 1 | Adv 1 − 2^-128 |
 | H9 | `ror-cbc-chained-iv` | CBC whose next IV is the previous ciphertext’s last block (SSH-2 style; the convention is on the card) | real-or-random | 2 | Adv 1 − 2^-128 |
@@ -30,7 +31,39 @@ right shape and no attack logic.
 | H12 | `cr-cipher-as-hash` | h(x, v) = E_x(v) | collision | ≤ 64 public-tool calls | Success 1 |
 | H13 | `cr-dm-des` | Davies–Meyer on DES: h(x ‖ v) = DES_x(v) ⊕ v | collision | ≤ 64 public-tool calls | Success 1 |
 
-H6 (the optional FF1 birthday game) is **not built**; see [Skipped](#skipped-and-held).
+### H6 in detail
+
+- **The domain** is six decimal digits, N = 10^6, which is exactly the minimum FF1
+  domain in NIST SP 800-38G Rev. 1 (draft). FF1 comes from `@noble/ciphers`; a unit
+  test checks it against all six radix-10 NIST samples (AES-128/192/256, with and
+  without tweak), encrypt and decrypt.
+- **The distinguisher is generic.** It works against any permutation on a
+  10^6-point domain, so it is not a weakness of FF1; FF1 only makes a small domain
+  easy to set up. The card says so, and its further-reading line points to the
+  message-recovery attacks of Bellare–Hoang–Tessaro (ACM CCS 2016) and
+  Hoang–Tessaro–Trieu, “The Curse of Small Domains” (CRYPTO 2018).
+- **The stated value** is the exact probability that 2,000 distinct inputs to a
+  random function on 10^6 points collide: 1 − ∏_{i=1}^{1999}(1 − i/10^6) = 0.86471
+  (`birthdayCollisionProbability` in `exercises.ts`, tested against the classic
+  23-of-365 value 0.5073). The card prints ≈ 0.865.
+- **Batched queries.** One call `oracle.f([x1, …, xq])` is one runtime request and
+  costs q queries. This is a new, optional `cost` field on a `KitMethod` in the shared
+  kit. The over-budget check runs before the oracle does: a single batch that would pass
+  2,000 is refused before FF1 runs, and the game ends as an error. A list of 2,000
+  numbers fits within the wire limits.
+- **Repeats count.** A repeated input counts again each time it appears, including
+  twice in one list. The card states this rule.
+- **The random world keeps its table.** Values are drawn as inputs arrive (rejection
+  sampling, so they are uniform) and kept for the whole game. A repeated input gets
+  the same output in one batch and across batches. A unit test fixes the bit to the
+  random world, queries one input three times across two batches, checks the outputs
+  match, and checks that no collision is counted between distinct inputs.
+- **Sound control.** The inputs stay 0–999,999, but outputs come from FF1 on 15 digits
+  in the real world and a random function on 10^15 points in the random world.
+  A collision between 2,000 outputs then has probability about 2·10^-9, so the same
+  Ref attack measures about zero.
+- **Bad input** gets a plain error: not an array, an empty list, a value outside
+  0–999,999, or a non-integer.
 
 ## Evidence
 
@@ -47,6 +80,7 @@ record is [`docs/evidence/lecture-exercises.json`](evidence/lecture-exercises.js
 | H3 | Adv 1 | [0.962, 1] | yes | +0.08 | −0.06 (HMAC) |
 | H4 | Adv 1 | [0.962, 1] | yes | +0.01 | −0.05 (4-round Feistel) |
 | H5 | Adv 1 | [0.962, 1] | yes | +0.11 | +0.07 (HMAC) |
+| H6 | Adv 0.86 | [0.772, 0.916] | yes (0.865) | +0.07 | −0.05 (15-digit FF1 vs RF on 10^15) |
 | H7 | Adv 1 | [0.962, 1] | yes | +0.14 | +0.02 (random-IV CBC) |
 | H8 | Adv 1 | [0.962, 1] | yes | +0.04 | +0.13 (random-IV CBC) |
 | H9 | Adv 1 | [0.962, 1] | yes | −0.07 | +0.07 (random-IV CBC)* |
@@ -115,11 +149,10 @@ These are additions to the one existing workspace in `src/experiments/`. No seco
 
 ## Skipped and held
 
-- **H6 (FF1 birthday)**: not built. Vetted FF1 exists in the catalog: Format Ward’s
-  `src/ff1.ts`, which runs NIST samples, and the FF1 in `@noble/ciphers`. A birthday
-  distinguisher, however, needs on the order of 2^10–2^11 queries per game. The shared runtime allows
-  1,024 requests per game and a 2-second limit. Raising those limits for every consuming lab, to serve
-  one optional exercise, was not justified. Feistel Forge already runs a Sweet32-style birthday experiment.
+- **H6 (FF1 birthday)**: built after the first pass. The first pass skipped it because a
+  birthday distinguisher needs about 2^11 queries per game, and the shared runtime allows 1,024
+  requests and 2 seconds per game. Those limits were **not raised**. Batched queries are used
+  instead: one request carries up to 2,000 inputs and is charged per input.
 - **Overlap with existing labs**: H4 overlaps Feistel Forge’s Luby–Rackoff panel, and H13 its
   complementation panel. Both are kept because here the student writes the attack.
 
