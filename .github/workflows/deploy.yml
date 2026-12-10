@@ -19,7 +19,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 45, not 15: since Dec 2026 the lecture suite runs every worked solution in
+    # Python as well as JavaScript (200 games each, plus the sound controls), and
+    # the accessibility and claims gate no longer fits in 15 minutes.
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
