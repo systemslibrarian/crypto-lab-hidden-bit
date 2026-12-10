@@ -8,6 +8,7 @@ import {
   aesDecrypt, aesEncrypt, bytesEqual, cbcRandomIv, complementBytes, concatBytes, desEncrypt, hexOf,
   hmacSha256, N, randomBytes, sha256, splitBlocks, xorBytes,
 } from './primitives';
+import { withReading } from './reading';
 import { LECTURE_SOLUTIONS } from './solutions';
 
 /**
@@ -475,7 +476,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
       notes: [
         'Six decimal digits (N = 10^6) is exactly the minimum FF1 domain in NIST SP 800-38G Rev. 1 (draft): radix^minlen ≥ 1,000,000.',
         'The distinguisher this game rewards is generic: it works against any permutation on a 10^6-point domain, so it is not a weakness of FF1. FF1 is here only because it makes a small domain easy to set up.',
-        'Further reading: real attacks on format-preserving encryption over small domains go further and recover messages. See Bellare, Hoang and Tessaro, “Message-Recovery Attacks on Feistel-Based Format Preserving Encryption” (ACM CCS 2016), and Hoang, Tessaro and Trieu, “The Curse of Small Domains: New Attacks on Format-Preserving Encryption” (CRYPTO 2018).',
+        'Later attacks on the same small-domain problem: Hoang, Tessaro and Trieu, “The Curse of Small Domains: New Attacks on Format-Preserving Encryption” (CRYPTO 2018).',
       ],
       links: [
         { href: 'https://systemslibrarian.github.io/crypto-lab-format-ward/', label: 'Format Ward: FF1 and FF3-1 with the NIST sample vectors' },
@@ -779,7 +780,7 @@ export function lectureExercises(variant: LectureVariant = 'weak'): StudentExerc
     inputHint: definition.inputHint,
     apiHint: definition.apiHint,
     metric: definition.metric,
-    card: definition.card,
+    card: withReading(definition.id, definition.card),
     starter: definition.starter,
     python: { starter: definition.pythonStarter },
     ...(LECTURE_SOLUTIONS[definition.id] ? {

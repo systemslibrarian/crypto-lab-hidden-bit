@@ -116,6 +116,16 @@ right shape and no attack logic.
 - **Bad input** gets a plain error: not an array, an empty list, a value outside
   0–999,999, or a non-integer.
 
+## Further reading
+
+Nine exercises carry a paper: a "Read:" note on the card naming the paper and
+what to look for in it, and a link to it by DOI. The worksheets print the DOI in
+full and collect every paper in a closing "Further reading" section. The list is
+in `src/game/lecture/reading.ts`; the README's Primary Sources section gives it
+by exercise. The DOI is kept out of the note text on purpose: the card sits in
+the page's audited result region, where `e2e/verdict-audit.ts` reads any
+decimal fraction as a measurement, and every DOI contains one.
+
 ## Python
 
 - **In the browser.** [`src/student/python/`](../src/student/python/) runs CPython 3.14 (Pyodide

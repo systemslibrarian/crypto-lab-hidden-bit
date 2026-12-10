@@ -266,6 +266,16 @@ The default 200-trial built-in games are intended to complete interactively on a
 - Oded Goldreich and Leonid Levin, [“A Hard-Core Predicate for all One-Way Functions”](https://www.wisdom.weizmann.ac.il/~/oded/gl.html), STOC 1989.
 - [FIPS 197: Advanced Encryption Standard](https://csrc.nist.gov/pubs/fips/197/final), [RFC 6979](https://www.rfc-editor.org/rfc/rfc6979), and [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032).
 
+**For the lecture-note exercises (H4–H15).** Each of these is also printed under its exercise in the lab and on the worksheets, with what to look for in it.
+
+- H4: Michael Luby and Charles Rackoff, [“How to Construct Pseudorandom Permutations from Pseudorandom Functions”](https://doi.org/10.1137/0217022), SIAM Journal on Computing 17(2), 1988, pp. 373–386. §5 gives the two-round distinguisher.
+- H6: Mihir Bellare, Viet Tung Hoang and Stefano Tessaro, [“Message-Recovery Attacks on Feistel-Based Format Preserving Encryption”](https://doi.org/10.1145/2976749.2978390), ACM CCS 2016, pp. 444–455.
+- H7–H9: M. Bellare, A. Desai, E. Jokipii and P. Rogaway, [“A Concrete Security Treatment of Symmetric Encryption”](https://doi.org/10.1109/SFCS.1997.646128), FOCS 1997, pp. 394–403. The left-or-right and real-or-random games.
+- H12–H13: John Black, Phillip Rogaway and Thomas Shrimpton, [“Black-Box Analysis of the Block-Cipher-Based Hash-Function Constructions from PGV”](https://doi.org/10.1007/3-540-45708-9_21), CRYPTO 2002, pp. 320–335.
+- H14–H15: Charanjit S. Jutla, [“Encryption Modes with Almost Free Message Integrity”](https://doi.org/10.1007/3-540-44987-6_32), EUROCRYPT 2001, pp. 529–544: IAPM, the mode Dual Counter Mode set out to speed up. The attacks themselves are from P. Donescu, V. D. Gligor and D. Wagner, [“A Note on NSA’s Dual Counter Mode of Encryption”](https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf) (2001), which has no DOI.
+
+Every DOI, title and page range in this list was checked against its Crossref record on 10 December 2026, and `src/game/lecture/reading.test.ts` pins the DOIs.
+
 **Sources reviewed 15 November 2026:** every citation link in this README was resolved and its title and authors checked against the publisher's record. One DOI was corrected: the Rackoff–Simon link was `10.1007/3-540-46766-1_1`, which is the first paper of the same volume — Abadi, Burrows, Lampson & Plotkin, “A Calculus for Access Control in Distributed Systems” (pp. 1–23). Rackoff–Simon is `_35`, pp. 433–444 of *Advances in Cryptology — CRYPTO '91*, LNCS 576, as that chapter's own title page states. The citation text was already right. The two `iacr.org/archive` PDF links (Bellare–Desai–Pointcheval–Rogaway above, and Rogaway–Shrimpton under *Target-collision sources and limits*) could not be checked: iacr.org refuses automated readers, so they were left as they are and still want one manual click. If the first turns out to be the wrong file, the paper's DOI is `10.1007/BFb0055718` (CRYPTO '98, pp. 26–45); for the second it is `10.1007/978-3-540-25937-4_24` (FSE 2004, pp. 371–388, matching the page range cited).
 
 ---

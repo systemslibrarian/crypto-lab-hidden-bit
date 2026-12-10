@@ -26,6 +26,14 @@ const PLAN = [
   'Back in class: open your program on the classroom computer with its “Share my solution” link and demonstrate it.',
 ];
 
+const DOI_PREFIX = 'https://doi.org/';
+
+/** A link as the worksheet prints it: on paper the DOI itself has to be visible. */
+function linkItem(link: { readonly href: string; readonly label: string }): string {
+  const doi = link.href.startsWith(DOI_PREFIX) ? link.href.slice(DOI_PREFIX.length) : '';
+  return `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a>${doi ? ` <span class="ws-doi">doi:${escapeHtml(doi)}</span>` : ''}</li>`;
+}
+
 export function renderWorksheet<T>(root: HTMLElement, options: WorksheetOptions<T>): void {
   const block = (exercise: StudentExercise<T>): string => {
     const card = exercise.card;
@@ -42,6 +50,7 @@ export function renderWorksheet<T>(root: HTMLElement, options: WorksheetOptions<
         <div><dt>Oracle interface</dt><dd>${escapeHtml(exercise.inputHint)}</dd></div>
       </dl>
       ${(card?.notes ?? []).map((note) => `<p class="ws-note">${escapeHtml(note)}</p>`).join('')}
+      ${card?.links?.length ? `<ul class="ws-links" aria-label="Links for ${escapeHtml(ref)}">${card.links.map(linkItem).join('')}</ul>` : ''}
       ${options.instructor && worked ? `<section class="ws-solution" aria-label="Solution to ${escapeHtml(ref)}">
         <h3>Solution: ${escapeHtml(worked.title)}</h3>
         <p><strong>Stated value.</strong> ${escapeHtml(worked.prediction)}</p>
@@ -56,6 +65,10 @@ export function renderWorksheet<T>(root: HTMLElement, options: WorksheetOptions<
       ${card?.credit ? `<p class="ws-credit">${escapeHtml(card.credit)}</p>` : ''}
     </article>`;
   };
+  const reading = [...new Map(options.exercises
+    .flatMap((exercise) => exercise.card?.links ?? [])
+    .filter((link) => link.href.startsWith(DOI_PREFIX))
+    .map((link) => [link.href, link] as const)).values()];
   root.innerHTML = `
     <header class="ws-header">
       <p class="ws-kicker">${escapeHtml(options.lab)} · ${options.instructor ? 'INSTRUCTOR VERSION, WITH SOLUTIONS' : 'STUDENT WORKSHEET'}</p>
@@ -74,6 +87,11 @@ export function renderWorksheet<T>(root: HTMLElement, options: WorksheetOptions<
       </section>
       <nav class="ws-toc" aria-label="Exercises"><ul>${options.exercises.map((exercise) => `<li><a href="#ws-${escapeHtml(exercise.id)}">${escapeHtml(exercise.label)}</a></li>`).join('')}</ul></nav>
     </header>
-    <main>${options.exercises.map(block).join('')}</main>`;
+    <main>${options.exercises.map(block).join('')}${reading.length ? `
+      <section class="ws-reading" aria-labelledby="ws-reading-title">
+        <h2 id="ws-reading-title">Further reading</h2>
+        <p>The papers the exercises above point to, in the order they first appear.</p>
+        <ul class="ws-links">${reading.map(linkItem).join('')}</ul>
+      </section>` : ''}</main>`;
   root.querySelector('#ws-print')?.addEventListener('click', () => window.print());
 }

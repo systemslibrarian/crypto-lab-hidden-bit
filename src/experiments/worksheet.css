@@ -27,6 +27,9 @@
 .ws-facts dt { color: var(--ws-accent); font-size: .78rem; letter-spacing: .06em; }
 .ws-facts dd { margin: 0; }
 .ws-note, .ws-credit { color: var(--ws-dim); font-size: .85rem; }
+.ws-links { margin: .3rem 0; padding-left: 1.2rem; font-size: .85rem; }
+.ws-doi { color: var(--ws-dim); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.ws-reading { margin-top: 2rem; }
 .ws-lines { height: 7.5rem; margin: .3rem 0 .8rem; background: repeating-linear-gradient(transparent 0 1.45rem, var(--ws-border) 1.45rem 1.5rem); }
 .ws-lines.short { height: 4.5rem; }
 .ws-code { overflow-x: auto; padding: .8rem; border: 1px solid var(--ws-border); border-radius: 4px; background: var(--ws-bg); font-size: .82rem; white-space: pre-wrap; }
@@ -38,6 +41,7 @@
   .ws-nav, .ws-toc, .ws-js { display: none !important; }
   .ws-exercise { break-before: page; break-inside: avoid-page; border: none; padding: 0; }
   .ws-plan { border: 1px solid #999; }
+  .ws-reading { break-before: page; }
   .ws-diagram { background: #fff; }
   .ws-diagram svg .sd-box, .ws-diagram svg .sd-key { fill: #fff; stroke: #000; }
   .ws-diagram svg .sd-line { stroke: #000; }
