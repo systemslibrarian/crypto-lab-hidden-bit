@@ -14,8 +14,13 @@ const results: Record<string, unknown>[] = [];
 
 interface Batch { completed: number; errors: number; success: number; advantage?: number; low: number; high: number }
 
-async function runBatch(page: Page, id: string, source: string, trials = TRIALS): Promise<Batch> {
+export async function useLanguage(page: Page, language: 'python' | 'javascript'): Promise<void> {
+  await page.locator(`input[name="student-language"][value="${language}"]`).check();
+}
+
+async function runBatch(page: Page, id: string, source: string, trials = TRIALS, language: 'python' | 'javascript' = 'javascript'): Promise<Batch> {
   await page.locator('#student-exercise').selectOption(id);
+  await useLanguage(page, language);
   await page.locator('#student-code').fill(source);
   await page.locator('#student-trials').fill(String(trials));
   await page.locator('#student-run').click();
@@ -56,9 +61,20 @@ test.describe('lecture exercises on the production page', () => {
       expect(nul.completed).toBe(TRIALS);
       if (entry.kind === 'collision') expect(nul.success).toBe(0);
       else expect(Math.abs(nul.advantage!)).toBeLessThan(0.25);
+      // The same solution in Python, through Pyodide in the isolated worker.
+      const py = await runBatch(page, entry.id, entry.pythonAttack, TRIALS, 'python');
+      expect(py.completed).toBe(TRIALS);
+      expect(py.errors).toBe(0);
+      expect(entry.stated, `Python: stated ${entry.statedText} inside [${py.low}, ${py.high}]`).toBeGreaterThanOrEqual(py.low);
+      expect(entry.stated).toBeLessThanOrEqual(py.high + 1e-12);
+      const pyNull = await runBatch(page, entry.id, entry.pythonNullAttack, TRIALS, 'python');
+      if (entry.kind === 'collision') expect(pyNull.success).toBe(0);
+      else expect(Math.abs(pyNull.advantage!)).toBeLessThan(0.25);
       results.push({ ref: entry.ref, id: entry.id, kind: entry.kind, stated: entry.statedText, trials: TRIALS,
         reference: { measured: measuredOf(entry, ref), wilson95: [ref.low, ref.high] },
-        null: { measured: measuredOf(entry, nul), wilson95: [nul.low, nul.high] } });
+        null: { measured: measuredOf(entry, nul), wilson95: [nul.low, nul.high] },
+        python: { measured: measuredOf(entry, py), wilson95: [py.low, py.high] },
+        pythonNull: { measured: measuredOf(entry, pyNull), wilson95: [pyNull.low, pyNull.high] } });
     });
   }
 });
@@ -91,12 +107,21 @@ test.describe('the same reference attacks against the sound constructions (mutat
       const measured = measuredOf(entry, batch);
       if (entry.kind === 'collision') expect(measured, entry.id).toBe(0);
       else expect(Math.abs(measured), entry.id).toBeLessThan(0.25);
+      const pyBatch = await runBatch(page, entry.id, entry.pythonAttack, TRIALS, 'python');
+      expect(pyBatch.completed, `${entry.id} (Python)`).toBe(TRIALS);
+      const pyMeasured = measuredOf(entry, pyBatch);
+      if (entry.kind === 'collision') expect(pyMeasured, `${entry.id} (Python)`).toBe(0);
+      else expect(Math.abs(pyMeasured), `${entry.id} (Python)`).toBeLessThan(0.25);
       const record = results.find((row) => row.id === entry.id);
       const soundMutation = { measured, wilson95: [batch.low, batch.high] };
-      if (record) record.soundMutation = soundMutation;
-      else results.push({ ref: entry.ref, id: entry.id, soundMutation });
+      const soundMutationPython = { measured: pyMeasured, wilson95: [pyBatch.low, pyBatch.high] };
+      if (record) Object.assign(record, { soundMutation, soundMutationPython });
+      else results.push({ ref: entry.ref, id: entry.id, soundMutation, soundMutationPython });
     }
-    expect(await page.locator('iframe').count()).toBe(0);
+    // The JavaScript runner removes its frame after every game; the Python
+    // runner keeps one frame for the page, by design (Pyodide takes seconds to start).
+    expect(await page.locator('iframe[title="Isolated student code runner"]').count()).toBe(0);
+    expect(await page.locator('iframe').count()).toBeLessThanOrEqual(1);
   });
 });
 
@@ -113,6 +138,7 @@ test.describe('fail-closed behaviour on a lecture exercise', () => {
     test(`${failure.name}: the game is an error, not a win, and the page keeps working`, async ({ page }) => {
       await page.goto('./#student-adversary');
       await page.locator('#student-exercise').selectOption(failure.id);
+      await useLanguage(page, 'javascript');
       await page.locator('#student-code').fill(failure.source);
       await page.locator('#student-trials').fill('10');
       await page.locator('#student-run').click();
@@ -130,9 +156,41 @@ test.describe('fail-closed behaviour on a lecture exercise', () => {
     });
   }
 
+  const pythonCases: { name: string; id: string; source: string; message: RegExp }[] = [
+    { name: 'over-budget query', id: 'prf-xor-key', source: 'async def attack(oracle):\n    for _ in range(3):\n        await oracle.f(bytes(16))\n    return 1\n', message: /Over budget/ },
+    { name: 'code that throws', id: 'prf-mac-not-prf', source: 'async def attack(oracle):\n    raise ValueError("student bug")\n', message: /Line 2: ValueError: student bug/ },
+    { name: 'wrong return type', id: 'prf-mac-not-prf', source: 'async def attack(oracle):\n    return "real"\n', message: /must return the number 0 or 1/ },
+    { name: 'wrong answer shape', id: 'cr-md-fixed-point', source: 'async def attack(oracle):\n    return {"x1": bytes(16)}\n', message: /x2/ },
+    { name: 'missing return', id: 'cr-md-fixed-point', source: 'async def attack(oracle):\n    x1 = bytes(16)\n', message: /without returning anything/ },
+    { name: 'forgotten await', id: 'prf-xor-key', source: 'async def attack(oracle):\n    y = oracle.f(bytes(16))\n    return 1 if y[0] == 0 else 0\n', message: /await/ },
+    { name: 'time limit', id: 'cr-dm-des', source: 'async def attack(oracle):\n    while True:\n        pass\n', message: /time limit/ },
+  ];
+  for (const failure of pythonCases) {
+    test(`Python ${failure.name}: the game is an error, not a win, and the page keeps working`, async ({ page }) => {
+      test.setTimeout(180_000);
+      await page.goto('./#student-adversary');
+      await page.locator('#student-exercise').selectOption(failure.id);
+      await useLanguage(page, 'python');
+      await page.locator('#student-code').fill(failure.source);
+      await page.locator('#student-trials').fill('10');
+      await page.locator('#student-run').click();
+      await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+      await expect(page.locator('#student-state')).toContainText(failure.message);
+      await expect(page.locator('#student-wins')).toHaveText('0');
+      await expect(page.locator('#student-errors')).toHaveText('1');
+      await expect(page.locator('#student-success')).toHaveText('—');
+      // The page keeps working: a valid Python program completes a fresh batch,
+      // after a time limit too (the runner restarts).
+      await page.locator('#student-code').fill(REF_CASES.find((entry) => entry.id === failure.id)!.pythonNullAttack);
+      await page.locator('#student-run').click();
+      await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+    });
+  }
+
   test('X1 = X2 is rejected as a collision', async ({ page }) => {
     await page.goto('./#student-adversary');
     await page.locator('#student-exercise').selectOption('cr-md-fixed-point');
+    await useLanguage(page, 'javascript');
     await page.locator('#student-code').fill('async function attack(oracle) { return { x1: bytes(16), x2: bytes(16) }; }');
     await page.locator('#student-step').click();
     await expect(page.locator('#student-trial')).toContainText('X1 = X2 IS NOT A COLLISION');
@@ -140,6 +198,7 @@ test.describe('fail-closed behaviour on a lecture exercise', () => {
 
   test('comparing byte arrays with === is flagged before running', async ({ page }) => {
     await page.goto('./#student-adversary');
+    await useLanguage(page, 'javascript');
     await page.locator('#student-code').fill('async function attack(oracle) { const a = await oracle.f(bytes(16)); const b = await oracle.f(bytes(16)); return a === b ? 1 : 0; }');
     await expect(page.locator('#student-lint')).toContainText('Use equal(a, b)');
   });

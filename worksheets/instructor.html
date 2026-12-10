@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-worksheet="instructor">
+  <head>
+    <script>
+      // Dark is the only on-screen theme, as on every lab page; printing switches to black on white.
+      (function () {
+        try {
+          localStorage.setItem('theme', 'dark');
+        } catch (e) {}
+        document.documentElement.setAttribute('data-theme', 'dark');
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Printable pencil-and-paper worksheet for the Hidden Bit lecture-note exercises H1–H15." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%AA%99</text></svg>" />
+    <title>Worksheet with solutions — Hidden Bit — crypto-lab</title>
+  </head>
+  <body class="ws-page">
+    <div id="worksheet" class="ws-root"></div>
+    <script type="module" src="../src/worksheets.ts"></script>
+  </body>
+</html>

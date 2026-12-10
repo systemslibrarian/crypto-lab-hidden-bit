@@ -3,7 +3,16 @@ import { expect, type Page } from '@playwright/test';
 /** Every construction and every distinct rendered student-program state. */
 export async function driveStudentStates(page: Page, visit: (label: string) => Promise<void>): Promise<void> {
   await page.getByRole('tab', { name: 'Write an adversary' }).click();
-  await visit('student initial editor');
+  await visit('student initial editor (Python)');
+  await page.locator('#student-python-reference > summary').click();
+  await visit('student Python quick reference open');
+  await page.locator('#student-share').click();
+  await visit('student share link shown');
+  await page.locator('#student-code').fill('# ' + 'x'.repeat(9000));
+  await page.locator('#student-share').click();
+  await visit('student share link refused as too long');
+  await page.locator('input[name="student-language"][value="javascript"]').check();
+  await visit('student initial editor (JavaScript)');
   // The page opens on a lecture-note exercise, which has no public worked attack.
   await page.locator('#student-exercise').selectOption('aes-ecb');
   await page.locator('#student-worked > summary').click();

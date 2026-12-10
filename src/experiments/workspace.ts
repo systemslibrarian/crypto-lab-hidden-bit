@@ -1,7 +1,11 @@
 import { estimateAdvantage } from '../game/advantage';
 import { lintStudentSource, STUDENT_HELPER_NAMES } from '../student/helpers';
-import { createStudentRuntime } from '../student/runtime';
+import { createPythonRuntime, type PythonRuntime } from '../student/python/runtime';
+import { lintPythonSource, PYTHON_HELPER_NAMES } from '../student/python/lint';
+import { createStudentRuntime, type StudentRuntime } from '../student/runtime';
+import { decodeShare, encodeShare, type StudentLanguage } from './share';
 import { escapeHtml, formatNumber, nextFrame, query } from '../ui/dom';
+import { pythonApiHint, pythonStarterFor } from './python-text';
 import type { StudentExercise, StudentExerciseCard, StudentGame, StudentMetricKind, StudentOutcome, StudentWorkspace, StudentWorkspaceOptions } from './types';
 
 /** The hub page that teaches enough JavaScript to write an adversary. */
@@ -65,7 +69,23 @@ const emptyResult = (): StudentResult => ({
   worlds: [[0, 0], [0, 0]],
 });
 
-function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defaultTrials: number): string {
+const LANGUAGE_LABEL: Readonly<Record<StudentLanguage, string>> = { python: 'Python', javascript: 'JavaScript' };
+
+/** One-screen Python reference, shown in Python mode next to the editor. */
+const PYTHON_REFERENCE = `<details id="student-python-reference" class="guard-rails student-python-reference">
+  <summary>Python quick reference for the oracle</summary>
+  <ul>
+    <li>Your program defines <code>async def attack(oracle):</code> and returns its answer.</li>
+    <li>Every oracle call is awaited: <code>c = await oracle.encrypt(m)</code>. Two arguments: <code>await oracle.lr(m0, m1)</code>.</li>
+    <li>Return shapes: a guess <code>return 1</code> (real) or <code>return 0</code>; a forgery <code>return {'message': m, 'tag': t}</code>; a ciphertext forgery <code>return {'ciphertext': c}</code>; a collision <code>return {'x1': a, 'x2': b}</code>.</li>
+    <li>Bytes: <code>bytes(16)</code> is sixteen zero bytes and <code>fill(16, 0xff)</code> repeats 0xff sixteen times; <code>bytes.fromhex('00ff')</code> and <code>c.hex()</code> convert hex, <code>c[16:32]</code> slices, <code>a + b</code> joins.</li>
+    <li>Helpers: <code>xor(a, b)</code>, <code>blocks(c)</code> (split into blocks), <code>concat(a, b)</code>, <code>equal(a, b)</code>, <code>complement(a)</code>, <code>fill(n, v)</code>.</li>
+    <li>Compare bytes with <code>==</code>, never <code>is</code>. Integers: <code>int.from_bytes(b, 'big')</code> and <code>x.to_bytes(16, 'big')</code>.</li>
+    <li><code>print(...)</code> works: what the last game printed appears below the results.</li>
+  </ul>
+</details>`;
+
+function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defaultTrials: number, languages: readonly StudentLanguage[]): string {
 
   return `
     <div class="experiment-header">
@@ -107,16 +127,23 @@ function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defau
     </section>
 
     <section class="student-editor" aria-labelledby="student-code-label">
+      ${languages.length > 1 ? `<fieldset id="student-language" class="student-language">
+        <legend>Language for your adversary</legend>
+        ${languages.map((language, index) => `<label><input type="radio" name="student-language" value="${language}"${index === 0 ? ' checked' : ''} /> ${LANGUAGE_LABEL[language]}</label>`).join('')}
+      </fieldset>` : ''}
       <div class="student-editor-heading">
         <div class="field">
-          <label id="student-code-label" for="student-code">Your JavaScript adversary</label>
+          <label id="student-code-label" for="student-code">Your ${LANGUAGE_LABEL[languages[0]!]} adversary</label>
           <span id="student-code-help" class="field-hint"></span>
         </div>
         <button id="student-reset" class="action-btn" type="button">Restore starter</button>
       </div>
       <textarea id="student-code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" maxlength="16000" aria-describedby="student-code-help student-runtime-help"></textarea>
-      <p id="student-helpers-help" class="field-hint">Helpers already in scope: ${STUDENT_HELPER_NAMES.map((name) => `<code>${name}</code>`).join(', ')}. Compare byte arrays with <code>equal(a, b)</code>, never with <code>===</code>.</p>
-      ${options.primer === false ? '' : `<p id="student-primer" class="field-hint student-primer">New to JavaScript? <a href="${escapeHtml((options.primer ?? { href: STUDENT_PRIMER_URL }).href)}">${escapeHtml(options.primer ? options.primer.label : 'Read the primer: write an adversary in JavaScript')}</a>. It covers values, loops, byte arrays, these helpers and the oracle.</p>`}
+      <p id="student-helpers-help" class="field-hint" data-language="javascript">Helpers already in scope: ${STUDENT_HELPER_NAMES.map((name) => `<code>${name}</code>`).join(', ')}. Compare byte arrays with <code>equal(a, b)</code>, never with <code>===</code>.</p>
+      <p id="student-python-helpers-help" class="field-hint" data-language="python">Helpers already in scope: ${PYTHON_HELPER_NAMES.map((name) => `<code>${name}</code>`).join(', ')}. Python's own <code>bytes(16)</code>, <code>bytes.fromhex(…)</code> and <code>.hex()</code> work too. Compare bytes with <code>==</code>.</p>
+      ${languages.includes('python') ? `<div data-language="python">${PYTHON_REFERENCE}${options.pythonKit ? `<p id="student-python-kit" class="field-hint">Prefer your own editor? <a href="${escapeHtml(options.pythonKit.href)}">${escapeHtml(options.pythonKit.label)}</a>: the same games, run with <code>python run_game.py</code> on your computer.</p>` : ''}</div>` : ''}
+      ${options.worksheets ? `<p id="student-worksheets" class="field-hint">Pencil-and-paper first? Printable worksheets: <a href="${escapeHtml(options.worksheets.student)}">student version</a> · <a href="${escapeHtml(options.worksheets.instructor)}">instructor version with solutions</a>.</p>` : ''}
+      ${options.primer === false ? '' : `<p id="student-primer" class="field-hint student-primer" data-language="javascript">New to JavaScript? <a href="${escapeHtml((options.primer ?? { href: STUDENT_PRIMER_URL }).href)}">${escapeHtml(options.primer ? options.primer.label : 'Read the primer: write an adversary in JavaScript')}</a>. It covers values, loops, byte arrays, these helpers and the oracle.</p>`}
       <div id="student-lint" class="student-lint" role="status" aria-live="polite"></div>
       <p id="student-runtime-help" class="field-hint">${escapeHtml(options.runtimeHint ?? "Code runs in a separate, fresh worker for each game. Your program receives the named oracle responses, while the challenger keeps its private state. A time limit stops an unfinished game. Code errors and interrupted games are reported separately.")}</p>
       <div class="button-row student-run-buttons">
@@ -124,7 +151,14 @@ function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defau
         <button id="student-run" class="action-btn primary" type="button"><i data-lucide="play"></i>Run experiment</button>
         <button id="student-stop" class="action-btn" type="button" disabled><i data-lucide="square"></i>Stop</button>
         <button id="student-export" class="action-btn" type="button" disabled>Export experiment JSON</button>
+        ${options.share === false ? '' : '<button id="student-share" class="action-btn" type="button">Share my solution</button>'}
       </div>
+      ${options.share === false ? '' : `<div id="student-share-panel" class="student-share" hidden>
+        <p id="student-share-status" role="status" aria-live="polite"></p>
+        <label for="student-share-link" class="field-hint">Link to this program (the code is in the part after #, which is never sent to a server)</label>
+        <input id="student-share-link" type="text" readonly />
+      </div>`}
+      <p id="student-python-fallback" class="student-python-fallback" role="alert" hidden>Python could not start in this browser. ${options.pythonKit ? `Use the <a href="${escapeHtml(options.pythonKit.href)}">take-home Python kit</a> on your own computer, or switch to JavaScript above.` : 'Switch to JavaScript above, or reload the page and try again.'}</p>
     </section>
 
     <div id="student-state" class="verdict" data-verdict="student-state" data-tone="neutral" data-state="ready" role="status" aria-live="polite">
@@ -184,6 +218,11 @@ function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defau
       <p id="student-worlds-note" class="field-hint">Counts describe completed games. Conditional estimates require a complete batch and at least one sampled game from each world.</p>
     </section>
 
+    <section id="student-output-section" class="student-output-section" aria-labelledby="student-output-title" hidden>
+      <h3 id="student-output-title">What your program printed (last game)</h3>
+      <pre id="student-output" class="student-reference-code" role="region" tabindex="0" aria-labelledby="student-output-title"></pre>
+    </section>
+
     <section class="student-trace-section" aria-labelledby="student-trace-title">
       <h3 id="student-trace-title">Last completed game</h3>
       <p class="field-hint">${escapeHtml(options.traceHint ?? "The result is revealed only after your program has committed its answer. A new game starts from scratch.")}</p>
@@ -192,10 +231,10 @@ function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defau
     </section>
 
     <details id="student-worked" class="guard-rails student-worked">
-      <summary>Public worked attack and its prediction</summary>
+      <summary>Show solution: worked attack and its prediction</summary>
       <p>Try writing your own test first. These are public teaching notes, including a solution. The prediction below belongs to this named worked attack, not to every program you might write.</p>
-      <section id="student-reference" class="formula-note" data-claim="student-reference" aria-label="Worked attack theoretical prediction"><div><strong id="student-reference-title"></strong><p id="student-reference-values"></p><p id="student-reference-explanation"></p><div id="student-extension" hidden><h4 id="student-extension-title"></h4><p id="student-extension-values"></p><p id="student-extension-explanation"></p><pre class="student-reference-code" role="region" tabindex="0" aria-label="Extended JavaScript attack"><code id="student-extension-code"></code></pre><button id="student-load-extension" class="action-btn" type="button">Load the extended attack</button></div></div></section>
-      <pre class="student-reference-code" role="region" tabindex="0" aria-label="Worked JavaScript attack"><code id="student-worked-code"></code></pre>
+      <section id="student-reference" class="formula-note" data-claim="student-reference" aria-label="Worked attack theoretical prediction"><div><strong id="student-reference-title"></strong><p id="student-reference-values"></p><p id="student-reference-explanation"></p><div id="student-extension" hidden><h4 id="student-extension-title"></h4><p id="student-extension-values"></p><p id="student-extension-explanation"></p><pre class="student-reference-code" role="region" tabindex="0" aria-label="Extended attack code"><code id="student-extension-code"></code></pre><button id="student-load-extension" class="action-btn" type="button">Load the extended attack</button></div></div></section>
+      <pre class="student-reference-code" role="region" tabindex="0" aria-label="Worked attack code"><code id="student-worked-code"></code></pre>
       <button id="student-load-worked" class="action-btn" type="button">Load this worked attack</button>
       <p class="field-hint">Loading replaces the editor contents and retires any earlier result. It does not run the code.</p>
     </details>
@@ -222,8 +261,9 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   const defaultTrials = options.defaultTrials ?? Math.min(200, maxTrials);
   if (!Number.isInteger(maxTrials) || maxTrials < 10 || maxTrials > 1_000) throw new Error('A workspace supports at most 1,000 trials.');
   if (!Number.isInteger(defaultTrials) || defaultTrials < 10 || defaultTrials > maxTrials) throw new Error('The default trial count must fit the batch limits.');
+  const languages: readonly StudentLanguage[] = options.languages?.length ? options.languages : ['python', 'javascript'];
   panel.classList.add('student-workspace');
-  panel.innerHTML = markup(options, maxTrials, defaultTrials);
+  panel.innerHTML = markup(options, maxTrials, defaultTrials, languages);
   options.onMount?.(panel);
   const lifetime = new AbortController();
   let disposed = false;
@@ -247,11 +287,17 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   let result = emptyResult();
   let state: RunState = 'ready';
   let controller: AbortController | undefined;
-  let runtime: Awaited<ReturnType<typeof createStudentRuntime>> | undefined;
-  codeInput.value = options.exercises[0]!.starter;
+  let runtime: StudentRuntime | PythonRuntime | undefined;
+  const requested = new URLSearchParams(window.location.search).get('language');
+  let language: StudentLanguage = requested === 'python' || requested === 'javascript' ? (languages.includes(requested) ? requested : languages[0]!) : languages[0]!;
+  const starterFor = (exercise: StudentExercise<T>, lang: StudentLanguage): string => (lang === 'python' ? pythonStarterFor(exercise as StudentExercise<unknown>) : exercise.starter);
+  const isStarter = (code: string, lang: StudentLanguage): boolean => options.exercises.some((exercise) => starterFor(exercise, lang) === code);
+  /** Each language keeps its own editor text, so switching never mixes two languages in one buffer. */
+  const buffers: Record<StudentLanguage, string> = { python: starterFor(options.exercises[0]!, 'python'), javascript: options.exercises[0]!.starter };
+  codeInput.value = buffers[language];
 
   const selectedExercise = (): StudentExercise<T> => options.exercises.find((exercise) => exercise.id === exerciseInput.value)!;
-  const versionKey = (): string => JSON.stringify([exerciseInput.value, codeInput.value]);
+  const versionKey = (): string => JSON.stringify([exerciseInput.value, language, codeInput.value]);
 
   const setState = (next: RunState, title: string, detail: string): void => {
     if (disposed) return;
@@ -263,7 +309,7 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   };
 
   const setBusy = (busy: boolean): void => {
-    for (const control of [exerciseInput, trialsInput, predictionInput, codeInput, runButton, stepButton, resetButton, workedButton, extensionButton]) control.disabled = busy;
+    for (const control of [exerciseInput, trialsInput, predictionInput, codeInput, runButton, stepButton, resetButton, workedButton, extensionButton, ...panel.querySelectorAll<HTMLInputElement>('input[name="student-language"]')]) control.disabled = busy;
     stopButton.disabled = !busy;
     panel.setAttribute('aria-busy', String(busy));
   };
@@ -275,7 +321,7 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
     query<HTMLElement>('#student-construction-title', panel).textContent = exercise.label;
     query<HTMLElement>('#student-description', panel).textContent = exercise.description;
     query<HTMLElement>('#student-input-hint', panel).textContent = exercise.inputHint;
-    query<HTMLElement>('#student-code-help', panel).textContent = exercise.apiHint;
+    query<HTMLElement>('#student-code-help', panel).textContent = language === 'python' ? (exercise.python?.apiHint ?? pythonApiHint(exercise.apiHint)) : exercise.apiHint;
     const card = query<HTMLElement>('#student-card', panel);
     card.hidden = !exercise.card;
     card.innerHTML = exercise.card ? cardMarkup(exercise.card) : '';
@@ -284,20 +330,34 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
     query<HTMLElement>('#student-reference-title', panel).textContent = worked?.title ?? '';
     query<HTMLElement>('#student-reference-values', panel).textContent = worked?.prediction ?? '';
     query<HTMLElement>('#student-reference-explanation', panel).textContent = worked?.explanation ?? '';
-    query<HTMLElement>('#student-worked-code', panel).textContent = worked?.source ?? '';
+    query<HTMLElement>('#student-worked-code', panel).textContent = (language === 'python' ? worked?.pythonSource : undefined) ?? worked?.source ?? '';
+    query<HTMLElement>('#student-worked-code', panel).dataset.language = language === 'python' && worked?.pythonSource ? 'python' : 'javascript';
     query<HTMLElement>('#student-world-counts', panel).hidden = !distinguishing;
     const extension = worked?.extension;
     query<HTMLElement>('#student-extension', panel).hidden = !extension;
     query<HTMLElement>('#student-extension-title', panel).textContent = extension?.title ?? '';
     query<HTMLElement>('#student-extension-values', panel).textContent = extension?.prediction ?? '';
     query<HTMLElement>('#student-extension-explanation', panel).textContent = extension?.explanation ?? '';
-    query<HTMLElement>('#student-extension-code', panel).textContent = extension?.source ?? '';
+    query<HTMLElement>('#student-extension-code', panel).textContent = (language === 'python' ? extension?.pythonSource : undefined) ?? extension?.source ?? '';
     query<HTMLElement>('#student-stat-pair', panel).innerHTML = `<div><span>Success rate</span><strong id="student-success">—</strong></div>${distinguishing ? '<div><span>Signed advantage</span><strong id="student-advantage">—</strong></div>' : ''}`;
     query<HTMLElement>('#student-stat-explanation', panel).textContent = METRIC_EXPLANATION[exercise.metric.kind];
   };
 
+  const applyLanguage = (): void => {
+    panel.dataset.language = language;
+    for (const element of panel.querySelectorAll<HTMLElement>('[data-language]')) {
+      if (element.id === 'student-worked-code') continue;
+      element.hidden = element.dataset.language !== language;
+    }
+    query<HTMLElement>('#student-code-label', panel).textContent = `Your ${LANGUAGE_LABEL[language]} adversary`;
+    for (const radio of panel.querySelectorAll<HTMLInputElement>('input[name="student-language"]')) radio.checked = radio.value === language;
+    const worked = selectedExercise().worked;
+    const pythonMissing = language === 'python' && !!worked && !worked.pythonSource;
+    workedButton.textContent = pythonMissing ? 'Load this worked attack (JavaScript)' : 'Load this worked attack';
+  };
+
   const lint = (): void => {
-    const warnings = lintStudentSource(codeInput.value);
+    const warnings = language === 'python' ? lintPythonSource(codeInput.value) : lintStudentSource(codeInput.value);
     query<HTMLElement>('#student-lint', panel).innerHTML = warnings.map((warning) => `<p>${escapeHtml(warning)}</p>`).join('');
   };
 
@@ -432,7 +492,9 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
       return;
     }
     if (!codeInput.value.trim()) {
-      refuse('Write an async function attack(oracle) using the documented return value, or restore the starter.');
+      refuse(language === 'python'
+        ? 'Write async def attack(oracle): using the documented return value, or restore the starter.'
+        : 'Write an async function attack(oracle) using the documented return value, or restore the starter.');
       return;
     }
     result = emptyResult();
@@ -451,8 +513,24 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
     setState('running', 'EXPERIMENT RUNNING', 'Preparing an isolated code runtime. Private challenger state stays outside your program.');
     render();
     let inTrial = false;
+    const runLanguage = language;
+    query<HTMLElement>('#student-python-fallback', panel).hidden = true;
+    query<HTMLElement>('#student-output-section', panel).hidden = true;
     try {
-      runtime = await createStudentRuntime(codeInput.value);
+      if (runLanguage === 'python') {
+        try {
+          runtime = await createPythonRuntime(codeInput.value, {
+            ...(options.pyodideUrl ? { pyodideUrl: options.pyodideUrl } : {}),
+            onBoot: () => setState('running', 'STARTING PYTHON', 'Downloading and starting Python in an isolated worker (about 12 MB, first run on this page only).'),
+          });
+        } catch (cause) {
+          if (cause instanceof Error && /^Python (could not|did not)/.test(cause.message)) query<HTMLElement>('#student-python-fallback', panel).hidden = false;
+          throw cause;
+        }
+        setState('running', 'EXPERIMENT RUNNING', 'Python is ready. Private challenger state stays outside your program.');
+      } else {
+        runtime = await createStudentRuntime(codeInput.value);
+      }
       for (let index = 0; index < trials; index += 1) {
         if (signal.aborted) break;
         inTrial = true;
@@ -463,7 +541,7 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
         try {
           game = await exercise.createGame();
           if (signal.aborted) throw new DOMException('Student trial cancelled.', 'AbortError');
-          const answer = await runtime.runAttack({ oracles: game.oracles, parseResult: game.parseResult }, { signal });
+          const answer = await runtime.runAttack({ oracles: game.oracles, parseResult: game.parseResult }, { signal, resultFormat: exercise.metric.kind === 'distinguishing' ? 'bit' : 'wire' });
           if (signal.aborted) throw new DOMException('Student trial cancelled.', 'AbortError');
           trace = await game.finish(answer);
           if (signal.aborted) throw new DOMException('Student trial cancelled.', 'AbortError');
@@ -503,6 +581,11 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
         setState('error', 'RUN DID NOT COMPLETE', `${message} ${inTrial ? 'The failed game is recorded as an error.' : 'No game was sampled.'} Correct the code or settings and run a fresh experiment.`);
       }
     } finally {
+      if (runtime && 'lastOutput' in runtime) {
+        const printed = runtime.lastOutput();
+        query<HTMLElement>('#student-output', panel).textContent = printed;
+        query<HTMLElement>('#student-output-section', panel).hidden = printed === '';
+      }
       runtime?.dispose();
       runtime = undefined;
       controller = undefined;
@@ -521,6 +604,7 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
       completedAt: finishedAt,
       state,
       exercise: { id: exercise.id, label: exercise.label, metric: exercise.metric.kind },
+      language,
       configuration: {
         requestedTrials,
         predictedSuccessRate: predictionInput.value.trim() === '' ? null : Number(predictionInput.value) / 100,
@@ -549,18 +633,39 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   const events = { signal: lifetime.signal };
   exerciseInput.addEventListener('change', () => {
     // An unedited starter follows the selected exercise; edited code is kept.
-    if (options.exercises.some((exercise) => exercise.starter === codeInput.value)) codeInput.value = selectedExercise().starter;
+    if (isStarter(codeInput.value, language)) codeInput.value = starterFor(selectedExercise(), language);
+    for (const other of languages) if (other !== language && isStarter(buffers[other], other)) buffers[other] = starterFor(selectedExercise(), other);
     updateExercise();
+    applyLanguage();
     lint();
     retire();
   }, events);
+  for (const radio of panel.querySelectorAll<HTMLInputElement>('input[name="student-language"]')) {
+    radio.addEventListener('change', () => {
+      if (!radio.checked || radio.value === language) return;
+      buffers[language] = codeInput.value;
+      language = radio.value as StudentLanguage;
+      codeInput.value = isStarter(buffers[language], language) ? starterFor(selectedExercise(), language) : buffers[language];
+      updateExercise();
+      applyLanguage();
+      lint();
+      retire();
+    }, events);
+  }
   for (const control of [trialsInput, predictionInput, codeInput]) control.addEventListener('input', retire, events);
   codeInput.addEventListener('input', lint, events);
-  resetButton.addEventListener('click', () => { codeInput.value = selectedExercise().starter; retire(); lint(); }, events);
+  resetButton.addEventListener('click', () => { codeInput.value = starterFor(selectedExercise(), language); retire(); lint(); }, events);
   workedButton.addEventListener('click', () => {
     const worked = selectedExercise().worked;
     if (!worked) return;
-    codeInput.value = worked.source;
+    if (language === 'python' && !worked.pythonSource) {
+      // Only a JavaScript version exists for this one: load it in JavaScript mode.
+      buffers[language] = codeInput.value;
+      language = 'javascript';
+      updateExercise();
+      applyLanguage();
+    }
+    codeInput.value = language === 'python' ? worked.pythonSource! : worked.source;
     lint();
     retire();
     codeInput.focus();
@@ -568,7 +673,13 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   extensionButton.addEventListener('click', () => {
     const extension = selectedExercise().worked?.extension;
     if (!extension) return;
-    codeInput.value = extension.source;
+    if (language === 'python' && !extension.pythonSource) {
+      buffers[language] = codeInput.value;
+      language = 'javascript';
+      updateExercise();
+      applyLanguage();
+    }
+    codeInput.value = language === 'python' ? extension.pythonSource! : extension.source;
     lint();
     retire();
     codeInput.focus();
@@ -585,7 +696,54 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
     runtime?.dispose();
   };
   window.addEventListener('pagehide', dispose, events);
+
+  // ─── Share my solution: the program travels in the URL fragment only ───
+  const shareButton = panel.querySelector<HTMLButtonElement>('#student-share');
+  const sharePanel = panel.querySelector<HTMLElement>('#student-share-panel');
+  const shareStatus = panel.querySelector<HTMLElement>('#student-share-status');
+  const shareLink = panel.querySelector<HTMLInputElement>('#student-share-link');
+  const showShare = (status: string, link: string, tone: 'ok' | 'alarm'): void => {
+    if (!sharePanel || !shareStatus || !shareLink) return;
+    sharePanel.hidden = false;
+    sharePanel.dataset.tone = tone;
+    shareStatus.textContent = status;
+    shareLink.value = link;
+    shareLink.hidden = link === '';
+    if (link) shareLink.labels?.forEach((label) => { label.hidden = false; });
+    else shareLink.labels?.forEach((label) => { label.hidden = true; });
+  };
+  shareButton?.addEventListener('click', () => {
+    const encoded = encodeShare({ exercise: exerciseInput.value, language, code: codeInput.value });
+    if ('error' in encoded) { showShare(encoded.error, '', 'alarm'); return; }
+    const link = `${window.location.origin}${window.location.pathname}${window.location.search}${encoded.fragment}`;
+    showShare('Link ready. Open it on the classroom computer: it loads this exercise and program without running it.', link, 'ok');
+    shareLink?.select();
+    void navigator.clipboard?.writeText(link).then(
+      () => showShare('Link copied to the clipboard. Opening it loads this exercise and program without running it.', link, 'ok'),
+      () => undefined,
+    );
+  }, events);
+  const loadShared = (): void => {
+    let shared;
+    try { shared = decodeShare(window.location.hash); }
+    catch (cause) { showShare(cause instanceof Error ? cause.message : 'This shared link could not be loaded.', '', 'alarm'); return; }
+    if (!shared) return;
+    if (!options.exercises.some((exercise) => exercise.id === shared.exercise)) {
+      showShare(`This shared link is for an exercise this page does not have (${shared.exercise}), so it was not loaded.`, '', 'alarm');
+      return;
+    }
+    if (!languages.includes(shared.language)) { showShare(`This page does not offer ${LANGUAGE_LABEL[shared.language]}, so the shared program was not loaded.`, '', 'alarm'); return; }
+    exerciseInput.value = shared.exercise;
+    language = shared.language;
+    codeInput.value = shared.code;
+    buffers[language] = shared.code;
+    showShare('Loaded a shared program from this link. It has not been run: read it, predict, then run it.', '', 'ok');
+    window.requestAnimationFrame(() => panel.scrollIntoView({ block: 'start' }));
+  };
+  loadShared();
+
   updateExercise();
+  applyLanguage();
   lint();
   render();
   return { dispose };

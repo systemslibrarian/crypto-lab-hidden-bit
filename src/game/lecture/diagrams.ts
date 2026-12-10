@@ -87,3 +87,29 @@ export const ff1SmallDomainDiagram = diagram(520, 130, 'A six-digit number x goe
   .box(170, 20, 130, 40, 'FF1_K').text(235, 76, 'radix 10, AES-128', { dim: true })
   .line([[300, 40], [400, 40]]).text(440, 44, 'y').text(440, 62, '6 digits', { dim: true })
   .text(260, 112, 'domain = range = {000000, …, 999999}, N = 10⁶', { dim: true }).toString();
+
+/**
+ * Dual Counter Mode, both variants. Each data block is whitened by its offset,
+ * encrypted, and whitened again; the checksum block is whitened on the way out
+ * by the ORIGIN (x0 or y0) instead of its own offset.
+ */
+export function dcmDiagram(variant: 1 | 2): string {
+  const v = variant === 1 ? 'x' : 'y';
+  const label = variant === 1
+    ? 'Dual Counter Mode Variant 1. Each block P_i is XORed with x_i, encrypted with E_K, and XORed with x_i again to give C_i. The checksum, the XOR of all message blocks, is XORed with x_(j+1), encrypted, and XORed with x0 to give the last block. x_i = f(x_(i-1)), and x0 is a secret that is the same for every message under the key.'
+    : 'Dual Counter Mode Variant 2. y0 is x0 plus the packet header SEQ, SPI, padding, added as four 32-bit words. Each block P_i is XORed with y_i, encrypted with E_K, and XORed with y_i again. The checksum starts at the header, absorbs every message block, is XORed with y_(j+1), encrypted, and XORed with y0 to give the last block.';
+  const column = (d: ReturnType<typeof diagram>, x: number, top: string, inOffset: string, outOffset: string, bottom: string): void => {
+    d.text(x, 22, top).line([[x, 28], [x, 51]]).xor(x, 60).text(x - 34, 64, inOffset, { dim: true }).line([[x - 22, 60], [x - 9, 60]])
+      .line([[x, 69], [x, 82]]).box(x - 32, 82, 64, 28, 'E_K').line([[x, 110], [x, 126]]).xor(x, 135)
+      .text(x - 34, 139, outOffset, { dim: true }).line([[x - 22, 135], [x - 9, 135]]).line([[x, 144], [x, 160]]).text(x, 175, bottom);
+  };
+  const d = diagram(580, 215, label);
+  column(d, 110, 'P1', `${v}1`, `${v}1`, 'C1');
+  column(d, 250, 'P2', `${v}2`, `${v}2`, 'C2');
+  d.text(330, 99, '…');
+  column(d, 470, variant === 1 ? 'Σ = P1 ⊕ … ⊕ Pj' : 'Σ = H ⊕ P1 ⊕ … ⊕ Pj', `${v}j+1`, `${v}0`, 'C_{j+1}');
+  d.text(290, 205, variant === 1
+    ? 'x_i = f(x_{i−1}) = t·x_{i−1};  x0 is secret and REUSED for every message'
+    : 'y0 = x0 + ⟨SEQ, SPI, padding⟩ (four 32-bit adds);  y_i = f(y_{i−1})', { dim: true });
+  return d.toString();
+}

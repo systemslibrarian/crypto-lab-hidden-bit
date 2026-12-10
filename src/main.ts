@@ -53,7 +53,8 @@ function initTabs(): void {
     });
   });
   const activateFromHash = (): void => {
-    const hash = location.hash.slice(1);
+    // A "Share my solution" link (#share=…) opens the adversary panel it was made in.
+    const hash = location.hash.startsWith('#share=') ? 'student-adversary' : location.hash.slice(1);
     const tab = tabs.find((candidate) => candidate.id === hash || candidate.getAttribute('aria-controls') === hash);
     if (tab) activate(tab);
   };

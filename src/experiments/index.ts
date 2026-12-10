@@ -13,3 +13,8 @@ export type {
   StudentWorkspaceOptions,
 } from './types';
 export type { OracleHandlers, WireValue } from '../student/runtime';
+export { createPythonRuntime, defaultPyodideUrl, loadPyodideFiles, resetPythonHost, wireFromJson, wireToJson, type PythonRuntime, type PythonRuntimeOptions } from '../student/python/runtime';
+export { lintPythonSource, PYTHON_HELPER_NAMES } from '../student/python/lint';
+export { decodeShare, encodeShare, SHARE_LIMIT, type SharedProgram, type StudentLanguage } from './share';
+export { pythonApiHint, pythonStarterFor } from './python-text';
+export { renderWorksheet, type WorksheetOptions } from './worksheet';

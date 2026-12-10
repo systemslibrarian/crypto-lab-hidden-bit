@@ -12,6 +12,8 @@ export interface StudentAttackOptions<T> {
 export interface StudentTrialOptions {
   readonly signal?: AbortSignal;
   readonly timeoutMs?: number;
+  /** Python only: 'bit' also accepts True/False for a guess. */
+  readonly resultFormat?: 'wire' | 'bit';
 }
 
 export interface StudentRuntime {

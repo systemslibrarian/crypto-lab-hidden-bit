@@ -1,5 +1,3 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { REF_CASES } from '../../../e2e/lecture/ref-attacks';
 import type { StudentGame } from '../../experiments/types';
@@ -88,7 +86,7 @@ describe('lecture constructions match their stated definitions', () => {
       expect(exercise.card?.predict, exercise.id).toMatch(/Target/);
       expect(exercise.card?.diagram, exercise.id).toMatch(/^<svg [^>]*role="img" aria-label="[^"]{20,}"/);
       expect(exercise.card?.credit).toBe(LECTURE_CREDIT);
-      expect(exercise.worked, exercise.id).toBeUndefined();
+      expect(exercise.worked?.title, exercise.id).toBeTruthy(); // solutions ship since Dec 2026
     }
   });
 
@@ -273,17 +271,13 @@ describe('fail-closed rules', () => {
   });
 });
 
-describe('reference attacks stay out of the application source', () => {
-  it('no file under src/ outside tests contains a reference-attack token', () => {
-    const files: string[] = [];
-    const walk = (dir: string): void => {
-      for (const name of readdirSync(dir)) {
-        const path = join(dir, name);
-        if (statSync(path).isDirectory()) walk(path);
-        else if (!/\.test\.ts$/.test(name)) files.push(path);
-      }
-    };
-    walk('src');
-    for (const path of files) expect(readFileSync(path, 'utf8'), path).not.toMatch(/REF-(H\d+|M\d+|A\d+|NULL)/);
+describe('worked solutions ship on purpose (Prof. Hoang, 10 Dec 2026)', () => {
+  it('every lecture exercise carries its worked solution in both languages, with the credit line on its card', () => {
+    for (const exercise of lectureExercises('weak')) {
+      expect(exercise.worked?.source, exercise.id).toMatch(/^async function attack\(oracle\)/);
+      expect(exercise.worked?.pythonSource, exercise.id).toMatch(/^async def attack\(oracle\):/);
+      expect(exercise.worked?.explanation.length, exercise.id).toBeGreaterThan(80);
+      expect(exercise.card?.credit, exercise.id).toBe(LECTURE_CREDIT);
+    }
   });
 });

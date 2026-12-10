@@ -8,6 +8,8 @@ async function enter(page: Page): Promise<void> {
   await page.getByRole('tab', { name: 'Write an adversary' }).click();
   // The page opens on the first lecture-note exercise; these tests are about the original games.
   await page.locator('#student-exercise').selectOption('aes-ecb');
+  // These tests drive the JavaScript runner; Python has its own suite (e2e/python-runtime.spec.ts).
+  await page.locator('input[name="student-language"][value="javascript"]').check();
 }
 
 // Parent-only regression fixture, installed after boot. The first twenty games

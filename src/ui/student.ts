@@ -9,6 +9,7 @@ import {
   type RealRandomTrace,
 } from '../game/real-random';
 import { lectureExercises, type LectureAnswer } from '../game/lecture/exercises';
+import { EXPOSED_BIT_EXTENSION_PYTHON, ORIGINAL_PYTHON_STARTER, ORIGINAL_PYTHON_WORKED } from '../game/lecture/solutions';
 import { query } from './dom';
 import { hydrateIcons } from './icons';
 
@@ -23,6 +24,7 @@ const EXPOSED_BIT_EXTENSION = {
   title: 'EIGHT-QUERY EXPOSED-BIT ATTACK',
   prediction: 'Theoretical success: 1 − 2⁻⁹ = 511/512. Normalized advantage: 1 − 2⁻⁸ = 255/256.',
   explanation: 'The one-query prediction is not an upper bound for this game. Query zero eight times and return real only if every low output bit is zero. This always returns real in the real world. Eight independent random low bits are all zero with probability 2⁻⁸, so fair-bit success is 1 − 2⁻⁹. A different two-query attack tests C₁ XOR C₂ = M₁ XOR M₂: the fixed real mask cancels, while two random bytes satisfy that full-byte relation with probability 1/256. That two-query test also has success 511/512 and advantage 255/256. These describe two specified strategies, not an upper bound. The key is fixed within the real game; random responses are fresh on every call.',
+  pythonSource: EXPOSED_BIT_EXTENSION_PYTHON,
   source: `async function attack(oracle) {
   // Eight queries, within this game's public query limit.
   let allLowBitsZero = true;
@@ -62,8 +64,10 @@ const exercises: readonly StudentExercise<0 | 1>[] = REAL_RANDOM_EXERCISES.map((
   apiHint: 'async function attack(oracle) returns a bit. Call await oracle.encrypt(message) with an array or Uint8Array; the response is a Uint8Array. The starter only guesses.',
   metric: { kind: 'distinguishing' },
   starter: STUDENT_STARTER,
+  python: { starter: ORIGINAL_PYTHON_STARTER, apiHint: 'async def attack(oracle) returns a bit. Call await oracle.encrypt(message) with bytes or a list of numbers; the response is bytes. The starter only guesses.' },
   worked: {
     source: workedAttack(exercise.id),
+    pythonSource: ORIGINAL_PYTHON_WORKED[exercise.id],
     title: 'ONE-QUERY WORKED ATTACK',
     prediction: `Theoretical success: ${exercise.referenceSuccess}. Normalized advantage: ${exercise.referenceAdvantage}.`,
     explanation: EXPLANATIONS[exercise.id] ?? 'Compare the same submitted strategy in both worlds; its prediction is specific to this named exercise.',
@@ -84,9 +88,9 @@ const exercises: readonly StudentExercise<0 | 1>[] = REAL_RANDOM_EXERCISES.map((
 
 export function initStudent(): void {
   mountStudentWorkspace(query<HTMLElement>('#student-adversary'), {
-    // The lecture-note exercises come first, so the page opens on H1. They ship a
-    // card and starter but no reference attack. The original three keep their
-    // public worked answers: AES-ECB in its own section, then the two toys as a warm-up.
+    // The lecture-note exercises come first, so the page opens on H1. Every one
+    // ships a card, a starter and (since Dec 2026) a worked solution in both
+    // languages. Then AES-ECB in its own section, and the two toys as a warm-up.
     exercises: [...lectureExercises('weak'), ...exercises] as StudentExercise<LectureAnswer>[],
     defaultGroup: 'Real vs random strings (original exercises)',
     heading: 'Write your own adversary',
@@ -114,6 +118,8 @@ export function initStudent(): void {
       link: { href: 'https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/main/docs/student-adversaries.md', label: 'Open the complete worksheet and instructor notes' },
     },
     maxTrials: MAX_STUDENT_TRIALS,
+    pythonKit: { href: 'hidden-bit-python-kit.zip', label: 'Download the take-home Python kit (zip)' },
+    worksheets: { student: 'worksheets/', instructor: 'worksheets/instructor.html' },
     onMount: hydrateIcons,
   });
 }

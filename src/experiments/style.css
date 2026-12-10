@@ -276,3 +276,19 @@
 @media (max-width: 560px) {
   .student-workspace .student-card-facts > div { grid-template-columns: 1fr; gap: .1rem; }
 }
+
+/* Language choice, share link, Python output and fallback. */
+.student-workspace .student-language { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: 0 0 .8rem; padding: .55rem .8rem; border: 1px solid var(--student-border); border-radius: 4px; background-color: var(--student-bg-raised); }
+.student-workspace .student-language legend { padding: 0 .3rem; color: var(--student-text-dim); font-size: .68rem; font-weight: 600; }
+.student-workspace .student-language label { display: inline-flex; align-items: center; gap: .4rem; min-height: 32px; color: var(--student-text); font-size: .78rem; cursor: pointer; }
+.student-workspace .student-language input { width: 1.05rem; height: 1.05rem; accent-color: var(--student-accent); }
+.student-workspace .student-python-reference ul { margin: .5rem 0 0; padding-left: 1.2rem; color: var(--student-text-dim); font-size: .72rem; line-height: 1.55; }
+.student-workspace .student-share { margin-top: .7rem; padding: .7rem .8rem; border-left: 3px solid var(--student-ok); background-color: var(--student-ok-bg); color: var(--student-ok-ink); font-size: .72rem; }
+.student-workspace .student-share[data-tone='alarm'] { border-left-color: var(--student-alarm); background-color: var(--student-alarm-bg); color: var(--student-alarm-ink); }
+.student-workspace .student-share p { margin: 0 0 .4rem; }
+.student-workspace .student-share label { color: inherit; }
+.student-workspace .student-share input { width: 100%; min-height: 38px; padding: .45rem .6rem; border: 1px solid var(--student-border-strong); border-radius: 4px; background-color: var(--student-surface-2); color: var(--student-text); font: 500 .7rem var(--student-mono); }
+.student-workspace .student-python-fallback { margin: .7rem 0 0; padding: .7rem .8rem; border-left: 3px solid var(--student-alarm); background-color: var(--student-alarm-bg); color: var(--student-alarm-ink); font-size: .74rem; }
+.student-workspace .student-python-fallback a { color: var(--student-alarm-ink); }
+.student-workspace .student-output-section { margin: 1rem 0; }
+.student-workspace .student-output-section h3 { margin: 0 0 .5rem; font-size: .85rem; }

@@ -11,3 +11,7 @@ playwright-report/
 template.md
 _MASTER-TEMPLATE.md
 CRYPTO-LAB-TEMPLATE*.md
+
+# Python kit
+__pycache__/
+*.pyc

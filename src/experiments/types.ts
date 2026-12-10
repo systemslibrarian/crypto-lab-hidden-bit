@@ -66,17 +66,28 @@ export interface StudentExercise<T> {
   readonly card?: StudentExerciseCard;
   readonly starter: string;
   /**
+   * Python version of the starter and, optionally, of the API hint. Without
+   * it, the workspace writes a shape-only Python starter from the metric.
+   */
+  readonly python?: {
+    readonly starter: string;
+    readonly apiHint?: string;
+  };
+  /**
    * A public worked answer shown on the page. Omit it for an exercise whose
    * reference attack must stay out of the page bundle: the worked-answer
    * disclosure is then hidden for that exercise.
    */
   readonly worked?: {
     readonly source: string;
+    /** The same attack in Python. */
+    readonly pythonSource?: string;
     readonly title: string;
     readonly prediction: string;
     readonly explanation: string;
     readonly extension?: {
       readonly source: string;
+      readonly pythonSource?: string;
       readonly title: string;
       readonly prediction: string;
       readonly explanation: string;
@@ -108,6 +119,16 @@ export interface StudentWorkspaceOptions<T> {
     readonly handIn?: string;
     readonly link?: { readonly href: string; readonly label: string };
   };
+  /** Languages offered, first one is the default. Defaults to Python, then JavaScript. */
+  readonly languages?: readonly ('python' | 'javascript')[];
+  /** Where the page serves Pyodide. Defaults to <base>/pyodide/. */
+  readonly pyodideUrl?: string;
+  /** The take-home Python kit (shown in Python mode and when Python cannot start). */
+  readonly pythonKit?: { readonly href: string; readonly label: string };
+  /** Printable worksheets for the exercises (student and instructor versions). */
+  readonly worksheets?: { readonly student: string; readonly instructor: string };
+  /** Offer "Share my solution" links (URL fragment only). Default true. */
+  readonly share?: boolean;
   /** Link to the JavaScript primer. Defaults to the hub primer; false hides it. */
   readonly primer?: { readonly href: string; readonly label: string } | false;
   /** Menu label for exercises without a group, when any exercise has one. */

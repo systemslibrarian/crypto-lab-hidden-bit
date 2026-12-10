@@ -2,20 +2,22 @@ import { FF1 } from '@noble/ciphers/ff1.js';
 import { createBudgetedGame, readBytes, readGuess, readRecord, type KitJudgement, type KitMethod } from '../../experiments/game-kit';
 import type { StudentExercise, StudentExerciseCard, StudentGame } from '../../experiments/types';
 import { LECTURE_CREDIT, PUBLIC_PI_KEY_HEX } from './credit';
+import { dcmFreshEncrypt, dcmV1Encrypt, dcmV2Encrypt, gfInv, gfMul, mulT } from './dcm';
 import * as D from './diagrams';
 import {
   aesDecrypt, aesEncrypt, bytesEqual, cbcRandomIv, complementBytes, concatBytes, desEncrypt, hexOf,
   hmacSha256, N, randomBytes, sha256, splitBlocks, xorBytes,
 } from './primitives';
+import { LECTURE_SOLUTIONS } from './solutions';
 
 /**
- * Lecture-note exercises for Hidden Bit (H1–H13).
+ * Lecture-note exercises for Hidden Bit (H1–H15).
  *
  * `weak` is the construction the page ships. `sound` swaps in a sound
  * construction behind the same oracle interface; it exists so tests can show
  * that the same reference attack measures about zero against it. Nothing in
- * the page can select `sound`. Reference attacks live only under e2e/ and
- * src/**\/*.test.ts and are never imported here.
+ * the page can select `sound`. The worked solutions (solutions.ts) ship in the
+ * page on purpose, behind "Show solution".
  */
 export type LectureVariant = 'weak' | 'sound';
 export type CollisionAnswer = { readonly x1: Uint8Array; readonly x2: Uint8Array };
@@ -268,6 +270,19 @@ const DM_ZERO = daviesMeyer(new Uint8Array(N), new Uint8Array(N));
 export const plantedCompress = (x: Uint8Array, v: Uint8Array): Uint8Array => xorBytes(daviesMeyer(x, v), DM_ZERO);
 
 const messageRule = { multipleOf: N, min: N, max: 8 * N } as const;
+const dcmRule = { multipleOf: N, min: N, max: 6 * N } as const;
+/** The public Security Parameter Index in the Variant 2 exercises. */
+export const DCM_SPI = 0x00001001;
+
+/** Free public GF(2^128) tools for the Variant 2 exercises: no secret, no budget. */
+const gfTools: Record<string, KitMethod> = {
+  mulT: { counted: false, run: (argument) => mulT(readBytes(argument, 'oracle.mulT(x)', { exact: N })) },
+  gfMul: { counted: false, run: (argument) => {
+    if (!Array.isArray(argument) || argument.length !== 2) throw new Error('oracle.gfMul needs two blocks: call oracle.gfMul(a, b).');
+    return gfMul(readBytes(argument[0], 'a', { exact: N }), readBytes(argument[1], 'b', { exact: N }));
+  } },
+  gfInv: { counted: false, run: (argument) => gfInv(readBytes(argument, 'oracle.gfInv(a)', { exact: N })) },
+};
 
 // ─── starters ──────────────────────────────────────────────────────────────
 
@@ -291,6 +306,41 @@ const encStarter = (method: string, calls: number, note: string): string => `asy
   // TODO: find a relation between the blocks that only the real scheme produces.
   return 0;                         // ${method === 'lr' ? 'return 1 if M1 was encrypted, 0 if M0' : 'return 1 for "real", 0 for "random"'}
 }`;
+
+const PY_HELPERS = 'Helpers in scope: xor, blocks, concat, equal, complement, fill.';
+/** JavaScript comment lines in an `extra` hint, rewritten as Python comments. */
+const pyExtra = (extra: string): string => extra.replace(/\n {2}\/\/ /g, '\n    # ');
+
+const pyPrfStarter = (calls: number, inputComment: string, extra = ''): string => `async def attack(oracle):
+    # Real world: oracle.f(M) is the construction on the card. Random world: a random function.
+    # You may call oracle.f at most ${calls} time${calls === 1 ? '' : 's'}. ${inputComment}${pyExtra(extra)}
+    # ${PY_HELPERS}
+    M = bytes(16)  # choose your input(s)
+    # Y = await oracle.f(M)
+    # TODO: test a property the real construction always has but a random function rarely does.
+    return 0  # return 1 for "real", 0 for "random"
+`;
+
+const pyEncStarter = (method: string, calls: number, note: string): string => `async def attack(oracle):
+    # ${note}
+    # You may call oracle.${method} at most ${calls} time${calls === 1 ? '' : 's'}.
+    # ${PY_HELPERS}
+    M = bytes(32)  # whole 16-byte blocks; choose your message
+    # C = await oracle.${method}(${method === 'lr' ? 'M0, M1' : 'M'})
+    # c0, c1, c2 = blocks(C)
+    # TODO: find a relation between the blocks that only the real scheme produces.
+    return 0  # ${method === 'lr' ? 'return 1 if M1 was encrypted, 0 if M0' : 'return 1 for "real", 0 for "random"'}
+`;
+
+const pyCollisionStarter = (tools: string, shape: string): string => `async def attack(oracle):
+    # No secret here: find two DIFFERENT inputs with the same hash.
+    # Public tools (no budget, at most 64 calls): ${tools}
+    # ${PY_HELPERS}
+    x1 = ${shape}
+    x2 = ${shape}
+    # TODO: build x2 from x1 so that H(x1) == H(x2) but x1 != x2.
+    return {"x1": x1, "x2": x2}
+`;
 
 const collisionStarter = (tools: string, shape: string): string => `async function attack(oracle) {
   // No secret here: find two DIFFERENT inputs with the same hash.
@@ -320,6 +370,7 @@ interface LectureDefinition {
   readonly apiHint: string;
   readonly card: StudentExerciseCard;
   readonly starter: string;
+  readonly pythonStarter: string;
   readonly create: (variant: LectureVariant) => StudentGame<0 | 1> | StudentGame<CollisionAnswer>;
 }
 
@@ -338,6 +389,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     apiHint: 'async function attack(oracle) returns 0 or 1. Call await oracle.f(M) with a 16-byte M.',
     card: card({ construction: 'F_K(M) = M ⊕ K, n = 128, K uniform per game.', diagram: D.xorKeyDiagram, game: prfGameText, budget: '2 calls to oracle.f.', predict: advLine('1 − 2⁻¹²⁸', '1 − 2⁻¹²⁹') }),
     starter: prfStarter(2, 'M must be exactly 16 bytes.'),
+    pythonStarter: pyPrfStarter(2, 'M must be exactly 16 bytes.'),
     create: (variant) => prfGame(2, () => {
       const key = randomBytes(N);
       return { inputRule: { exact: N }, f: (m) => (variant === 'weak' ? xorBytes(m, key) : aesEncrypt(key, m)) };
@@ -351,6 +403,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     apiHint: 'async function attack(oracle) returns 0 or 1. Call await oracle.f(M) (budget 2), and freely await oracle.pi(x) or oracle.piInverse(y).',
     card: card({ construction: `F_K(M) = π(M ⊕ K), where π = AES-128 under the public key ${PUBLIC_PI_KEY_HEX}. π and π⁻¹ are public; K is a fresh secret 128-bit key.`, diagram: D.publicPermDiagram, game: prfGameText, budget: '2 calls to oracle.f. oracle.pi and oracle.piInverse are public tools (up to 256 calls) and do not count.', predict: advLine('1 − 2⁻¹²⁸', '1 − 2⁻¹²⁹') }),
     starter: prfStarter(2, 'M must be exactly 16 bytes.', '\n  // Public and free: await oracle.pi(x), await oracle.piInverse(y).'),
+    pythonStarter: pyPrfStarter(2, 'M must be exactly 16 bytes.', '\n  // Public and free: await oracle.pi(x), await oracle.piInverse(y).'),
     create: (variant) => prfGame(2, () => {
       const key = randomBytes(N);
       return { inputRule: { exact: N }, extra: publicPermutationOracles, f: (m) => (variant === 'weak' ? pi(xorBytes(m, key)) : aesEncrypt(key, m)) };
@@ -364,6 +417,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     apiHint: 'async function attack(oracle) returns 0 or 1. Call await oracle.f(M) with a 16-byte M; split the 32-byte answer with blocks(Y).',
     card: card({ construction: 'F_K(M) = E_K(M) ‖ E_K(M̄), with E = AES-128 and M̄ the bitwise complement of M. 128-bit input, 256-bit output.', diagram: D.complementPairDiagram, game: prfGameText, budget: '2 calls to oracle.f.', predict: advLine('1 − 2⁻²⁵⁶', '1 − 2⁻²⁵⁷') }),
     starter: prfStarter(2, 'M is 16 bytes; each answer is 32 bytes.'),
+    pythonStarter: pyPrfStarter(2, 'M is 16 bytes; each answer is 32 bytes.'),
     create: (variant) => prfGame(2, () => {
       const key = randomBytes(N);
       const macKey = randomBytes(32);
@@ -381,6 +435,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
       diagram: D.feistelDiagram(2), game: prfGameText, budget: '2 calls to oracle.f.', predict: advLine('1 − 2⁻⁶⁴', '1 − 2⁻⁶⁵'),
     }),
     starter: prfStarter(2, 'M is 16 bytes: L is the first 8, R the last 8.'),
+    pythonStarter: pyPrfStarter(2, 'M is 16 bytes: L is the first 8, R the last 8.'),
     create: (variant) => prfGame(2, () => {
       const keys = Array.from({ length: variant === 'weak' ? 2 : 4 }, () => randomBytes(N));
       return { inputRule: { exact: N }, f: (m) => feistel(keys, m) };
@@ -399,6 +454,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
       links: [{ href: 'https://systemslibrarian.github.io/crypto-lab-mac-race/#attack-challenge', label: 'MAC Race: forge MACs, where F′ would still resist forgery' }],
     }),
     starter: prfStarter(1, 'M may be 0–64 bytes.'),
+    pythonStarter: pyPrfStarter(1, 'M may be 0–64 bytes.'),
     create: (variant) => prfGame(1, () => {
       const key = randomBytes(32);
       return { inputRule: { max: 64 }, f: async (m) => (variant === 'weak' ? concatBytes(await hmacSha256(key, m), new Uint8Array(1)) : hmacSha256(key, m)) };
@@ -436,6 +492,16 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
   // TODO: test a property the real construction always has but a random function rarely does.
   return 0;                         // return 1 for "real", 0 for "random"
 }`,
+    pythonStarter: `async def attack(oracle):
+    # Real world: oracle.f is FF1 on six-digit numbers. Random world: a random function.
+    # oracle.f([x1, x2, ...]) takes a list of whole numbers 0-999999 and returns their images in order.
+    # Budget: ${FF1_QUERIES} inputs in total, across as many calls as you like.
+    # ${PY_HELPERS}
+    xs = [0, 1, 2]  # choose your inputs
+    # outputs = await oracle.f(xs)
+    # TODO: test a property the real construction always has but a random function rarely does.
+    return 0  # return 1 for "real", 0 for "random"
+`,
     create: (variant) => ff1BirthdayGame(variant),
   },
   {
@@ -451,6 +517,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
       budget: '1 call to oracle.lr.', predict: 'Target for a correct attack within the budget: advantage 1 (success probability 1). Derive your own program’s value before running.',
     }),
     starter: encStarter('lr', 1, 'oracle.lr(M0, M1) encrypts M0 if the hidden bit is 0, or M1 if it is 1. M0 and M1 must have equal length.'),
+    pythonStarter: pyEncStarter('lr', 1, 'oracle.lr(M0, M1) encrypts M0 if the hidden bit is 0, or M1 if it is 1. M0 and M1 must have equal length.'),
     create: (variant) => {
       const key = randomBytes(N);
       return distinguishingGame(1, (bit) => ({
@@ -478,6 +545,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     apiHint: 'async function attack(oracle) returns 0 or 1. Call await oracle.encrypt(M); split the answer with blocks(C).',
     card: card({ construction: 'C0 is a fresh random block; C_i = E_K(M_i) ⊕ C_{i−1} for i = 1..m, with E = AES-128. The ciphertext is C0 ‖ C1 ‖ … ‖ Cm.', diagram: D.xorChainDiagram, game: rorGameText, budget: '1 call to oracle.encrypt, with a message of up to 8 blocks. The target below needs one 2-block message.', predict: advLine('1 − 2⁻¹²⁸', '1 − 2⁻¹²⁹') }),
     starter: encStarter('encrypt', 1, 'Real: oracle.encrypt(M) returns C0 ‖ C1 ‖ … ‖ Cm. Random: a random string of the same length.'),
+    pythonStarter: pyEncStarter('encrypt', 1, 'Real: oracle.encrypt(M) returns C0 ‖ C1 ‖ … ‖ Cm. Random: a random string of the same length.'),
     create: (variant) => distinguishingGame(1, () => {
       const key = randomBytes(N);
       return {
@@ -499,6 +567,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
       diagram: D.chainedIvDiagram, game: rorGameText, budget: '2 calls to oracle.encrypt.', predict: advLine('1 − 2⁻¹²⁸', '1 − 2⁻¹²⁹'),
     }),
     starter: encStarter('encrypt', 2, 'First answer: C0 ‖ C1 ‖ …; later answers omit the IV (it is the previous last block).'),
+    pythonStarter: pyEncStarter('encrypt', 2, 'First answer: C0 ‖ C1 ‖ …; later answers omit the IV (it is the previous last block).'),
     create: (variant) => distinguishingGame(2, () => {
       const key = randomBytes(N);
       let chain: Uint8Array | undefined;
@@ -517,6 +586,95 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     }, 'ror'),
   },
   {
+    id: 'ror-dcm-v1', ref: 'H14', group: ENC_GROUP, metric: { kind: 'distinguishing' },
+    label: 'H14 · Dual Counter Mode, Variant 1 (real-or-random)',
+    description: 'The NSA’s Dual Counter Mode (Boyle and Salter, 2001) as written in its Variant 1: a fixed secret x0 per key generates the offsets for every message, and a checksum block adds integrity. Is it real-or-random secure?',
+    inputHint: 'oracle.encrypt(M): 16–96 bytes in whole 16-byte blocks. The response is C1 ‖ … ‖ C_{j+1}: one block longer than M (the last block is the checksum block).',
+    apiHint: 'async function attack(oracle) returns 0 or 1. Call await oracle.encrypt(M) at most twice; split answers with blocks(C).',
+    card: card({
+      construction: 'Key (K, x0). x_i = f(x_{i−1}); C_i = E_K(P_i ⊕ x_i) ⊕ x_i for i = 1..j; C_{j+1} = E_K(P1 ⊕ … ⊕ Pj ⊕ x_{j+1}) ⊕ x0. E = AES-128. The same x0 is used for every message under the key. This lab’s f is multiplication by t in GF(2¹²⁸) mod t¹²⁸ + t⁷ + t² + t + 1 (the note does not fix the polynomial); the attack does not depend on f.',
+      diagram: D.dcmDiagram(1), game: rorGameText, budget: '2 calls to oracle.encrypt.', predict: advLine('1 − 2⁻¹²⁸', '1 − 2⁻¹²⁹'),
+      notes: ['Source: P. Donescu, V. D. Gligor and D. Wagner, “A Note on NSA’s Dual Counter Mode of Encryption” (2001). DCM was designed by M. Boyle and C. Salter (NSA) and submitted to NIST in August 2001; the attacks are from Donescu, Gligor and Wagner.', 'MAC Race has the same mode’s integrity attacks (splicing and x0 recovery).'],
+      links: [
+        { href: 'https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf', label: 'Donescu, Gligor and Wagner (2001), the note (PDF)' },
+        { href: 'https://systemslibrarian.github.io/crypto-lab-mac-race/', label: 'MAC Race: forge DCM ciphertexts' },
+      ],
+    }),
+    starter: encStarter('encrypt', 2, 'Real: oracle.encrypt(M) returns C1 ‖ … ‖ C_{j+1}. Random: a random string of the same length.'),
+    pythonStarter: pyEncStarter('encrypt', 2, 'Real: oracle.encrypt(M) returns C1 ‖ … ‖ C_{j+1}. Random: a random string of the same length.'),
+    create: (variant) => distinguishingGame(2, () => {
+      const key = randomBytes(N);
+      const originKey = randomBytes(N);
+      const cipher = { encryptBlock: (b: Uint8Array) => aesEncrypt(key, b), decryptBlock: (b: Uint8Array) => aesDecrypt(key, b) };
+      const x0 = randomBytes(N);
+      return {
+        method: 'encrypt',
+        parse: (argument) => readBytes(argument, 'oracle.encrypt(M)', dcmRule),
+        real: ((m: Uint8Array) => (variant === 'weak'
+          ? dcmV1Encrypt({ ...cipher, x0 }, m)
+          : dcmFreshEncrypt({ ...cipher, originCipher: (b) => aesEncrypt(originKey, b), nonce: () => randomBytes(N) }, m))) as never,
+        random: ((_m: Uint8Array, length: number) => randomBytes(length)) as never,
+      };
+    }, 'ror'),
+  },
+  {
+    id: 'ror-dcm-v2', ref: 'H15', group: ENC_GROUP, metric: { kind: 'distinguishing' },
+    label: 'H15 · Dual Counter Mode, Variant 2 (IPsec headers)',
+    description: 'DCM’s IPsec-oriented Variant 2 mixes each packet’s 32-bit sequence number SEQ into the offsets: y0 = x0 + ⟨SEQ, SPI, padding⟩. Does a different starting point per packet fix Variant 1?',
+    inputHint: `oracle.encrypt(seq, M): seq is a 32-bit sequence number (0 to 4,294,967,295), each used at most once; M is 16–96 bytes in whole blocks. SPI is fixed and public: 0x${DCM_SPI.toString(16).padStart(8, '0')}. Free public tools: oracle.mulT(x) = f(x), oracle.gfMul(a, b), oracle.gfInv(a).`,
+    apiHint: 'async function attack(oracle) returns 0 or 1. Call await oracle.encrypt(seq, M) at most twice (each seq once); oracle.mulT, oracle.gfMul and oracle.gfInv are free public tools.',
+    card: card({
+      construction: 'H = ⟨SEQ, SPI, padding⟩, padding = the complement of the 64-bit ⟨SEQ, SPI⟩. y0 = x0 + H as four 32-bit additions (big-endian words, carries do not cross words). y_i = f(y_{i−1}); C_i = E_K(P_i ⊕ y_i) ⊕ y_i; C_{j+1} = E_K(H ⊕ P1 ⊕ … ⊕ Pj ⊕ y_{j+1}) ⊕ y0. E = AES-128; x0 secret and fixed per key; f as in H14.',
+      diagram: D.dcmDiagram(2), game: rorGameText, budget: '2 calls to oracle.encrypt, with two different sequence numbers. oracle.mulT, oracle.gfMul and oracle.gfInv are public and free (up to 64 calls).',
+      predict: 'Target for the note’s attack: advantage 1/4 − 2⁻¹²⁸ (success probability 5/8 − 2⁻¹²⁹). The note bounds it below by 1/8; derive why the exact value is 1/4, then measure.',
+      notes: ['Use the note’s sequence numbers SEQ_P = 100…0 and SEQ_Q = 110…0 (0x80000000 and 0xC0000000). The headers then differ, word by word, by c = ⟨010…0, 0…0, 110…0, 0…0⟩.', 'Source: Donescu, Gligor and Wagner (2001). DCM was designed by M. Boyle and C. Salter (NSA).'],
+      links: [{ href: 'https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf', label: 'Donescu, Gligor and Wagner (2001), the note (PDF)' }],
+    }),
+    starter: `async function attack(oracle) {
+  // Real: oracle.encrypt(seq, M) returns C1 ‖ … ‖ C_{j+1} for packet number seq. Random: a random string of the same length.
+  // You may call oracle.encrypt at most 2 times, with two different seq values.
+  // Free public tools: await oracle.mulT(x), await oracle.gfMul(a, b), await oracle.gfInv(a).
+  // ${HELPERS}
+  const M = bytes(16);
+  // const C = await oracle.encrypt(0x80000000, M);
+  // TODO: choose two sequence numbers whose headers differ in a way you can predict.
+  return 0;                         // return 1 for "real", 0 for "random"
+}`,
+    pythonStarter: `async def attack(oracle):
+    # Real: oracle.encrypt(seq, M) returns C1 ‖ … ‖ C_{j+1} for packet number seq. Random: a random string of the same length.
+    # You may call oracle.encrypt at most 2 times, with two different seq values.
+    # Free public tools: await oracle.mulT(x), await oracle.gfMul(a, b), await oracle.gfInv(a).
+    # ${PY_HELPERS}
+    M = bytes(16)
+    # C = await oracle.encrypt(0x80000000, M)
+    # TODO: choose two sequence numbers whose headers differ in a way you can predict.
+    return 0  # return 1 for "real", 0 for "random"
+`,
+    create: (variant) => distinguishingGame(2, () => {
+      const key = randomBytes(N);
+      const originKey = randomBytes(N);
+      const cipher = { encryptBlock: (b: Uint8Array) => aesEncrypt(key, b), decryptBlock: (b: Uint8Array) => aesDecrypt(key, b) };
+      const x0 = randomBytes(N);
+      const used = new Set<number>();
+      return {
+        method: 'encrypt',
+        parse: (argument) => {
+          if (!Array.isArray(argument) || argument.length !== 2) throw new Error('oracle.encrypt needs a sequence number and a message: call oracle.encrypt(seq, M).');
+          const seq = argument[0];
+          if (typeof seq !== 'number' || !Number.isInteger(seq) || seq < 0 || seq > 0xffffffff) throw new Error('seq must be a whole number from 0 to 4,294,967,295 (a 32-bit sequence number).');
+          if (used.has(seq)) throw new Error(`Rejected: sequence number ${seq} was already used. A sender never reuses SEQ within a key.`);
+          used.add(seq);
+          return { seq, m: readBytes(argument[1], 'M', dcmRule) } as never;
+        },
+        real: ((input: { seq: number; m: Uint8Array }) => (variant === 'weak'
+          ? dcmV2Encrypt({ ...cipher, x0, spi: DCM_SPI }, input.seq, input.m)
+          : dcmFreshEncrypt({ ...cipher, originCipher: (b) => aesEncrypt(originKey, b), nonce: () => randomBytes(N) }, input.m))) as never,
+        random: ((_input: unknown, length: number) => randomBytes(length)) as never,
+        extra: gfTools,
+      };
+    }, 'ror'),
+  },
+  {
     id: 'cr-md-public-perm', ref: 'H10', group: CR_GROUP, metric: { kind: 'collision' },
     label: 'H10 · Merkle–Damgård with a public permutation',
     description: 'A hash built by chaining a public permutation: v0 = 0ⁿ, v_i = π(v_{i−1} ⊕ M_i), H(M) = v_m.',
@@ -524,6 +682,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     apiHint: 'async function attack(oracle) returns { x1, x2 }. Public tools: await oracle.pi(x), oracle.piInverse(y), oracle.hash(X).',
     card: card({ construction: `v0 = 0ⁿ; v_i = π(v_{i−1} ⊕ M_i) for 16-byte blocks M_1..M_m; H(M) = v_m. π = AES-128 under the public key ${PUBLIC_PI_KEY_HEX}.`, diagram: D.mdPermDiagram, game: collisionGameText, budget: 'No secret oracle. Up to 64 calls to the public tools oracle.pi, oracle.piInverse and oracle.hash.', predict: 'Target: success probability 1 for a correct attack. Predict your own program’s value before running.' }),
     starter: collisionStarter('oracle.pi(x), oracle.piInverse(y), oracle.hash(X)', 'bytes(32)'),
+    pythonStarter: pyCollisionStarter('oracle.pi(x), oracle.piInverse(y), oracle.hash(X)', 'bytes(32)'),
     create: (variant) => collisionGame({
       inputName: 'message', inputRule: messageRule,
       hash: (m) => (variant === 'weak' ? mdHash((block, chain) => pi(xorBytes(chain, block)), m) : sha256(m)),
@@ -544,6 +703,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
       diagram: D.mdFixedPointDiagram, game: collisionGameText, budget: 'No secret oracle. Up to 64 calls to the public tools oracle.hash and oracle.compress.', predict: 'Target: success probability 1 for a correct attack. Predict your own program’s value before running.',
     }),
     starter: collisionStarter('oracle.hash(X), oracle.compress(x, v)', 'bytes(16)'),
+    pythonStarter: pyCollisionStarter('oracle.hash(X), oracle.compress(x, v)', 'bytes(16)'),
     create: (variant) => collisionGame({
       inputName: 'message', inputRule: messageRule,
       hash: (m) => (variant === 'weak' ? mdHash(plantedCompress, m) : sha256(m)),
@@ -564,6 +724,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     apiHint: 'async function attack(oracle) returns { x1, x2 }. Public tools: await oracle.encrypt(x, v) = E_x(v) and await oracle.decrypt(x, c) = D_x(c).',
     card: card({ construction: 'h(x ‖ v) = E_x(v), with E = AES-128 keyed by the 16-byte x and applied to the 16-byte v. Input 32 bytes, output 16 bytes.', diagram: D.cipherAsHashDiagram, game: collisionGameText, budget: 'No secret oracle. Up to 64 calls to the public tools oracle.encrypt and oracle.decrypt.', predict: 'Target: success probability 1 for a correct attack. Predict your own program’s value before running.' }),
     starter: collisionStarter('oracle.encrypt(x, v), oracle.decrypt(x, c)', 'bytes(32)'),
+    pythonStarter: pyCollisionStarter('oracle.encrypt(x, v), oracle.decrypt(x, c)', 'bytes(32)'),
     create: (variant) => {
       const pair = (argument: unknown, name: string): [Uint8Array, Uint8Array] => {
         if (!Array.isArray(argument) || argument.length !== 2) throw new Error(`oracle.${name} needs two values: call oracle.${name}(x, ${name === 'encrypt' ? 'v' : 'c'}).`);
@@ -587,6 +748,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     apiHint: 'async function attack(oracle) returns { x1, x2 }. Public tools: await oracle.des(x, v) = DES_x(v), await oracle.hash(xv) = h(x ‖ v).',
     card: card({ construction: 'h(x ‖ v) = DES_x(v) ⊕ v. DES is the full 16-round FIPS 46-3 cipher; x is used exactly as an 8-byte DES key (parity bits are ignored, as DES does).', diagram: D.dmDesDiagram, game: collisionGameText, budget: 'No secret oracle. Up to 64 calls to the public tools oracle.des and oracle.hash.', predict: 'Target: success probability 1 for a correct attack. Predict your own program’s value before running.', links: [{ href: 'https://systemslibrarian.github.io/crypto-lab-feistel-forge/', label: 'Feistel Forge: step through DES and its complementation exhibit' }] }),
     starter: collisionStarter('oracle.des(x, v), oracle.hash(xv)', 'bytes(16)'),
+    pythonStarter: pyCollisionStarter('oracle.des(x, v), oracle.hash(xv)', 'bytes(16)'),
     create: (variant) => {
       const h = (input: Uint8Array): Uint8Array | Promise<Uint8Array> => {
         if (variant === 'sound') return sha256(input);
@@ -619,6 +781,16 @@ export function lectureExercises(variant: LectureVariant = 'weak'): StudentExerc
     metric: definition.metric,
     card: definition.card,
     starter: definition.starter,
+    python: { starter: definition.pythonStarter },
+    ...(LECTURE_SOLUTIONS[definition.id] ? {
+      worked: {
+        source: LECTURE_SOLUTIONS[definition.id]!.js,
+        pythonSource: LECTURE_SOLUTIONS[definition.id]!.python,
+        title: LECTURE_SOLUTIONS[definition.id]!.title,
+        prediction: LECTURE_SOLUTIONS[definition.id]!.prediction,
+        explanation: LECTURE_SOLUTIONS[definition.id]!.explanation,
+      },
+    } : {}),
     // Each game parses its own answer shape before finish() sees it.
     createGame: () => definition.create(variant) as StudentGame<LectureAnswer>,
   }));

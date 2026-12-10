@@ -19,11 +19,12 @@
     "test:mutations:challenger": "node mutations/check-challenger.mjs"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-mono": "^5.2.6",
     "@fontsource-variable/newsreader": "^5.2.6",
+    "@fontsource/ibm-plex-mono": "^5.2.6",
     "@noble/ciphers": "^2.4.0",
     "@noble/curves": "^2.4.0",
-    "lucide": "^1.85.0"
+    "lucide": "^1.85.0",
+    "pyodide": "314.0.8"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -39,6 +40,28 @@
       "types": "./src/experiments/index.ts",
       "import": "./src/experiments/index.ts"
     },
-    "./experiments/style.css": "./src/experiments/style.css"
+    "./experiments/style.css": "./src/experiments/style.css",
+    "./experiments/worksheet.css": "./src/experiments/worksheet.css",
+    "./dcm": {
+      "types": "./src/game/lecture/dcm.ts",
+      "import": "./src/game/lecture/dcm.ts"
+    },
+    "./dcm-diagram": {
+      "types": "./src/game/lecture/diagrams.ts",
+      "import": "./src/game/lecture/diagrams.ts"
+    },
+    "./credit": {
+      "types": "./src/game/lecture/credit.ts",
+      "import": "./src/game/lecture/credit.ts"
+    },
+    "./vite-pyodide": {
+      "types": "./tools/vite-pyodide.d.mts",
+      "import": "./tools/vite-pyodide.mjs"
+    },
+    "./vite-python-kit": {
+      "types": "./tools/vite-python-kit.d.mts",
+      "import": "./tools/vite-python-kit.mjs"
+    },
+    "./python-helpers": "./python/labkit/helpers.py"
   }
 }

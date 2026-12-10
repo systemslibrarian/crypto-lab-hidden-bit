@@ -15,5 +15,7 @@ export function mountSoundControls(): void {
     exercises: lectureExercises('sound'),
     rules: 'Mutation control: sound constructions behind the lecture exercises’ oracle interfaces.',
     primer: false,
+    // This fixture is built without the site's base; Pyodide is still served under it.
+    pyodideUrl: new URL('pyodide/', window.location.href).href,
   });
 }

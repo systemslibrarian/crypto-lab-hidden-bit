@@ -39,6 +39,26 @@ Every program that runs in the workspace has the same seven helpers in scope: `h
 
 An exercise may carry a `card` (construction, SVG `diagram`, game, budget, prediction, notes, credit and links) and a `group` for the menu, and may omit `worked`. `createBudgetedGame`, `readBytes`, `readGuess` and `readRecord` build a game with a counted budget, free public tools, plain length errors and fail-closed handling. A method may declare `cost(argument)` to charge one call for several queries; H6 charges a batch of inputs by its length. The budget check runs before the oracle. Without `cost` a call counts once, so existing games are unchanged. Logged outputs may be any wire value, not only bytes. `metric.kind` is one of `distinguishing`, `forgery`, `ciphertext-forgery` and `collision`. Every panel links the primer at `STUDENT_PRIMER_URL` unless `primer: false`.
 
+### Python, share links, worksheets and Dual Counter Mode (Dec 2026)
+
+The workspace offers Python (the default) and JavaScript. A consumer that mounts it also needs Pyodide's
+files served next to its page, because the Python runner never uses a CDN. Two Vite plugins ship for that,
+and MAC Race uses both:
+
+```ts
+import pyodideAssets from 'crypto-lab-hidden-bit/vite-pyodide';      // copies pyodide/ into the build
+import pythonKit from 'crypto-lab-hidden-bit/vite-python-kit';       // zips python/ into <name>.zip
+export default { plugins: [pyodideAssets(), pythonKit({ fileName: 'lab-python-kit.zip', prefix: 'lab-python-kit' })] };
+```
+
+`pyodide` is a regular dependency of this package, so it installs with it. Other new subpaths:
+`crypto-lab-hidden-bit/dcm` (Dual Counter Mode and GF(2^128)), `crypto-lab-hidden-bit/dcm-diagram`,
+`crypto-lab-hidden-bit/credit` (the lecture-note and Bellare credits),
+`crypto-lab-hidden-bit/experiments/worksheet.css` with `renderWorksheet` from `./experiments`, and
+`crypto-lab-hidden-bit/python-helpers` (the one Python helpers file, which a consumer's kit copies and
+checks byte for byte). New `StudentExercise` fields: `python.starter`, `python.apiHint`, and
+`worked.pythonSource`; new workspace options: `languages`, `pyodideUrl`, `pythonKit`, `worksheets`, `share`.
+
 ## Version and installation tradeoffs
 
 Pinning a full commit makes the shared source reproducible. It also couples shared-runtime releases to commits in the Hidden Bit application repository. A fix in Hidden Bit does not update already pinned consumers: each consumer must deliberately advance its commit, refresh its lockfile, and rerun its relevant checks. The root package also brings its declared dependencies; this is not a separately minimized distribution.

@@ -1,10 +1,32 @@
-# Lecture-note exercises (H1–H13)
+# Lecture-note exercises (H1–H15)
 
 Adapted from V. T. Hoang, CIS 5371 lecture notes (FSU).
 
-That credit line is provisional and lives in one constant, `LECTURE_CREDIT` in
-[`src/game/lecture/credit.ts`](../src/game/lecture/credit.ts); every card
-renders it from there. Every construction diagram was drawn fresh for this lab
+Prof. Hoang approved that credit line on 10 Dec 2026. It lives in one constant,
+`LECTURE_CREDIT` in [`src/game/lecture/credit.ts`](../src/game/lecture/credit.ts);
+every card and worksheet renders it from there. The lecture notes build on Mihir
+Bellare's public lecture notes and videos (UCSD CSE 207,
+<https://cseweb.ucsd.edu/~mihir/teaching.html>), credited beside it (`BELLARE_CREDIT`).
+
+## What changed on 10 Dec 2026
+
+Prof. Hoang's reply settled four things, and the exercises now follow them:
+
+- **Python first.** FSU students generally know Python but may not know JavaScript. The
+  Challenge panel opens in Python, which runs in the browser through Pyodide (see
+  [Python](#python) below); JavaScript is one click away. `?language=javascript` in the
+  page address opens it in JavaScript.
+- **Paper, then code, then a demo.** The exercises are done with pencil and paper in class,
+  coded at home, and demonstrated in class. Printable worksheets
+  ([student](../worksheets/index.html), [instructor with solutions](../worksheets/instructor.html)),
+  a take-home Python kit ([`python/`](../python/), also served as `hidden-bit-python-kit.zip`)
+  and a **Share my solution** link (the program travels in the URL fragment only) cover the three steps.
+- **Solutions are public.** “This exercise is done in class for no credit, so revealing
+  solutions is fine.” Every lecture exercise now ships a worked solution in both languages,
+  with its reasoning, behind **Show solution**
+  ([`src/game/lecture/solutions.ts`](../src/game/lecture/solutions.ts)).
+- **Dual Counter Mode.** H14 and H15 are the secrecy half of the note by Donescu, Gligor and
+  Wagner (below); MAC Race has the integrity half. Every construction diagram was drawn fresh for this lab
 ([`src/game/lecture/diagrams.ts`](../src/game/lecture/diagrams.ts)); none is a copy
 of a slide figure.
 
@@ -30,6 +52,35 @@ right shape and no attack logic.
 | H11 | `cr-md-fixed-point` | plain MD with the planted fixed point h(x‖v) = DM(x, v) ⊕ DM(0, 0) | collision | ≤ 64 public-tool calls | Success 1 |
 | H12 | `cr-cipher-as-hash` | h(x, v) = E_x(v) | collision | ≤ 64 public-tool calls | Success 1 |
 | H13 | `cr-dm-des` | Davies–Meyer on DES: h(x ‖ v) = DES_x(v) ⊕ v | collision | ≤ 64 public-tool calls | Success 1 |
+| H14 | `ror-dcm-v1` | Dual Counter Mode, Variant 1 (fixed secret x0 per key) | real-or-random | 2 | Adv 1 − 2^-128 |
+| H15 | `ror-dcm-v2` | Dual Counter Mode, Variant 2 (y0 = x0 + ⟨SEQ, SPI, padding⟩); free `mulT`, `gfMul`, `gfInv` | real-or-random, `oracle.encrypt(seq, M)`, each seq once | 2 | Adv 1/4 − 2^-128 |
+
+### H14–H15: Dual Counter Mode
+
+- **Source.** P. Donescu, V. D. Gligor and D. Wagner, [“A Note on NSA's Dual Counter Mode of
+  Encryption”](https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf), 28 Sep 2001. The mode was
+  designed by M. Boyle and C. Salter (NSA) and submitted to NIST in August 2001. Both variants
+  are implemented as the note defines them in [`src/game/lecture/dcm.ts`](../src/game/lecture/dcm.ts),
+  which MAC Race imports.
+- **Which variant.** Prof. Hoang: the conceptual exercise “picks one of the two variants and
+  doesn't depend on how DCM generates the internal X_1 … X_4, but of course the code does.” The
+  lab offers both: Variant 1 (H14) is listed first, because its attack uses only the reuse of
+  x0; Variant 2 (H15) needs the field arithmetic.
+- **This lab's choices, which the note does not fix.** f is multiplication by t in GF(2^128) modulo
+  t^128 + t^7 + t^2 + t + 1 (the doubling of CMAC, XTS and OCB); blocks and the 32-bit words of
+  Variant 2 are big-endian. The note asks for a primitive polynomial of degree W; the exercises
+  need only that f is linear and invertible, and that 1 + t² is invertible, which holds because
+  the polynomial is irreducible. `mulT` is pinned to the RFC 4493 CMAC subkeys
+  (K1 = L·t, K2 = L·t²) in [`dcm.test.ts`](../src/game/lecture/dcm.test.ts).
+- **1/4, not 1/8.** The note says the Variant 2 relation y0_Q = y0_P ⊕ c holds when three bits of
+  y0_P are zero, probability 1/8. That condition is sufficient but not necessary: a carry out of
+  bit 31 of a 32-bit word is discarded, so the top bit of c's third word is not a condition, and
+  the relation holds exactly when two bits are zero: probability **1/4**. `dcm.test.ts` checks the
+  two-bit condition against the relation on 4,000 random keys, and the card states 1/4 with the
+  note's 1/8 beside it as a lower bound for students to explain.
+- **Sound control.** A fresh secret x0 = E_K′(N) per message from a public nonce N sent first:
+  the repair the note describes (and the reason it gives for not repairing DCM, since it costs the
+  mode its speed advantage). It is a mutation control, not a mode offered as proven secure.
 
 ### H6 in detail
 
@@ -65,42 +116,68 @@ right shape and no attack logic.
 - **Bad input** gets a plain error: not an array, an empty list, a value outside
   0–999,999, or a non-integer.
 
+## Python
+
+- **In the browser.** [`src/student/python/`](../src/student/python/) runs CPython 3.14 (Pyodide
+  314.0.8, pinned in `package.json`) in a worker inside an opaque-origin iframe, the same isolation
+  as the JavaScript runner. Pyodide is self-hosted: [`tools/vite-pyodide.mjs`](../tools/vite-pyodide.mjs)
+  copies its five files into `dist/pyodide/` (13.4 MB), and nothing is fetched from a CDN. The page
+  downloads them only when a Python program first runs; the frame's CSP keeps `connect-src 'none'`,
+  so the page hands the bytes to the worker and the worker's own fetch answers only from them.
+- **One worker per page, a fresh namespace per game.** Pyodide takes a few seconds to start, so the
+  worker is kept between games; each game compiles the program into a new namespace. A time limit
+  terminates the whole worker, and the next run starts a new one.
+- **Same oracles, same answers.** `async def attack(oracle)`, `await oracle.f(m)`, bytes in and out,
+  and a dict such as `{"message": m, "tag": t}` for a forgery. A guess may be `True`/`False` as well
+  as 1/0. The helpers in scope (`xor`, `blocks`, `concat`, `equal`, `complement`, `fill`) are one
+  file, [`python/labkit/helpers.py`](../python/labkit/helpers.py), that both the browser and the kit load.
+  `print` output from the last game is shown under the results.
+- **Take-home kit.** [`python/`](../python/) plays the same games locally with the `cryptography`
+  package: `python run_game.py H14 solutions/H14.py`. Its starters, solutions and fixture vectors are
+  generated from this lab's sources, and [`src/python-kit.test.ts`](../src/python-kit.test.ts) fails when
+  they drift. `python -m unittest discover -s tests` checks the primitives against FIPS 197, NIST SP 800-38G
+  and RFC 4493, reproduces every fixture byte for byte, and runs every solution, starter and sound control.
+
 ## Evidence
 
-The reference attacks are in [`e2e/lecture/ref-attacks.ts`](../e2e/lecture/ref-attacks.ts) and nowhere else.
-[`e2e/lecture/lecture.spec.ts`](../e2e/lecture/lecture.spec.ts) runs each one for 200 games
+The reference attacks are the published worked solutions; [`e2e/lecture/ref-attacks.ts`](../e2e/lecture/ref-attacks.ts)
+pairs each with the stated value copied from its card. [`e2e/lecture/lecture.spec.ts`](../e2e/lecture/lecture.spec.ts) runs each one, in JavaScript and in Python, for 200 games
 through the production page’s own workspace: the isolated iframe and worker for each game, the page’s accounting
 and its Wilson interval, read from the data attributes the page renders. The run
 record is [`docs/evidence/lecture-exercises.json`](evidence/lecture-exercises.json).
 
-| Ref | Ref attack, 200 games | 95% interval | Stated value inside? | Guess / random pair | Same attack vs sound construction |
-|---|---|---|---|---|---|
-| H1 | Adv 1 | [0.962, 1] | yes | +0.07 | +0.03 (AES) |
-| H2 | Adv 1 | [0.962, 1] | yes | −0.12 | −0.11 (AES) |
-| H3 | Adv 1 | [0.962, 1] | yes | +0.08 | −0.06 (HMAC) |
-| H4 | Adv 1 | [0.962, 1] | yes | +0.01 | −0.05 (4-round Feistel) |
-| H5 | Adv 1 | [0.962, 1] | yes | +0.11 | +0.07 (HMAC) |
-| H6 | Adv 0.86 | [0.772, 0.916] | yes (0.865) | +0.07 | −0.05 (15-digit FF1 vs RF on 10^15) |
-| H7 | Adv 1 | [0.962, 1] | yes | +0.14 | +0.02 (random-IV CBC) |
-| H8 | Adv 1 | [0.962, 1] | yes | +0.04 | +0.13 (random-IV CBC) |
-| H9 | Adv 1 | [0.962, 1] | yes | −0.07 | +0.07 (random-IV CBC)* |
-| H10 | Success 1 | [0.981, 1] | yes | 0 | 0 (SHA-256) |
-| H11 | Success 1 | [0.981, 1] | yes | 0 | 0 (SHA-256) |
-| H12 | Success 1 | [0.981, 1] | yes | 0 | 0 (SHA-256) |
-| H13 | Success 1 | [0.981, 1] | yes | 0 | 0 (SHA-256) |
+| Ref | JavaScript solution, 200 games, 95% interval | Python solution, 200 games, 95% interval | Guess / random pair (JS / Py) | Same solution vs sound construction (JS / Py) |
+|---|---|---|---|---|
+| H1 | Adv 1 [0.962, 1] | Adv 1 [0.962, 1] | +0.01 / -0.13 | +0.06 / -0.04 (AES) |
+| H2 | Adv 1 [0.962, 1] | Adv 1 [0.962, 1] | -0.06 / -0.13 | -0.06 / -0.04 (AES) |
+| H3 | Adv 1 [0.962, 1] | Adv 1 [0.962, 1] | +0.09 / +0.05 | +0.02 / -0.04 (HMAC) |
+| H4 | Adv 1 [0.962, 1] | Adv 1 [0.962, 1] | +0.06 / -0.14 | -0.09 / -0.01 (4-round Feistel) |
+| H5 | Adv 1 [0.962, 1] | Adv 1 [0.962, 1] | +0.04 / -0.05 | -0.01 / +0.01 (HMAC) |
+| H6 | Adv 0.88 [0.796, 0.931] | Adv 0.89 [0.808, 0.938] | -0.01 / +0.04 | -0.04 / -0.01 (15-digit FF1 vs RF on 10^15) |
+| H7 | Adv 1 [0.962, 1] | Adv 1 [0.962, 1] | -0.06 / -0.15 | -0.01 / +0.05 (random-IV CBC) |
+| H8 | Adv 1 [0.962, 1] | Adv 1 [0.962, 1] | -0.12 / -0.07 | -0.10 / -0.08 (random-IV CBC) |
+| H9 | Adv 1 [0.962, 1] | Adv 1 [0.962, 1] | -0.03 / -0.01 | +0.02 / +0.04 (random-IV CBC) |
+| H10 | Success 1 [0.981, 1] | Success 1 [0.981, 1] | 0 / 0 | 0 / 0 (SHA-256) |
+| H11 | Success 1 [0.981, 1] | Success 1 [0.981, 1] | 0 / 0 | 0 / 0 (SHA-256) |
+| H12 | Success 1 [0.981, 1] | Success 1 [0.981, 1] | 0 / 0 | 0 / 0 (SHA-256) |
+| H13 | Success 1 [0.981, 1] | Success 1 [0.981, 1] | 0 / 0 | 0 / 0 (SHA-256) |
+| H14 | Adv 1 [0.962, 1] | Adv 1 [0.962, 1] | +0.06 / +0.11 | -0.06 / +0.05 (fresh x0 per message) |
+| H15 | Adv 0.38 [0.246, 0.500] | Adv 0.19 [0.052, 0.321] | +0.01 / 0 | +0.12 / +0.10 (fresh x0 per message) |
 
-No reference attack failed on its weak construction, and no game was adjusted.
+Recorded 10 Dec 2026 ([`docs/evidence/lecture-exercises.json`](evidence/lecture-exercises.json)). Every
+stated value lies inside both 95% intervals, and no game was adjusted. Adv is 2p − 1; the guessing
+and sound-control columns measure about zero, as they should (|Adv| < 0.25 is the test's bound for
+200 games). H15's stated value is 1/4, so 200 games give a wide interval: [0.246, 0.500] in
+JavaScript and [0.052, 0.321] in Python both contain it; `dcm.test.ts` measures the underlying
+relation on 4,000 keys.
 
-\* H9’s mutation control measured **−0.23 [−0.36, −0.09]** on its first browser
-run, an interval that excludes 0. Against random-IV CBC the attack never sees
-its predicted repeat and always answers 0, so its score is just the share of
-games whose hidden bit was 0: 38.5% in that run. Re-run in Node over 4,000
-games it measured +0.015 (2,030 games with bit 0, 1,970 with bit 1). The
-second browser run, recorded above, measured +0.07 [−0.07, 0.21]. The first
-run is reported here rather than dropped.
+An earlier record (before December 2026) carried a footnote that H9's mutation control once measured
+−0.23 in the browser and +0.015 over 4,000 Node games: a sample's share of bit-0 games, not a
+property of the attack. That record is superseded by this run and kept in git history.
 
 The **mutation controls** swap each weak construction for a sound one behind
-the same oracle interface: `lectureExercises('sound')`. That variant is mounted only by the
+the same oracle interface: `lectureExercises('sound')`, and run both the JavaScript and the
+Python solution against it. That variant is mounted only by the
 test fixture [`e2e/lecture/mutants.fixture.ts`](../e2e/lecture/mutants.fixture.ts),
 into the same workspace bundle. The page cannot select it.
 
@@ -112,10 +189,10 @@ repeats reference, null and mutation runs at 400 games each in Node. It also che
 - **Constructions**: the Feistel round formula and the planted fixed point.
 - **Cards**: every card has its fields, its diagram and the credit line.
 - **Starters**: no starter calls the oracle.
-- **Source**: no `REF-` token appears anywhere under `src/`.
+- **Solutions**: every lecture exercise carries its worked solution in both languages.
 
-[`e2e/lecture/dist-scan.spec.ts`](../e2e/lecture/dist-scan.spec.ts) greps the built `dist/` for every `REF-` token and for each
-attack’s working line, and checks that the build contains no source maps.
+[`e2e/lecture/dist-scan.spec.ts`](../e2e/lecture/dist-scan.spec.ts) now checks the opposite of what it used to:
+that every worked solution ships in the built `dist/`, and still that the build contains no source maps.
 
 ## Fail-closed behaviour
 
@@ -124,6 +201,13 @@ Each case has a named browser test, and each is followed by a valid batch on the
 - An over-budget query ends the game as an error.
 - An unequal-length left-or-right pair is rejected.
 - Code that throws, returns garbage, ends without `return`, or runs past the time limit ends the game as an error, never a win.
+- The same in Python, plus a forgotten `await` and a wrong answer shape; a Python time limit stops the
+  worker, and the next batch starts a new one ([`lecture.spec.ts`](../e2e/lecture/lecture.spec.ts)).
+- Python-only paths ([`python-runtime.spec.ts`](../e2e/python-runtime.spec.ts)): Pyodide failing to load
+  (the page says so, links the kit, and JavaScript still runs); Python code trying the network (the
+  worker's fetch answers 404 from memory, the browser's original fetch is refused by `connect-src 'none'`,
+  and no request leaves); an oversized share link (refused, with the length and the limit) and a
+  damaged one (not loaded).
 
 **This keeps rule (b), not “trial lost”.** The first failure ends the whole batch as an error,
 and the page reports no estimate for it. Errors are never counted as losses, because counting them that way lets a program
@@ -141,11 +225,13 @@ These are additions to the one existing workspace in `src/experiments/`. No seco
 - **Budgeted-game kit** ([`game-kit.ts`](../src/experiments/game-kit.ts)): budgets, free public tools, plain length errors and fail-closed handling after a failure.
 - **Exercise cards and diagrams.**
 - **Grouped exercise menu.**
-- **Worked answers optional**: lecture exercises ship none.
+- **Worked answers** in both languages, behind “Show solution” (lecture exercises ship them since Dec 2026).
+- **Language choice** (Python default), the **Python runner**, **Share my solution** links, and the
+  **printable worksheet** renderer ([`worksheet.ts`](../src/experiments/worksheet.ts)), all in the shared package.
 - **Shared helper set**, in scope in every lab that mounts the workspace: `hex`, `bytes`, `xor`, `blocks`, `concat`, `equal`, `complement`.
 - **Pre-run warnings** for `===` on arrays, a missing `return`, and an oracle call without `await`.
 - **Missing-return error**: a program that returns nothing gets a plain error.
-- **Primer link** in every Challenge panel, to [write an adversary in JavaScript](https://crypto-lab.systemslibrarian.dev/learn/write-an-adversary/).
+- **Primer link** in every Challenge panel, to [write an adversary in JavaScript](https://crypto-lab.systemslibrarian.dev/learn/write-an-adversary/), and a one-screen **Python quick reference** next to the editor in Python mode.
 
 ## Skipped and held
 
@@ -159,5 +245,5 @@ These are additions to the one existing workspace in `src/experiments/`. No seco
 ## Limits
 
 These browser games are not tamper-resistant grading: a person controlling the
-browser can read or change the host page. Reference attacks are kept out of the page
-bundle, but they are in this public repository’s tests.
+browser can read or change the host page, and the worked solutions are public on purpose.
+They are practice and participation exercises, as Prof. Hoang intends them.
