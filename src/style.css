@@ -499,6 +499,12 @@ td { color: var(--text-dim); }
 .guard-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; padding-bottom: .5rem; }
 .guard-grid p { margin: 0; padding-left: .65rem; border-left: 2px solid var(--border-strong); color: var(--text-dim); font-size: .65rem; line-height: 1.5; }
 
+.lecture-reading { margin-top: 2rem; padding: 1.5rem 1.25rem; border: 1px solid var(--border); background-color: var(--bg-raised); }
+.lecture-reading h2 { margin: .2rem 0 .6rem; }
+.lecture-reading p { margin: 0 0 .8rem; color: var(--text-dim); }
+.reading-list { margin: 0; padding-left: 1.2rem; line-height: 1.6; }
+.reading-list li { margin-bottom: .6rem; }
+.reading-refs { margin-right: .4rem; color: var(--text); font-weight: 600; }
 .scope-band { margin-top: 2rem; padding: 2rem 0; border-block: 1px solid var(--border); }
 .scope-heading { display: grid; grid-template-columns: minmax(12rem, .7fr) minmax(18rem, 1.3fr); column-gap: 2rem; align-items: end; }
 .scope-heading .section-index { grid-column: 1; }

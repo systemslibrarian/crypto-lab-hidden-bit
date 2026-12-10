@@ -8,9 +8,10 @@ import {
   workedAttack,
   type RealRandomTrace,
 } from '../game/real-random';
-import { lectureExercises, type LectureAnswer } from '../game/lecture/exercises';
+import { LECTURE_DEFINITIONS, lectureExercises, type LectureAnswer } from '../game/lecture/exercises';
+import { readingSectionMarkup } from '../game/lecture/reading';
 import { EXPOSED_BIT_EXTENSION_PYTHON, ORIGINAL_PYTHON_STARTER, ORIGINAL_PYTHON_WORKED } from '../game/lecture/solutions';
-import { query } from './dom';
+import { escapeHtml, query } from './dom';
 import { hydrateIcons } from './icons';
 
 const EXPLANATIONS: Readonly<Record<string, string>> = {
@@ -87,6 +88,8 @@ const exercises: readonly StudentExercise<0 | 1>[] = REAL_RANDOM_EXERCISES.map((
 }));
 
 export function initStudent(): void {
+  const refs = new Map(LECTURE_DEFINITIONS.map((definition) => [definition.id, definition.ref] as const));
+  query<HTMLElement>('#lecture-reading').innerHTML = readingSectionMarkup((id) => refs.get(id) ?? id, escapeHtml);
   mountStudentWorkspace(query<HTMLElement>('#student-adversary'), {
     // The lecture-note exercises come first, so the page opens on H1. Every one
     // ships a card, a starter and (since Dec 2026) a worked solution in both

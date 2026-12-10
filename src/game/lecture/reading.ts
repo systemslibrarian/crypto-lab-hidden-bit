@@ -24,12 +24,6 @@ export interface Paper {
 }
 
 export const PAPERS = {
-  bdjr: {
-    doi: '10.1109/SFCS.1997.646128',
-    cite: 'M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A Concrete Security Treatment of Symmetric Encryption,” FOCS 1997, pp. 394–403',
-    short: 'Bellare, Desai, Jokipii and Rogaway (FOCS 1997)',
-    library: 'CL18215',
-  },
   lubyRackoff: {
     doi: '10.1137/0217022',
     cite: 'M. Luby and C. Rackoff, “How to Construct Pseudorandom Permutations from Pseudorandom Functions,” SIAM Journal on Computing 17(2), 1988, pp. 373–386',
@@ -41,6 +35,12 @@ export const PAPERS = {
     cite: 'M. Bellare, V. T. Hoang and S. Tessaro, “Message-Recovery Attacks on Feistel-Based Format Preserving Encryption,” ACM CCS 2016, pp. 444–455',
     short: 'Bellare, Hoang and Tessaro (CCS 2016)',
     library: 'CL394',
+  },
+  bdjr: {
+    doi: '10.1109/SFCS.1997.646128',
+    cite: 'M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A Concrete Security Treatment of Symmetric Encryption,” FOCS 1997, pp. 394–403',
+    short: 'Bellare, Desai, Jokipii and Rogaway (FOCS 1997)',
+    library: 'CL18215',
   },
   brs: {
     doi: '10.1007/3-540-45708-9_21',
@@ -80,4 +80,22 @@ export function withReading(id: string, card: StudentExerciseCard): StudentExerc
     notes: [...(card.notes ?? []), ...reading.map(({ paper, why }) => `Read: ${PAPERS[paper].cite}. ${why}`)],
     links: [...(card.links ?? []), ...reading.map(({ paper }) => ({ href: `https://doi.org/${PAPERS[paper].doi}`, label: `${PAPERS[paper].short}, via its DOI` }))],
   };
+}
+
+/**
+ * The page's own "Further reading" section, built from the same list so it
+ * cannot drift from the cards. It sits outside <main>, so it may print each
+ * DOI as text. `refOf` maps an exercise id to its short reference (H4, A6).
+ */
+export function readingSectionMarkup(refOf: (id: string) => string, escape: (text: string) => string): string {
+  const items = (Object.keys(PAPERS) as PaperKey[]).map((key) => {
+    const ids = Object.entries(READING).filter(([, entries]) => entries.some((entry) => entry.paper === key)).map(([id]) => id);
+    if (!ids.length) return '';
+    const paper = PAPERS[key];
+    return `<li><span class="reading-refs">${escape(ids.map(refOf).join(', '))}</span> ${escape(paper.cite)}. <a href="https://doi.org/${escape(paper.doi)}">doi:${escape(paper.doi)}</a></li>`;
+  }).join('');
+  return `<p class="section-index">FURTHER READING</p>
+    <h2 id="lecture-reading-title">The papers behind the lecture-note exercises</h2>
+    <p>Each of these is cited on its exercise’s card, with what to look for in it, and printed on the worksheets.</p>
+    <ul class="reading-list">${items}</ul>`;
 }

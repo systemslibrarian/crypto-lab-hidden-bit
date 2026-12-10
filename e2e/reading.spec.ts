@@ -34,3 +34,19 @@ test('the worksheet prints each DOI and closes with the further-reading list', a
     'doi:10.1007/3-540-45708-9_21',
   ]);
 });
+
+test('the page has a visible further-reading section listing every paper with its DOI', async ({ page }) => {
+  await boot(page);
+  const section = page.locator('#lecture-reading');
+  await expect(section.getByRole('heading', { name: 'The papers behind the lecture-note exercises' })).toBeVisible();
+  await expect(section.locator('a[href^="https://doi.org/"]')).toHaveText([
+    'doi:10.1137/0217022',
+    'doi:10.1145/2976749.2978390',
+    'doi:10.1109/SFCS.1997.646128',
+    'doi:10.1007/3-540-45708-9_21',
+    'doi:10.1007/3-540-44987-6_32',
+  ]);
+  await expect(section.locator('li').nth(2)).toContainText('H7, H8, H9');
+  const findings = await unmarkedVerdicts(page);
+  expect(findings, formatUnmarked(findings)).toEqual([]);
+});
