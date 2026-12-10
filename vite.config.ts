@@ -8,7 +8,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        main: 'index.html',
+        index: 'index.html', // keeps the entry chunk named index-<hash>.js, which fleet tools and scripts look for
         worksheet: 'worksheets/index.html',
         worksheetInstructor: 'worksheets/instructor.html',
       },
