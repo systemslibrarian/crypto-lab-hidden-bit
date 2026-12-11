@@ -1,0 +1,296 @@
+{
+  "baseline": "ea0a377450152d970bb4e7237d289b0d699e54c2",
+  "verifiedSourceCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+  "method": "Independently rehash each current protected file and its immutable Git baseline; compare with the earlier reviewer record. No test rerun.",
+  "protectedFiles": [
+    {
+      "path": "python/fixtures/vectors.json",
+      "baselineSha256": "fa486721997156675a9b518a8286c7ed7ebbe6c2700afbbec68d6d2b6f99f18b",
+      "verifiedSha256": "fa486721997156675a9b518a8286c7ed7ebbe6c2700afbbec68d6d2b6f99f18b",
+      "unchanged": true
+    },
+    {
+      "path": "python/labkit/hidden_bit.py",
+      "baselineSha256": "80fbe71ef7cce0b694b221bb84af1c7fdfa1ddc91ec15f60c4c76d1e7af7503b",
+      "verifiedSha256": "80fbe71ef7cce0b694b221bb84af1c7fdfa1ddc91ec15f60c4c76d1e7af7503b",
+      "unchanged": true
+    },
+    {
+      "path": "python/labkit/primitives.py",
+      "baselineSha256": "26ee9d560e13b6911bc7ee775d5daea98a46b913dab704cf3c7f822a705b12cf",
+      "verifiedSha256": "26ee9d560e13b6911bc7ee775d5daea98a46b913dab704cf3c7f822a705b12cf",
+      "unchanged": true
+    },
+    {
+      "path": "src/adversaries/beast.ts",
+      "baselineSha256": "2e176af292878196dc63b087e3fbc5e1236aa41ca65c1521e9e0e03f3cc5055c",
+      "verifiedSha256": "2e176af292878196dc63b087e3fbc5e1236aa41ca65c1521e9e0e03f3cc5055c",
+      "unchanged": true
+    },
+    {
+      "path": "src/adversaries/cca-elgamal.ts",
+      "baselineSha256": "5179a5de755f1596b1776d55479931773b34a0817fa5aa511ef0b0e02493fcfc",
+      "verifiedSha256": "5179a5de755f1596b1776d55479931773b34a0817fa5aa511ef0b0e02493fcfc",
+      "unchanged": true
+    },
+    {
+      "path": "src/adversaries/cca-rsa-oaep.ts",
+      "baselineSha256": "d9f9fa0b1a15dcecb52a9b615d0040396387c39fbbe2496bdbe00be7abc8c94f",
+      "verifiedSha256": "d9f9fa0b1a15dcecb52a9b615d0040396387c39fbbe2496bdbe00be7abc8c94f",
+      "unchanged": true
+    },
+    {
+      "path": "src/adversaries/ecdsa-high-s.ts",
+      "baselineSha256": "7f662044f1d44073c0d1965a7086bf019be78e57418c341e055f458164392cd6",
+      "verifiedSha256": "7f662044f1d44073c0d1965a7086bf019be78e57418c341e055f458164392cd6",
+      "unchanged": true
+    },
+    {
+      "path": "src/adversaries/index.ts",
+      "baselineSha256": "16a5cccc3916f1641f78fa888ada7c10cb88386e016e8a6899dc6c203c7d41dd",
+      "verifiedSha256": "16a5cccc3916f1641f78fa888ada7c10cb88386e016e8a6899dc6c203c7d41dd",
+      "unchanged": true
+    },
+    {
+      "path": "src/adversaries/prp-collision.ts",
+      "baselineSha256": "36405f0bd7f217975380f96da445b3cf994307f73b83ca425a842780ba231192",
+      "verifiedSha256": "36405f0bd7f217975380f96da445b3cf994307f73b83ca425a842780ba231192",
+      "unchanged": true
+    },
+    {
+      "path": "src/adversaries/random.ts",
+      "baselineSha256": "4debc2d65020cf11fb88989de5c6b265a602c1d326e8d1c0bd1b39444979e0ae",
+      "verifiedSha256": "4debc2d65020cf11fb88989de5c6b265a602c1d326e8d1c0bd1b39444979e0ae",
+      "unchanged": true
+    },
+    {
+      "path": "src/adversaries/reencrypt.ts",
+      "baselineSha256": "e394f4b8f07938e80036ed4edee9e53718200d8caa4b5beaf20b91b5f67c17bb",
+      "verifiedSha256": "e394f4b8f07938e80036ed4edee9e53718200d8caa4b5beaf20b91b5f67c17bb",
+      "unchanged": true
+    },
+    {
+      "path": "src/adversaries/rsa-blinding.ts",
+      "baselineSha256": "21d4194b7700a4667d4b575c4241599ab6f281d8c6b3df37b31e23d441481e6f",
+      "verifiedSha256": "21d4194b7700a4667d4b575c4241599ab6f281d8c6b3df37b31e23d441481e6f",
+      "unchanged": true
+    },
+    {
+      "path": "src/adversaries/rsa-multiplicative.ts",
+      "baselineSha256": "8ca49c69c490356cf91584b52c9b16a470867d6c0912f08d629f6796df31630a",
+      "verifiedSha256": "8ca49c69c490356cf91584b52c9b16a470867d6c0912f08d629f6796df31630a",
+      "unchanged": true
+    },
+    {
+      "path": "src/adversaries/signature-bitflip.ts",
+      "baselineSha256": "7e4fbe7ed0787f5d9796d15703dd17337176143a9465cb9e8d08fa7e61629e8d",
+      "verifiedSha256": "7e4fbe7ed0787f5d9796d15703dd17337176143a9465cb9e8d08fa7e61629e8d",
+      "unchanged": true
+    },
+    {
+      "path": "src/game/advantage.ts",
+      "baselineSha256": "14bc066de8d4773d149d9f6e0efc849b2cf44cf2a586d6c2420eaeac4ad9fc6a",
+      "verifiedSha256": "14bc066de8d4773d149d9f6e0efc849b2cf44cf2a586d6c2420eaeac4ad9fc6a",
+      "unchanged": true
+    },
+    {
+      "path": "src/game/cca.ts",
+      "baselineSha256": "951e3892d44a6ce58b78e67c10be6ec0550e9215f91585af53d245f3a44f6a2d",
+      "verifiedSha256": "951e3892d44a6ce58b78e67c10be6ec0550e9215f91585af53d245f3a44f6a2d",
+      "unchanged": true
+    },
+    {
+      "path": "src/game/challenger.ts",
+      "baselineSha256": "caf2ba563c5591c8c0f6f8522997de660cbfb6ab6847b48318a405f58238c5af",
+      "verifiedSha256": "caf2ba563c5591c8c0f6f8522997de660cbfb6ab6847b48318a405f58238c5af",
+      "unchanged": true
+    },
+    {
+      "path": "src/game/forgery.ts",
+      "baselineSha256": "a794bb0c7f95810ebb5aa7565a1dea9bcee1c43e19b75491ed690b03b7925629",
+      "verifiedSha256": "a794bb0c7f95810ebb5aa7565a1dea9bcee1c43e19b75491ed690b03b7925629",
+      "unchanged": true
+    },
+    {
+      "path": "src/game/lecture/credit.ts",
+      "baselineSha256": "fedbb8c4026bff416a5c760b6698b69af78cba0e2ec17c36771cf7aaa7262d09",
+      "verifiedSha256": "fedbb8c4026bff416a5c760b6698b69af78cba0e2ec17c36771cf7aaa7262d09",
+      "unchanged": true
+    },
+    {
+      "path": "src/game/lecture/dcm.ts",
+      "baselineSha256": "90bf2805a541f74e32ebe9bd2c9378df9c229c46097345c20ea8bc9af67eef88",
+      "verifiedSha256": "90bf2805a541f74e32ebe9bd2c9378df9c229c46097345c20ea8bc9af67eef88",
+      "unchanged": true
+    },
+    {
+      "path": "src/game/lecture/des/des.ts",
+      "baselineSha256": "fecf5721e3fc4ff7ec1b04a55e209f1ee64bc57cd1e55a2c668a95892f9399e3",
+      "verifiedSha256": "fecf5721e3fc4ff7ec1b04a55e209f1ee64bc57cd1e55a2c668a95892f9399e3",
+      "unchanged": true
+    },
+    {
+      "path": "src/game/lecture/des/tables.ts",
+      "baselineSha256": "33b66e5910c6533f392d4808e7e991f5d5318d13c09b70e5ab75fc9618db2032",
+      "verifiedSha256": "33b66e5910c6533f392d4808e7e991f5d5318d13c09b70e5ab75fc9618db2032",
+      "unchanged": true
+    },
+    {
+      "path": "src/game/lecture/des/types.ts",
+      "baselineSha256": "6ab94a5e903e555e9ab9fa4ff5699bca2f4e7360a2fff64e16d49a66ed855576",
+      "verifiedSha256": "6ab94a5e903e555e9ab9fa4ff5699bca2f4e7360a2fff64e16d49a66ed855576",
+      "unchanged": true
+    },
+    {
+      "path": "src/game/lecture/des/vectors.ts",
+      "baselineSha256": "791785318e234d3c163ca45e841396986d24bc7b88bdde728106472f4ceecf71",
+      "verifiedSha256": "791785318e234d3c163ca45e841396986d24bc7b88bdde728106472f4ceecf71",
+      "unchanged": true
+    },
+    {
+      "path": "src/game/lecture/diagrams.ts",
+      "baselineSha256": "c82dca3d994069ddd3118c132ac987d69b858cf172089d09d0635470285ce65b",
+      "verifiedSha256": "c82dca3d994069ddd3118c132ac987d69b858cf172089d09d0635470285ce65b",
+      "unchanged": true
+    },
+    {
+      "path": "src/game/lecture/primitives.ts",
+      "baselineSha256": "31a3a5a7d62015ad7552953080f541cb73719d0fdb857131afad57fedb478b75",
+      "verifiedSha256": "31a3a5a7d62015ad7552953080f541cb73719d0fdb857131afad57fedb478b75",
+      "unchanged": true
+    },
+    {
+      "path": "src/game/multiKey.ts",
+      "baselineSha256": "09e32ae7894e91b0a235269ba97ef82dc1c35eb09845e488d5dfa4adc3211bca",
+      "verifiedSha256": "09e32ae7894e91b0a235269ba97ef82dc1c35eb09845e488d5dfa4adc3211bca",
+      "unchanged": true
+    },
+    {
+      "path": "src/game/real-random.ts",
+      "baselineSha256": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234",
+      "verifiedSha256": "a336a49497f453d39594de4a6dbaa553a0d93a641910435184ee796ea5b6c234",
+      "unchanged": true
+    },
+    {
+      "path": "src/game/tcr.ts",
+      "baselineSha256": "52d05ee4a073bf02b1b6431db1a5376619390273dec865603551e68d805ac44e",
+      "verifiedSha256": "52d05ee4a073bf02b1b6431db1a5376619390273dec865603551e68d805ac44e",
+      "unchanged": true
+    },
+    {
+      "path": "src/game/types.ts",
+      "baselineSha256": "82d366b0239e36a710c0e46d328a245f438a61d90125ec5b0e966a0903e658bc",
+      "verifiedSha256": "82d366b0239e36a710c0e46d328a245f438a61d90125ec5b0e966a0903e658bc",
+      "unchanged": true
+    },
+    {
+      "path": "src/kats.ts",
+      "baselineSha256": "99ced8ffb64676e525de7fa21afeaeba00ee388de3f5e379a0fcd4dff36a2997",
+      "verifiedSha256": "99ced8ffb64676e525de7fa21afeaeba00ee388de3f5e379a0fcd4dff36a2997",
+      "unchanged": true
+    },
+    {
+      "path": "src/prf/ggm.ts",
+      "baselineSha256": "9b0665d8222a2a32b0fa788d609d992269ca69cd24bbdddf8929db3c08dc33e9",
+      "verifiedSha256": "9b0665d8222a2a32b0fa788d609d992269ca69cd24bbdddf8929db3c08dc33e9",
+      "unchanged": true
+    },
+    {
+      "path": "src/prf/switching.ts",
+      "baselineSha256": "3520fed01f0443906004856e583c79459e95f21f787b8e2ecf849373a35f03c6",
+      "verifiedSha256": "3520fed01f0443906004856e583c79459e95f21f787b8e2ecf849373a35f03c6",
+      "unchanged": true
+    },
+    {
+      "path": "src/proofs/goldreichLevin.ts",
+      "baselineSha256": "43302dc13580208c51a192f3c801a734dde23935204eed0c6bad98bcf328e11a",
+      "verifiedSha256": "43302dc13580208c51a192f3c801a734dde23935204eed0c6bad98bcf328e11a",
+      "unchanged": true
+    },
+    {
+      "path": "src/proofs/hardcore.ts",
+      "baselineSha256": "cc4bd692a81f0ecf7679f9910ae0482639e615a5758c22eb0a95a5d5e35aa3e3",
+      "verifiedSha256": "cc4bd692a81f0ecf7679f9910ae0482639e615a5758c22eb0a95a5d5e35aa3e3",
+      "unchanged": true
+    },
+    {
+      "path": "src/proofs/hybridLedger.ts",
+      "baselineSha256": "616ae8f16378bfc32ff86866182ebc35dfba928c687a0eb37cfe7e44071c9c1e",
+      "verifiedSha256": "616ae8f16378bfc32ff86866182ebc35dfba928c687a0eb37cfe7e44071c9c1e",
+      "unchanged": true
+    },
+    {
+      "path": "src/proofs/oracles.ts",
+      "baselineSha256": "c91671981ca533e741ddf01b7bc83d4029b4ab3ab8407531d2c68a2c49637551",
+      "verifiedSha256": "c91671981ca533e741ddf01b7bc83d4029b4ab3ab8407531d2c68a2c49637551",
+      "unchanged": true
+    },
+    {
+      "path": "src/schemes/aes-modes.ts",
+      "baselineSha256": "c24cdefc2b68864d74a594d6c75a4fc1f649d760ebddaef951b6d4f179c91632",
+      "verifiedSha256": "c24cdefc2b68864d74a594d6c75a4fc1f649d760ebddaef951b6d4f179c91632",
+      "unchanged": true
+    },
+    {
+      "path": "src/schemes/ecdsa.ts",
+      "baselineSha256": "d08bf07ecb10444a436bae27ab72d144e9e394279b498b9d7e8b77ee2628c8bd",
+      "verifiedSha256": "d08bf07ecb10444a436bae27ab72d144e9e394279b498b9d7e8b77ee2628c8bd",
+      "unchanged": true
+    },
+    {
+      "path": "src/schemes/ed25519.ts",
+      "baselineSha256": "f5f37b0b934329a4b111592daee97a6dc0fe5275641fc53e10c320e9d5bb416c",
+      "verifiedSha256": "f5f37b0b934329a4b111592daee97a6dc0fe5275641fc53e10c320e9d5bb416c",
+      "unchanged": true
+    },
+    {
+      "path": "src/schemes/elgamal.ts",
+      "baselineSha256": "fd5e8eee9ac132f8adc86d129a9d0be7cce2e6de5f8007b562b2a9077d8b982f",
+      "verifiedSha256": "fd5e8eee9ac132f8adc86d129a9d0be7cce2e6de5f8007b562b2a9077d8b982f",
+      "unchanged": true
+    },
+    {
+      "path": "src/schemes/index.ts",
+      "baselineSha256": "5d056febd5d2a58ab543d2d521e16f8377528a3a74ef5700b1ef3ee1bdee1f7b",
+      "verifiedSha256": "5d056febd5d2a58ab543d2d521e16f8377528a3a74ef5700b1ef3ee1bdee1f7b",
+      "unchanged": true
+    },
+    {
+      "path": "src/schemes/rsa-oaep.ts",
+      "baselineSha256": "c514355c6b88d25262af517e9d70d43eeef3cc13885681bf20a7fb5dcca27c84",
+      "verifiedSha256": "c514355c6b88d25262af517e9d70d43eeef3cc13885681bf20a7fb5dcca27c84",
+      "unchanged": true
+    },
+    {
+      "path": "src/schemes/rsa-pss.ts",
+      "baselineSha256": "5c250a4c5f07c882c4d75f80ac6aecad9bc58127a4c0f14675262eac2ec01bc2",
+      "verifiedSha256": "5c250a4c5f07c882c4d75f80ac6aecad9bc58127a4c0f14675262eac2ec01bc2",
+      "unchanged": true
+    },
+    {
+      "path": "src/schemes/rsa-textbook.ts",
+      "baselineSha256": "b0e16c0f275bec71a6d1da91e0f4bcf397d05bd6e35c9bae9a43c2d06fb03389",
+      "verifiedSha256": "b0e16c0f275bec71a6d1da91e0f4bcf397d05bd6e35c9bae9a43c2d06fb03389",
+      "unchanged": true
+    },
+    {
+      "path": "src/schemes/utils.ts",
+      "baselineSha256": "7d2bab86d6ed1298e309fe71d08a283dba0a04bc26c99ddf754bd4068a84edc1",
+      "verifiedSha256": "7d2bab86d6ed1298e309fe71d08a283dba0a04bc26c99ddf754bd4068a84edc1",
+      "unchanged": true
+    },
+    {
+      "path": "src/experiments/game-kit.ts",
+      "baselineSha256": "88c04b8c76438e05fea7196bef5d9476c3a2894691a01658a68c5ede3c8c3ac7",
+      "verifiedSha256": "88c04b8c76438e05fea7196bef5d9476c3a2894691a01658a68c5ede3c8c3ac7",
+      "unchanged": true
+    },
+    {
+      "path": "src/student/wire.ts",
+      "baselineSha256": "93f060586fb2d16ef8f829d2436d186d94b389e0dcbd64c02466068eba6bc967",
+      "verifiedSha256": "93f060586fb2d16ef8f829d2436d186d94b389e0dcbd64c02466068eba6bc967",
+      "unchanged": true
+    }
+  ],
+  "allProtectedUnchanged": true
+}

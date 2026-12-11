@@ -1,0 +1,29 @@
+{
+  "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+  "cleanTree": "8f2448bf9af49f352aabd4ca42f5c0b11ffc8392",
+  "startedAt": "2026-12-11T00:44:29.752368+00:00",
+  "workspaceConcurrency": "All agents notified to pause tests, browsers, builds and CPU-heavy work; one full challenger driver runs.",
+  "cpuCount": 9,
+  "loadAverageAtStart": [
+    0.326171875,
+    0.794921875,
+    1.35546875
+  ],
+  "command": [
+    "npm",
+    "run",
+    "test:mutations:challenger"
+  ],
+  "log": "hidden-mutations-challenger-retry.log",
+  "priorAttempt": "hidden-mutation-run.json",
+  "exitCode": 0,
+  "elapsedSeconds": 767.5135092929995,
+  "completedAt": "2026-12-11T00:57:17.266322+00:00",
+  "workingTreeChanges": "",
+  "loadAverageAtEnd": [
+    0.78466796875,
+    0.904296875,
+    1.265625
+  ],
+  "receipt": "hidden-mutations-challenger-retry-receipt.json"
+}

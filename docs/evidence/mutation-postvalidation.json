@@ -1,0 +1,800 @@
+{
+  "scope": {
+    "verdict": 62,
+    "challenger": 20,
+    "total": 82
+  },
+  "stageCommits": {
+    "verdict": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+    "challenger": "9683e0fe1ef8691c57e86187aed1e78607f91af4"
+  },
+  "finalCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+  "exhaustiveChangedPathsByStage": {
+    "verdict": [
+      ".github/workflows/deploy.yml",
+      ".gitignore",
+      "docs/evidence/challenger-mutations-attempt-1.json",
+      "docs/evidence/challenger-mutations-attempt-1.log",
+      "docs/evidence/mutation-attempt-1-timing.json",
+      "docs/evidence/mutation-classification-fixtures.json",
+      "docs/evidence/verdict-mutations-local.json",
+      "docs/evidence/verdict-mutations-local.log",
+      "docs/rollout-verification.md",
+      "mutations/challenger-registry.json",
+      "mutations/check-challenger.mjs",
+      "mutations/check-classification.mjs",
+      "mutations/run.mjs",
+      "package.json"
+    ],
+    "challenger": []
+  },
+  "eachStageRegistryAndApplicationSourceMatchesFinal": true,
+  "earlierFailedAttempt": {
+    "receipt": "crypto-lab-hidden-bit/docs/evidence/challenger-mutations-attempt-1.json",
+    "log": "crypto-lab-hidden-bit/docs/evidence/challenger-mutations-attempt-1.log",
+    "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+    "allKilled": false,
+    "recordedCases": 15,
+    "recordedKilledAndRestored": 14,
+    "recordedUnfinishedIds": [
+      "superseded-run-can-paint"
+    ],
+    "notCountedTowardFinalAcceptance": true
+  },
+  "method": "Read and independently validate captured machine-generated receipts/logs against committed registry/source; no experiment rerun.",
+  "inputSha256": {
+    "crypto-lab-hidden-bit/docs/evidence/verdict-mutations-local.json": "86ad4ebe5fe87b2bfd7662fa54269d1e74b6dafd418a1059b694ebfbb7bc0897",
+    "crypto-lab-hidden-bit/docs/evidence/verdict-mutations-local.log": "15027791d0bd8b05583642620cd3eeb34477667f87368815cf8bf864c1fce9de",
+    "investigation/implementation/hidden-mutations-challenger-retry-receipt.json": "abcb7b80833413706233133cddba5932f710d9f5b428cde7b30a24f223c4d4d6",
+    "investigation/implementation/hidden-mutations-challenger-retry.log": "1a416316a6720abab8e5265b4038c4cf15ed1e64b0647dd03f05f81197bab1e5",
+    "crypto-lab-hidden-bit/docs/evidence/challenger-mutations-attempt-1.json": "f1d0f638005223302331ed450f94d0b912a1b629fe79d53009987da658da7614",
+    "crypto-lab-hidden-bit/docs/evidence/challenger-mutations-attempt-1.log": "bb7377fba93935389d0528d590260b1d3a6a8f407b3f98614c0c120c4880ea63"
+  },
+  "validatorSha256": "02a7b91049808372d3f08dc6db1fa9edcb02ba0e64ddcf844f4a6affbb62772a",
+  "allRecordedOwnersHaveProvenAssertions": true,
+  "limitations": [
+    "The two stages may have different actual clean commits. Each receipt stays intact and is compared to its own committed registry/source and final source; no earlier incomplete challenger records are merged into the full challenger stage.",
+    "An older verdict receipt supplies only its captured first 28 failure lines. An accepted excerpt proves the recorded owning assertion and excludes infrastructure diagnostics in those captured lines/log section; it does not certify omitted output. The strengthened driver retains complete mutant output."
+  ],
+  "observations": [
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "student-batch-history-erased",
+      "capturedAssertion": "Error: expect(locator).toHaveText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "student-world-guesses-swapped",
+      "capturedAssertion": "Error: expect(locator).toHaveText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "student-extension-wrong-prediction",
+      "capturedAssertion": "Error: expect(locator).toHaveText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "student-contract-wrong-lengths",
+      "capturedAssertion": "Error: expect(received).toContain(expected) // indexOf",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "student-reference-wrong-probability",
+      "capturedAssertion": "Error: expect(received).toContain(expected) // indexOf",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "student-ledger-extra-attempt",
+      "capturedAssertion": "expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "student-estimate-zero-rate",
+      "capturedAssertion": "Error: expect(received).toContain(expected) // indexOf",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "student-state-false-failure",
+      "capturedAssertion": "expect(locator).toContainText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "student-trial-inverted-guess",
+      "capturedAssertion": "expect(locator).toContainText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "student-transcript-query-number",
+      "capturedAssertion": "Error: expect(received).toContain(expected) // indexOf",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "kat-vector",
+      "capturedAssertion": "expect(locator).toContainText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "cpa-verdict-never-alarms",
+      "capturedAssertion": "expect(locator).toContainText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "negative-title-pinned",
+      "capturedAssertion": "expect(locator).toContainText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "engine-init-fails",
+      "capturedAssertion": "expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "challenge-refusal-unreported",
+      "capturedAssertion": "expect(locator).toContainText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "cca-verdict-never-alarms",
+      "capturedAssertion": "expect(locator).toContainText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "forgery-verdict-inverted",
+      "capturedAssertion": "expect(locator).toHaveAttribute(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "plain-verifier-enforces-low-s",
+      "capturedAssertion": "expect(locator).toContainText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "low-s-verifier-admits-high-s",
+      "capturedAssertion": "expect(locator).toContainText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "switching-bound-check-pinned",
+      "capturedAssertion": "expect(locator).toContainText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "reduction-relation-pinned",
+      "capturedAssertion": "expect(locator).toContainText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "coin-shows-the-complement",
+      "capturedAssertion": "expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "advantage-text-shows-the-interval-floor",
+      "capturedAssertion": "expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "interval-low-shows-the-high",
+      "capturedAssertion": "expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "ledger-wins-counts-the-losses",
+      "capturedAssertion": "expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "win-bar-shows-the-loss-share",
+      "capturedAssertion": "expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "cca-ledger-wins-counts-the-losses",
+      "capturedAssertion": "expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "cca-advantage-value-halved",
+      "capturedAssertion": "expect(received).toBeCloseTo(expected, precision)",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "cca-interval-low-shows-the-high",
+      "capturedAssertion": "expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "transcript-values-truncated",
+      "capturedAssertion": "expect(received).toMatch(expected)",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "row-bound-doubled",
+      "capturedAssertion": "expect(received).toBeCloseTo(expected, precision)",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "curve-replicates-one-measurement",
+      "capturedAssertion": "expect(received).toBeLessThanOrEqual(expected)",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "chart-label-ends-where-it-starts",
+      "capturedAssertion": "Error: expect(locator).toHaveAttribute(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "scaled-bound-drops-the-minus-one",
+      "capturedAssertion": "expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "reduction-a-text-drifts-from-its-value",
+      "capturedAssertion": "expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "reduction-b-value-drifts-from-its-text",
+      "capturedAssertion": "expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "relation-factor-is-not-half",
+      "capturedAssertion": "expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "multi-key-ceiling-drops-query-factor",
+      "capturedAssertion": "Error: expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "hybrid-switching-denominator-halved",
+      "capturedAssertion": "Error: expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "hybrid-oracle-checks-pinned-false",
+      "capturedAssertion": "Error: expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "easy-predicate-reads-second-public-bit",
+      "capturedAssertion": "Error: expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "hardcore-normalized-advantage-misses-factor-two",
+      "capturedAssertion": "Error: expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "hybrid-completion-never-passes",
+      "capturedAssertion": "expect(locator).toContainText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "hardcore-verified-recovery-never-passes",
+      "capturedAssertion": "expect(locator).toContainText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "ggm-expansion-repeats-block",
+      "capturedAssertion": "Error: expect(locator).toHaveText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "tcr-win-inverted",
+      "capturedAssertion": "expect(locator).toHaveAttribute(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "tcr-loss-claims-the-definition-held",
+      "capturedAssertion": "Error: expect(locator).toContainText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "tcr-forfeit-counted-as-win",
+      "capturedAssertion": "expect(locator).toContainText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "cr-shift-dropped",
+      "capturedAssertion": "expect(locator).toHaveAttribute(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "cr-loss-claims-the-definition-held",
+      "capturedAssertion": "Error: expect(locator).toContainText(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "tcr-spray-commit-collapsed",
+      "capturedAssertion": "Error: expect(received).toContain(expected) // indexOf",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "cr-transcript-digest-swapped",
+      "capturedAssertion": "Error: expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "tcr-separation-halved",
+      "capturedAssertion": "Error: expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "tcr-direct-strategy-secretly-scans",
+      "capturedAssertion": "Error: expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "tcr-selected-rate-replaced-by-family-winnability",
+      "capturedAssertion": "Error: expect(received).toBe(expected) // Object.is equality",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "tcr-uniform-challenge-qualification-dropped",
+      "capturedAssertion": "Error: expect(received).toContain(expected) // indexOf",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "tcr-model-promoted-to-uowhf-proof",
+      "capturedAssertion": "Error: expect(received).toContain(expected) // indexOf",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "tcr-win-and-survival-counts-swapped",
+      "capturedAssertion": "Error: expect(received).toContain(expected) // indexOf",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "tcr-malicious-signer-boundary-dropped",
+      "capturedAssertion": "Error: expect(received).toContain(expected) // indexOf",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "tcr-naor-yung-doi-points-to-unrelated-paper",
+      "capturedAssertion": "Error: expect(locator).toHaveAttribute(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "tcr-rompel-doi-points-to-unrelated-paper",
+      "capturedAssertion": "Error: expect(locator).toHaveAttribute(expected) failed",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "verdict",
+      "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+      "id": "tcr-sample-wins-inflated",
+      "capturedAssertion": "Error: expect(received).toContain(expected) // indexOf",
+      "failureCoverage": "captured-failure-excerpt",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "inverted-checker",
+      "capturedAssertion": "AssertionError: the checker truth table uses the current committed bit: expected false to be true // Object.is equality",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "previous-game-bit",
+      "capturedAssertion": "AssertionError: the checker truth table uses the current committed bit: expected true to be false // Object.is equality",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "fixed-world-one",
+      "capturedAssertion": "AssertionError: no challenge bit is fixed or carried into the next game: expected [ 1, 1, 1, 1, 1, 1, 1, 1 ] to deeply equal [ 1, +0, +0, 1, +0, 1, 1, +0 ]",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "reused-world-bit",
+      "capturedAssertion": "AssertionError: no challenge bit is fixed or carried into the next game: expected [ 1, 1, 1, 1, 1, 1, 1, 1 ] to deeply equal [ 1, +0, +0, 1, +0, 1, 1, +0 ]",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "reused-aes-key",
+      "capturedAssertion": "AssertionError: each game uses its own scheduled AES key, checked with Node/OpenSSL: expected [ …(4) ] to deeply equal [ …(4) ]",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "reused-toy-permutation",
+      "capturedAssertion": "AssertionError: expected [ 1, 1, +0 ] to deeply equal [ +0, +0, 15 ]",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "random-world-encrypts",
+      "capturedAssertion": "AssertionError: the random world neither encrypts nor reuses an earlier random answer: expected [ …(3) ] to deeply equal [ …(3) ]",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "toy-random-full-bytes",
+      "capturedAssertion": "AssertionError: each array element represents exactly one four-bit block: expected [ 128, 224 ] to deeply equal [ +0, +0 ]",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "reused-random-reply",
+      "capturedAssertion": "AssertionError: the random world neither encrypts nor reuses an earlier random answer: expected [ …(3) ] to deeply equal [ …(3) ]",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "null-control-leaks-real",
+      "capturedAssertion": "AssertionError: aes-ecb null transcript does not disclose the hidden bit: expected { …(11) } to deeply equal { …(11) }",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "error-batch-reports-estimate",
+      "capturedAssertion": "expect(received).toContain(expected) // indexOf",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "error-games-dropped",
+      "capturedAssertion": "Error: expect(locator).toHaveText(expected) failed",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "unchanged-input-retires-result",
+      "capturedAssertion": "Error: expect(locator).toHaveAttribute(expected) failed",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "active-duplicate-starts-another-run",
+      "capturedAssertion": "Error: expect(locator).toHaveAttribute(expected) failed",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "superseded-run-can-paint",
+      "capturedAssertion": "Error: expect(locator).toHaveAttribute(expected) failed",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "oracle-error-leaves-worker-alive",
+      "capturedAssertion": "Error: expect(locator).toHaveCount(expected) failed",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "startup-deadline-doubled",
+      "capturedAssertion": "Error: expect(locator).toHaveAttribute(expected) failed",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "h15-remove-seed-reuse",
+      "capturedAssertion": "AssertionError: expected -0.010000000000000009 to be greater than 0.15",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "unawaited-python-call-scored",
+      "capturedAssertion": "Error: expect(locator).toHaveAttribute(expected) failed",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    },
+    {
+      "stage": "challenger",
+      "cleanCommit": "9683e0fe1ef8691c57e86187aed1e78607f91af4",
+      "id": "caught-python-wire-error-scored",
+      "capturedAssertion": "Error: expect(locator).toHaveAttribute(expected) failed",
+      "failureCoverage": "structured-owning-assertion-messages",
+      "recordedSourceMatchesFinal": true,
+      "verified": true
+    }
+  ],
+  "failures": []
+}

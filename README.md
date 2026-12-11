@@ -155,7 +155,7 @@ python -m unittest discover -s python/tests -v
 python tools/check-python-cli.py
 ```
 
-The December 10 Challenge revision contains **332 unit tests in 30 files**, **144 browser tests**, **22 Python test groups**, and **82 registered source mutations** (62 rendered-verdict and 20 challenger/lifecycle cases). These are suite counts, not a substitute for observed results. The [rollout verification record](docs/rollout-verification.md) distinguishes the full browser run, the repaired affected tests, and the still-required mutation, CI and live-deployment gates. Existing cryptographic known-answer vectors and coverage thresholds are preserved.
+The December 10 Challenge revision contains **332 unit tests in 30 files**, **144 browser tests**, **22 Python test groups**, **82 registered source mutations** (62 rendered-verdict and 20 challenger/lifecycle cases), and **23 failure-classification fixtures**. These are suite counts, not a substitute for observed results. The [rollout verification record](docs/rollout-verification.md) distinguishes the full browser run, the repaired affected tests, all 82 independently post-validated local mutation cases, and the still-required CI and live-deployment gates. Existing cryptographic known-answer vectors and coverage thresholds are preserved.
 
 The unit gate checks the cryptographic and game logic, including published known-answer cases for FIPS 197 AES-128, RFC 6979 P-256 ECDSA, and RFC 8032 Ed25519. Coverage is measured over `src/game/`, `src/schemes/`, `src/adversaries/`, `src/prf/`, `src/proofs/`, `src/reduction/`, and `src/kats.ts`. The enforced baseline is 90% statements, 80% branches, 90% functions, and 90% lines. The editor and presentation code are outside that coverage scope; browser tests exercise their behavior, and separate wire-format unit tests exercise the runtime's accepted values.
 
@@ -270,6 +270,8 @@ auto-merge take `needs:` on it, so the gate sits between every trigger — a dir
 push to `main` included — and the Pages deployment.
 
 ## Performance
+
+Synchronous Python oracle calls require the browser's JavaScript Promise Integration capability; the pinned [Pyodide API](https://pyodide.org/en/314.0.8/usage/api/python-api/ffi.html#pyodide.ffi.run_sync) documents this boundary. The runner checks the capability and offers the Python kit if unavailable. Current application verification uses Chromium 158; no untested minimum Firefox or Safari version is claimed.
 
 The default 200-trial built-in games are intended to complete interactively on a current desktop browser. RSA-2048 key generation happens once per page session and is shared by textbook RSA, OAEP, and PSS. Those built-in guessing games have a 5,000-trial cap. The Challenge separately allows at most 1,000 trials per run, with each exercise stating its own query budget and a four-second Python deadline per game. Each game has a fresh challenger and Python program namespace. A successful run may reuse its warm isolated worker; an error, timeout, cancellation, or retired run destroys that execution context before a later attempt. Runtime startup has a separate 90-second deadline. The hard-core lesson separately caps dimensions, subset XORs and reconstruction votes, then reports any retry work. Runtime still varies by browser, CPU, selected primitive, and query count.
 

@@ -1,0 +1,46 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> crypto-lab-hidden-bit@1.0.0 test:mutations:challenger
+> node mutations/check-challenger.mjs
+
+Challenger mutation: inverted-checker
+Killed inverted-checker; exact source restored; owning assertion green.
+Challenger mutation: previous-game-bit
+Killed previous-game-bit; exact source restored; owning assertion green.
+Challenger mutation: fixed-world-one
+Killed fixed-world-one; exact source restored; owning assertion green.
+Challenger mutation: reused-world-bit
+Killed reused-world-bit; exact source restored; owning assertion green.
+Challenger mutation: reused-aes-key
+Killed reused-aes-key; exact source restored; owning assertion green.
+Challenger mutation: reused-toy-permutation
+Killed reused-toy-permutation; exact source restored; owning assertion green.
+Challenger mutation: random-world-encrypts
+Killed random-world-encrypts; exact source restored; owning assertion green.
+Challenger mutation: toy-random-full-bytes
+Killed toy-random-full-bytes; exact source restored; owning assertion green.
+Challenger mutation: reused-random-reply
+Killed reused-random-reply; exact source restored; owning assertion green.
+Challenger mutation: null-control-leaks-real
+Killed null-control-leaks-real; exact source restored; owning assertion green.
+Challenger mutation: error-batch-reports-estimate
+Killed error-batch-reports-estimate; exact source restored; owning assertion green.
+Challenger mutation: error-games-dropped
+Killed error-games-dropped; exact source restored; owning assertion green.
+Challenger mutation: unchanged-input-retires-result
+Killed unchanged-input-retires-result; exact source restored; owning assertion green.
+Challenger mutation: active-duplicate-starts-another-run
+Killed active-duplicate-starts-another-run; exact source restored; owning assertion green.
+Challenger mutation: superseded-run-can-paint
+Killed superseded-run-can-paint; exact source restored; owning assertion green.
+Challenger mutation: oracle-error-leaves-worker-alive
+Killed oracle-error-leaves-worker-alive; exact source restored; owning assertion green.
+Challenger mutation: startup-deadline-doubled
+Killed startup-deadline-doubled; exact source restored; owning assertion green.
+Challenger mutation: h15-remove-seed-reuse
+Killed h15-remove-seed-reuse; exact source restored; owning assertion green.
+Challenger mutation: unawaited-python-call-scored
+Killed unawaited-python-call-scored; exact source restored; owning assertion green.
+Challenger mutation: caught-python-wire-error-scored
+Killed caught-python-wire-error-scored; exact source restored; owning assertion green.
+20/20 challenger mutations killed. Evidence: test-results/challenger-mutations.json

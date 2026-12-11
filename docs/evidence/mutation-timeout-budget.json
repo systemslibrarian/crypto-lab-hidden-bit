@@ -1,0 +1,68 @@
+{
+  "scope": "verdict-coverage job timeout only; no per-test deadline, sample, or acceptance-region changes",
+  "localCompletedStages": {
+    "verdict": 1469.2232188229973,
+    "challenger": 767.5135092929995,
+    "sumSeconds": 2236.736728115997
+  },
+  "priorGreenCI": [
+    {
+      "runId": 48646837758,
+      "commit": "ea0a377450152d970bb4e7237d289b0d699e54c2",
+      "jobSeconds": 1357.0,
+      "verdictSeconds": 1087.0,
+      "challengerSeconds": 141.0,
+      "otherJobSeconds": 129.0
+    },
+    {
+      "runId": 48634227397,
+      "commit": "5e4c197cf13d8850582e452347d2b7e61b08a0f8",
+      "jobSeconds": 1349.0,
+      "verdictSeconds": 1078.0,
+      "challengerSeconds": 139.0,
+      "otherJobSeconds": 132.0
+    },
+    {
+      "runId": 48605725761,
+      "commit": "d58f11c466350717bf10fa2e333463f3bcefcba3",
+      "jobSeconds": 1245.0,
+      "verdictSeconds": 994.0,
+      "challengerSeconds": 113.0,
+      "otherJobSeconds": 138.0
+    },
+    {
+      "runId": 48162242158,
+      "commit": "b5214c02b02986a5d53e683bb0a2ed0ebb3b6b2d",
+      "jobSeconds": 1180.0,
+      "verdictSeconds": 931.0,
+      "challengerSeconds": 101.0,
+      "otherJobSeconds": 148.0
+    },
+    {
+      "runId": 48151415573,
+      "commit": "6ba74917dd5885e40706d931fc115c1f509e6076",
+      "jobSeconds": 1252.0,
+      "verdictSeconds": 1018.0,
+      "challengerSeconds": 114.0,
+      "otherJobSeconds": 120.0
+    }
+  ],
+  "priorCIJobMaxSeconds": 1357.0,
+  "priorCINonmutationJobMaxSeconds": 148.0,
+  "compositeLocalPlusCIOverheadSeconds": 2384.736728115997,
+  "rule": "twice the larger of the measured local-stage sum plus maximum observed CI nonmutation overhead and the last-five-green CI job maximum, rounded up to whole minutes",
+  "governingSeconds": 2384.736728115997,
+  "twiceGoverningSeconds": 4769.473456231994,
+  "oldTimeoutMinutes": 30,
+  "newTimeoutMinutes": 80,
+  "limits": [
+    "The composite is a conservative budget estimate, not a single observed local whole-job duration.",
+    "Prior CI revisions did not have all current added cases; their timings do not measure the new full suite.",
+    "The incomplete first challenger attempt is excluded from completed-suite timing."
+  ],
+  "timingInputs": {
+    "firstAttemptSha256": "5ded8a74d90eb6d234aeec8fb9901a0d16cb8f195113f2cc24cb035b835e7f25",
+    "retrySha256": "e570d8b035c2f7b3902f0af4547486d093b4b3b923de3e319095b13334e6e880",
+    "priorCISha256": "f49118b43df318de1c48d40273bb5e904cce452b3bafae34b182042afc33134d"
+  }
+}
