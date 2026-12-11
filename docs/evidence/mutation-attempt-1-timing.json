@@ -1,0 +1,44 @@
+{
+  "cleanCommit": "27988120067721d5e2cdd7e2432b441fb5bc1925",
+  "cleanTree": "e41904ed0b9715debc0279ccb69c1baf72f3681f",
+  "startedAt": "2026-12-11T00:06:27.132954+00:00",
+  "workspaceConcurrency": "Root runs one mutation driver at a time; all three research agents acknowledged no concurrent browser/test/build or CPU-heavy commands.",
+  "cpuCount": 9,
+  "loadAverageAtStart": [
+    0.30029296875,
+    0.6259765625,
+    1.27783203125
+  ],
+  "stages": [
+    {
+      "name": "verdicts",
+      "command": [
+        "npm",
+        "run",
+        "test:mutations"
+      ],
+      "startedAt": "2026-12-11T00:06:27.133269+00:00",
+      "log": "hidden-mutations-verdicts.log",
+      "exitCode": 0,
+      "elapsedSeconds": 1469.2232188229973,
+      "completedAt": "2026-12-11T00:30:56.356662+00:00",
+      "workingTreeChanges": "",
+      "receipt": "hidden-mutations-verdicts-receipt.json"
+    },
+    {
+      "name": "challenger",
+      "command": [
+        "npm",
+        "run",
+        "test:mutations:challenger"
+      ],
+      "startedAt": "2026-12-11T00:30:56.371834+00:00",
+      "log": "hidden-mutations-challenger.log",
+      "exitCode": 1,
+      "elapsedSeconds": 329.2789165990034,
+      "completedAt": "2026-12-11T00:36:25.651055+00:00",
+      "workingTreeChanges": "",
+      "receipt": "hidden-mutations-challenger-receipt.json"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "scope": "synthetic classification fixtures, not mutation observations",
+  "verdict": 17,
+  "challenger": 6,
+  "passed": 23,
+  "sourceSha256": {
+    "mutations/run.mjs": "aa4b96b1d8b408939da1e006b2573efc9a9b431edf54f6cd85d48425d225d1c3",
+    "mutations/check-challenger.mjs": "1e1b68a3ef78391fbbf2046f6ea40c021fe0c97922cd252fb52228936cb1b407",
+    "mutations/check-classification.mjs": "200e8d53816faea44113e8db8ec967b31e094f23a817aeb419a75f76660d1633"
+  }
+}

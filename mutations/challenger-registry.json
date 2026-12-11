@@ -268,7 +268,7 @@
         {
           "file": "src/experiments/workspace.ts",
           "find": "    const isCurrent = (): boolean => !disposed && activeRunId === runId && inputSnapshot() === snapshot.inputs;",
-          "replace": "    const isCurrent = (): boolean => !disposed;"
+          "replace": "    const isCurrent = (): boolean => { void activeRunId; return !disposed; };"
         }
       ]
     },

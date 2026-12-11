@@ -28,6 +28,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stripVTControlCharacters } from 'node:util';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REGISTRY = JSON.parse(readFileSync(join(ROOT, 'mutations', 'registry.json'), 'utf8'));
@@ -45,7 +46,9 @@ function bundleHashes() {
 const NOT_A_KILL = [
   { pattern: /error TS\d+|Build failed|Transform failed|Could not resolve/i, label: 'build error' },
   { pattern: /Timeout .* exceeded while running "beforeAll"|webServer.*did not start/i, label: 'server never started' },
-  { pattern: /net::ERR_CONNECTION_REFUSED/i, label: 'nothing served on the port' },
+  { pattern: /net::ERR_CONNECTION_(?:REFUSED|CLOSED|RESET)|ECONNRESET|EPIPE/i, label: 'connection failure' },
+  { pattern: /page crashed|TargetClosedError|Target closed|Target (?:page, context or browser|page\/context\/browser).*closed|browser.*(?:disconnected|has been closed)|browserType\.launch:|Executable doesn't exist/i, label: 'browser or page crash/closure' },
+  { pattern: /Process from config\.webServer|webServer.*(?:exited|failed)/i, label: 'server process failure' },
   { pattern: /Test timeout|TimeoutError/i, label: 'test or interaction timeout' },
 ];
 
@@ -60,7 +63,7 @@ function run(command, args, env = {}) {
     });
     return { ok: true, output: stdout };
   } catch (error) {
-    return { ok: false, output: `${error.stdout ?? ''}${error.stderr ?? ''}` };
+    return { ok: false, output: `${error.stdout ?? ''}${error.stderr ?? ''}`, signal: error.signal ?? null, errorCode: error.code ?? null };
   }
 }
 
@@ -101,6 +104,15 @@ function failingTests(output) {
   return [...output.matchAll(/^\s*\d+\)\s+(.+?)(?:\s*[─-]{3,})?\s*$/gm)].map((match) => match[1].trim());
 }
 
+function assertionHeading(output) {
+  // Require the failure's assertion message, not an expect() call quoted in a
+  // source-code frame. A custom Playwright expect message prints its matcher on
+  // the next line (for example, `expect(locator).toContainText(...) failed`).
+  const start = output.search(/^\s*\d+\)\s/m);
+  if (start === -1) return null;
+  return output.slice(start).match(/^\s*(?:AssertionError\b[^\r\n]*|(?:Error:\s*)?expect\([^\r\n]*\)\.[^\r\n]+)/m)?.[0].trim() ?? null;
+}
+
 function excerpt(output, grep) {
   const lines = output.split('\n');
   const start = lines.findIndex((line) => /^\s*\d+\)\s/.test(line));
@@ -127,14 +139,21 @@ if (selected.length === 0) {
 
 const results = [];
 function writeEvidence() {
-  mkdirSync(join(ROOT, 'test-results'), { recursive: true });
-  writeFileSync(join(ROOT, 'test-results/verdict-mutations.json'), JSON.stringify({
+  const receipt = JSON.stringify({
     schemaVersion: 2, generatedAt: new Date().toISOString(), cleanCommit,
     selected: selected.map((entry) => entry.id),
     allKilled: results.length === selected.length && results.every((row) => row.verdict === 'KILLED' && row.restoredPassed),
     records: results,
-  }, null, 2) + '\n');
+  }, null, 2) + '\n';
+  // Keep the historical path, plus a copy outside Playwright's cleared output.
+  // Serialize once so both locations contain the same recorded observation.
+  for (const directory of ['mutation-results', 'test-results']) {
+    mkdirSync(join(ROOT, directory), { recursive: true });
+    writeFileSync(join(ROOT, directory, 'verdict-mutations.json'), receipt);
+  }
 }
+// A new attempt must not leave a previous durable allKilled receipt in place.
+writeEvidence();
 for (const entry of selected) {
   console.log(`\n${'='.repeat(78)}\nMUTATION ${entry.id}   marker=${entry.marker}\n${'='.repeat(78)}`);
 
@@ -175,6 +194,10 @@ for (const entry of selected) {
     sourceHashes: { before: sourceBefore, mutated: sourceMutated, restored: sha256(readFileSync(sourcePath)) },
     bundleHashes: { baseline: baselineBundle, mutated: mutatedBundle, restored: restoredBundle },
     restoredPassed: restored.ok,
+    // Preserve the complete captured failure, including harness/crash messages
+    // outside the short display excerpt, for independent post-validation.
+    mutatedOutput: stripVTControlCharacters(mutated.output),
+    mutatedProcess: { signal: mutated.signal ?? null, errorCode: mutated.errorCode ?? null },
   };
   if (!restored.ok || restoredBundle.digest !== baselineBundle.digest || mutatedBundle.digest === baselineBundle.digest) {
     results.push({ ...evidence, verdict: 'NOT A KILL (build change or restoration failed)', failure: restored.output.slice(-6000), notKill: 'bundle/restoration' });
@@ -189,9 +212,10 @@ for (const entry of selected) {
     continue;
   }
 
-  const notKill = classify(mutated.output);
-  const failed = failingTests(mutated.output);
-  const body = excerpt(mutated.output, entry.grep);
+  const output = evidence.mutatedOutput;
+  const notKill = mutated.signal || mutated.errorCode ? 'test process terminated or could not complete' : classify(output);
+  const failed = failingTests(output);
+  const body = excerpt(output, entry.grep);
   console.log(body);
 
   if (notKill) {
@@ -200,13 +224,20 @@ for (const entry of selected) {
     console.log(`\n>>> ${entry.id}: NOT A KILL — ${notKill}.`);
     continue;
   }
-  if (!failed.some((title) => title.includes(entry.grep))) {
+  if (failed.length !== 1 || !failed[0].includes(entry.grep) || !failed[0].includes(`${entry.spec}:`)) {
     results.push({ ...evidence, verdict: 'NOT A KILL (wrong assertion)', failure: body, notKill: 'wrong assertion' });
     writeEvidence();
     console.log(`\n>>> ${entry.id}: NOT A KILL — failed tests were ${failed.join('; ')}, not the marker's own.`);
     continue;
   }
-  results.push({ ...evidence, verdict: 'KILLED', failure: body, notKill: null });
+  const assertion = assertionHeading(output);
+  if (!assertion) {
+    results.push({ ...evidence, verdict: 'NOT A KILL (no owning assertion)', failure: body, notKill: 'no owning assertion' });
+    writeEvidence();
+    console.log(`\n>>> ${entry.id}: NOT A KILL — the owning failure has no assertion message.`);
+    continue;
+  }
+  results.push({ ...evidence, verdict: 'KILLED', failure: body, assertionFailure: assertion, notKill: null });
   writeEvidence();
   console.log(`\n>>> ${entry.id}: KILLED by its own assertion.`);
 }

@@ -110,8 +110,8 @@ function requirePass(result, label) {
 
 function assertKilled(result, label) {
   const failure = stripVTControlCharacters(result.assertion.messages.join('\n'));
-  const assertionFailure = /AssertionError|Error: expect\(|expect\(received\)/.test(failure);
-  const infrastructureFailure = /Test timeout|TimeoutError|error TS\d+|Build failed|Transform failed|Could not resolve|ERR_CONNECTION|webServer.*did not start|Process from config\.webServer/i.test(failure + stripVTControlCharacters(result.output));
+  const assertionFailure = /^\s*(?:AssertionError\b[^\r\n]*|(?:Error:\s*)?expect\([^\r\n]*\)\.[^\r\n]+)/m.test(failure);
+  const infrastructureFailure = /Test timeout|TimeoutError|error TS\d+|Build failed|Transform failed|Could not resolve|ERR_CONNECTION|webServer.*did not start|Process from config\.webServer|page crashed|TargetClosedError|Target closed|Target (?:page, context or browser|page\/context\/browser).*closed|browser.*(?:disconnected|has been closed)|browserType\.launch:|Executable doesn't exist/i.test(failure + stripVTControlCharacters(result.output));
   if (result.status === 0 || result.error || result.signal || result.assertion.status !== 'failed' || !assertionFailure || infrastructureFailure || result.harnessErrors.length) {
     throw new Error(`${label}: fault was not killed by its named assertion.\n${failure}\n${result.output}`);
   }

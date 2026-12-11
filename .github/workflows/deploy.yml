@@ -109,7 +109,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: challenger-mutation-evidence-${{ github.sha }}
-          path: test-results/challenger-mutations.json
+          path: |
+            test-results/challenger-mutations.json
+            mutation-results/verdict-mutations.json
           if-no-files-found: error
           retention-days: 30
 

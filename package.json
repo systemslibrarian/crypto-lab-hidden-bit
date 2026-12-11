@@ -15,7 +15,7 @@
     "test:a11y": "playwright test",
     "test:claims": "playwright test e2e/claims.spec.ts",
     "test:verdicts": "playwright test e2e/verdicts.spec.ts",
-    "test:mutations": "node mutations/run.mjs",
+    "test:mutations": "node mutations/check-classification.mjs && node mutations/run.mjs",
     "test:mutations:challenger": "node mutations/check-challenger.mjs"
   },
   "dependencies": {

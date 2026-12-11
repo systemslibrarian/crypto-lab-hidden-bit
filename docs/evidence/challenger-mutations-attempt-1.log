@@ -1,0 +1,54 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> crypto-lab-hidden-bit@1.0.0 test:mutations:challenger
+> node mutations/check-challenger.mjs
+
+Challenger mutation: inverted-checker
+Killed inverted-checker; exact source restored; owning assertion green.
+Challenger mutation: previous-game-bit
+Killed previous-game-bit; exact source restored; owning assertion green.
+Challenger mutation: fixed-world-one
+Killed fixed-world-one; exact source restored; owning assertion green.
+Challenger mutation: reused-world-bit
+Killed reused-world-bit; exact source restored; owning assertion green.
+Challenger mutation: reused-aes-key
+Killed reused-aes-key; exact source restored; owning assertion green.
+Challenger mutation: reused-toy-permutation
+Killed reused-toy-permutation; exact source restored; owning assertion green.
+Challenger mutation: random-world-encrypts
+Killed random-world-encrypts; exact source restored; owning assertion green.
+Challenger mutation: toy-random-full-bytes
+Killed toy-random-full-bytes; exact source restored; owning assertion green.
+Challenger mutation: reused-random-reply
+Killed reused-random-reply; exact source restored; owning assertion green.
+Challenger mutation: null-control-leaks-real
+Killed null-control-leaks-real; exact source restored; owning assertion green.
+Challenger mutation: error-batch-reports-estimate
+Killed error-batch-reports-estimate; exact source restored; owning assertion green.
+Challenger mutation: error-games-dropped
+Killed error-games-dropped; exact source restored; owning assertion green.
+Challenger mutation: unchanged-input-retires-result
+Killed unchanged-input-retires-result; exact source restored; owning assertion green.
+Challenger mutation: active-duplicate-starts-another-run
+Killed active-duplicate-starts-another-run; exact source restored; owning assertion green.
+Challenger mutation: superseded-run-can-paint
+file:///workspace/scratch/a249087fa514/crypto-lab-hidden-bit/mutations/check-challenger.mjs:64
+  if (result.status !== 0 || result.error || result.signal) throw new Error(`${label}: build failed; not a mutation kill.\n${result.output}`);
+                                                                  ^
+
+Error: superseded-run-can-paint mutant: build failed; not a mutation kill.
+
+> crypto-lab-hidden-bit@1.0.0 build
+> tsc --noEmit && vite build
+
+src/experiments/workspace.ts(322,7): error TS6133: 'activeRunId' is declared but its value is never read.
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+    at requireBuild (file:///workspace/scratch/a249087fa514/crypto-lab-hidden-bit/mutations/check-challenger.mjs:64:67)
+    at file:///workspace/scratch/a249087fa514/crypto-lab-hidden-bit/mutations/check-challenger.mjs:169:7
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.3

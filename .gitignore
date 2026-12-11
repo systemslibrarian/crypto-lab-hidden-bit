@@ -2,6 +2,7 @@ node_modules/
 dist/
 coverage/
 test-results/
+mutation-results/
 playwright-report/
 *.tsbuildinfo
 .DS_Store
