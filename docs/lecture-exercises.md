@@ -21,8 +21,8 @@ Prof. Hoang's reply settled four things, and the exercises now follow them:
   a take-home Python kit ([`python/`](../python/), also served as `hidden-bit-python-kit.zip`)
   and a **Share my solution** link (the program travels in the URL fragment only) cover the three steps.
 - **Solutions are public.** “This exercise is done in class for no credit, so revealing
-  solutions is fine.” Every lecture exercise now ships a worked solution in both languages,
-  with its reasoning, behind **Show solution**
+  solutions is fine.” Every lecture exercise ships Python and JavaScript worked sources,
+  with their reasoning. The production Challenge shows the Python version behind **Show solution**
   ([`src/game/lecture/solutions.ts`](../src/game/lecture/solutions.ts)).
 - **Dual Counter Mode.** H14 and H15 are the secrecy half of the note by Donescu, Gligor and
   Wagner (below); MAC Race has the integrity half. Every construction diagram was drawn fresh for this lab
@@ -135,8 +135,11 @@ decimal fraction as a measurement, and every DOI contains one.
 - **One worker per page, a fresh namespace per game.** Pyodide takes a few seconds to start, so the
   worker is kept between games; each game compiles the program into a new namespace. A time limit
   terminates the whole worker, and the next run starts a new one. Student errors and cancellation also terminate it.
-- **Same oracles, same answers.** `def adversary(oracle) -> int`, `oracle.f(m)`, bytes in and out,
-  and a dict such as `{"message": m, "tag": t}` for a forgery. A guess may be `True`/`False` as well
+- **Same oracles, same answers.** The distinguishing games use `def adversary(oracle) -> int:`;
+  the four collision games use `def attack(oracle) -> dict[str, bytes]:` and return
+  `{"x1": x1, "x2": x2}`. Each card lists its oracle methods and arguments; for example, PRF
+  calls use `oracle.f(m)` with bytes in and out. Synchronous calls return actual answers;
+  supported asynchronous compatibility programs must await their oracle calls. A bit guess may be `True`/`False` as well
   as 1/0. The helpers in scope (`hex`, `bytes`, `xor`, `blocks`, `concat`, `equal`, `complement`, `fill`) are one
   file, [`python/labkit/helpers.py`](../python/labkit/helpers.py), that both the browser and the kit load.
   `print` output from the last game is shown under the results.
@@ -227,11 +230,11 @@ These are additions to the one existing workspace in `src/experiments/`. No seco
 - **Budgeted-game kit** ([`game-kit.ts`](../src/experiments/game-kit.ts)): budgets, free public tools, plain length errors and fail-closed handling after a failure.
 - **Exercise cards and diagrams.**
 - **Grouped exercise menu.**
-- **Worked answers** in both languages, behind “Show solution” (lecture exercises ship them since Dec 2026).
+- **Worked answers** in both languages, behind “Show solution” for the selected language; the production Challenge shows Python (lecture exercises ship them since Dec 2026).
 - **Python-only production editor** and permitted dual-language consumers, the **Python runner**, **Share my solution** links, and the
   **printable worksheet** renderer ([`worksheet.ts`](../src/experiments/worksheet.ts)), all in the shared package.
 - **Shared helper set**, in scope in every lab that mounts the workspace: `hex`, `bytes`, `xor`, `blocks`, `concat`, `equal`, `complement`.
-- **Pre-run warnings** for `===` on arrays, a missing `return`, and an oracle call without `await`.
+- **Pre-run warnings** for a missing `return` and byte identity comparisons (`is` in Python, `===` in JavaScript). Oracle calls require `await` in JavaScript and in the asynchronous Python compatibility form; synchronous Python calls do not.
 - **Missing-return error**: a program that returns nothing gets a plain error.
 - **Primer link** in JavaScript mode for permitted dual-language panels, to [write an adversary in JavaScript](https://crypto-lab.systemslibrarian.dev/learn/write-an-adversary/), and a one-screen **Python quick reference** next to the editor in Python mode.
 

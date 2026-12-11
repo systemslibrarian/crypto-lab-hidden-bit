@@ -1,6 +1,6 @@
 # Challenge: write your own adversary
 
-[Open the Hidden Bit student workspace](https://systemslibrarian.github.io/crypto-lab-hidden-bit/#challenge).
+[Open the Hidden Bit Challenge](https://systemslibrarian.github.io/crypto-lab-hidden-bit/#challenge).
 
 This worksheet connects a security-game definition, a short attack program, and a probability calculation. The exercise is **real-vs-random-string (`IND$-CPA`)**: query an oracle, guess whether its answers are real ciphertexts or fresh uniform random strings, and compare a preset batch with your mathematical prediction.
 
