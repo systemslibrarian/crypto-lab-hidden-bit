@@ -5,11 +5,11 @@ import { readClaim } from './verdict-audit';
 
 async function enter(page: Page): Promise<void> {
   await boot(page);
-  await page.getByRole('tab', { name: 'Write an adversary' }).click();
+  await page.getByRole('tab', { name: 'Challenge' }).click();
   // The page opens on the first lecture-note exercise; these tests are about the original games.
   await page.locator('#student-exercise').selectOption('aes-ecb');
-  // These tests drive the JavaScript runner; Python has its own suite (e2e/python-runtime.spec.ts).
-  await page.locator('input[name="student-language"][value="javascript"]').check();
+  await expect(page.locator('#challenge')).toHaveAttribute('data-language', 'python');
+  await expect(page.locator('input[name="student-language"]')).toHaveCount(0);
 }
 
 // Parent-only regression fixture, installed after boot. The first twenty games
@@ -47,22 +47,29 @@ async function alternatingBits(page: Page): Promise<void> {
 }
 
 test('abstention, invalid queries and timeouts invalidate the whole fixed batch', async ({ page }) => {
+  test.setTimeout(360_000);
   for (const abstain of [
-    `throw new Error('I abstain');`,
-    `try { await oracle.encrypt([256]); } catch (_) {} return 0;`,
-    `while (true) {}`,
+    `raise ValueError('I abstain')`,
+    `try:
+    oracle.encrypt([256])
+except Exception:
+    pass
+return 0`,
+    `while True:
+    pass`,
   ]) {
     await enter(page);
     await page.locator('#student-exercise').selectOption('leaked-bit');
     await twentyCompletionsThenAbstention(page);
-    await page.locator('#student-code').fill(`async function attack(oracle) {
-      const c = await oracle.encrypt([0]);
-      if ((c[0] & 1) === 0) { ${abstain} }
-      return 0;
-    }`);
+    await page.locator('#student-code').fill(`def adversary(oracle) -> int:
+    c = oracle.encrypt([0])
+    if (c[0] & 1) == 0:
+        ${abstain.replace(/\n/g, "\n        ")}
+    return 0
+`);
     await page.locator('#student-trials').fill('1000');
     await page.locator('#student-run').click();
-    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error');
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
     await expect(page.locator('#student-completed')).toHaveText('20');
     await expect(page.locator('#student-wins')).toHaveText('20');
     await expect(page.locator('#student-errors')).toHaveText('1');
@@ -83,12 +90,17 @@ test('per-world table independently accounts for both constant guesses and condi
   await enter(page);
   await alternatingBits(page);
   for (const guess of [1, 0]) {
-    await page.locator('#student-code').fill(`async function attack() { return ${guess}; }`);
+    await page.locator('#student-code').fill(`def adversary(oracle) -> int:
+    return ${guess}
+`);
     await page.locator('#student-trials').fill('20');
     await page.locator('#student-run').click();
-    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete');
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
     const claim = await readClaim(page, 'student-world-counts');
-    expect(claim.text).toContain('Real');
+    // The shared table names the actual bits. In a left-or-right game both
+    // worlds contain real ciphertexts, so "Real" is not a generic bit label.
+    expect(claim.text).toContain('Bit 1');
+    expect(claim.text).toContain('Bit 0');
     for (const bit of [0, 1]) {
       await expect(page.locator(`#student-bit${bit}-total`)).toHaveText('10');
       await expect(page.locator(`#student-bit${bit}-guess${guess}`)).toHaveText('10');
@@ -104,21 +116,21 @@ test('per-world table independently accounts for both constant guesses and condi
 test('batch history survives settings changes and returning to the same code and construction', async ({ page }) => {
   await enter(page);
   await alternatingBits(page);
-  const source = 'async function attack() { return 1; }';
+  const source = "def adversary(oracle) -> int:\n    return 1\n";
   await page.locator('#student-code').fill(source);
   for (let batch = 1; batch <= 2; batch += 1) {
     await page.locator('#student-trials').fill(String(10 * batch));
     await page.locator('#student-run').click();
-    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete');
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
     await readClaim(page, 'student-batches');
     await expect(page.locator('#student-batches-attempted')).toHaveText(String(batch));
     await expect(page.locator('#student-batches-completed')).toHaveText(String(batch));
   }
   await expect(page.locator('#student-batch-warning')).toContainText('Selecting');
   await page.locator('#student-step').click();
-  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step');
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 120_000 });
   await expect(page.locator('#student-batches-attempted')).toHaveText('2');
-  await page.locator('#student-code').fill('async function attack() { return 0; }');
+  await page.locator('#student-code').fill("def adversary(oracle) -> int:\n    return 0\n");
   await expect(page.locator('#student-batches-attempted')).toHaveText('0');
   await page.locator('#student-code').fill(source);
   await expect(page.locator('#student-batches-attempted')).toHaveText('2');
@@ -148,7 +160,7 @@ test('exposed-bit extension preserves the one-query prediction and runs eight or
   );
   await page.locator('#student-load-extension').click();
   await page.locator('#student-step').click();
-  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step');
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 120_000 });
   await expect(page.locator('#student-trace .student-query')).toHaveCount(8);
   await expect(page.locator('#student-success')).toHaveText('—');
 });
@@ -156,12 +168,12 @@ test('exposed-bit extension preserves the one-query prediction and runs eight or
 test('completed exports retain code counts history and post-guess evidence while edits retire them', async ({ page }) => {
   await enter(page);
   await alternatingBits(page);
-  const source = 'async function attack() { return 1; }';
+  const source = "def adversary(oracle) -> int:\n    return 1\n";
   await page.locator('#student-code').fill(source);
   await page.locator('#student-trials').fill('20');
   await expect(page.locator('#student-export')).toBeDisabled();
   await page.locator('#student-run').click();
-  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete');
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
   const downloading = page.waitForEvent('download');
   await page.locator('#student-export').click();
   const path = await (await downloading).path();
@@ -177,7 +189,7 @@ test('completed exports retain code counts history and post-guess evidence while
   expect(record.lastGame.distinguishing).toEqual({ bit: 1, guess: 1 });
   expect(record.lastGame.record).not.toHaveProperty('key');
   expect(record.lastGame.record).not.toHaveProperty('permutation');
-  await page.locator('#student-code').fill('async function attack() { while (true) {} }');
+  await page.locator('#student-code').fill("def adversary(oracle) -> int:\n    while True:\n        pass\n");
   await expect(page.locator('#student-export')).toBeDisabled();
   await page.locator('#student-run').click();
   await expect(page.locator('#student-attempted')).toHaveText('1');

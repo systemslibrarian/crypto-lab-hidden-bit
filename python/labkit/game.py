@@ -18,6 +18,21 @@ class GameError(Exception):
     """The game ended as an error (over budget, bad input, bad answer). Never a win."""
 
 
+class ProgramSource:
+    """An immutable source snapshot that supplies a fresh entry point per game.
+
+    It remains callable; play() instantiates it before inspecting whether the
+    actual student entry point is synchronous or asynchronous. Ordinary
+    callables passed to play/run_trials retain their existing behavior.
+    """
+
+    def __init__(self, instantiate):
+        self.instantiate = instantiate
+
+    def __call__(self, oracle):
+        return self.instantiate()(oracle)
+
+
 class Method:
     def __init__(self, run, counted=True, cost=None):
         self.run, self.counted, self.cost = run, counted, cost
@@ -34,14 +49,26 @@ class Oracle:
         if name not in game.methods:
             raise AttributeError(f"The oracle has no method {name!r}. This game offers: {', '.join(game.methods)}.")
 
-        async def call(*args):
+        def call(*args):
             argument = args[0] if len(args) == 1 else list(args)
-            return game.call(name, argument)
+            return game.awaitable_call(name, argument)
 
         return call
 
     def __setattr__(self, name, value):
         raise AttributeError("The oracle is read-only.")
+
+
+class SyncOracle(Oracle):
+    """Synchronous view over exactly the same counted game methods."""
+
+    def __getattr__(self, name):
+        game = object.__getattribute__(self, "_game")
+        if name not in game.methods:
+            raise AttributeError(f"The oracle has no method {name!r}.")
+        def call(*args):
+            return game.call(name, args[0] if len(args) == 1 else list(args))
+        return call
 
 
 class Game:
@@ -50,24 +77,61 @@ class Game:
         self.public_limit = public_limit
         self.counted = self.uncounted = 0
         self.log = []
+        self.failed = self.closed = False
+        self.pending = set()
         self.oracle = Oracle(self)
 
+    def _assert_open(self):
+        if self.closed or self.failed:
+            raise GameError("This game has ended. Start a fresh game.")
+
+    def awaitable_call(self, name, argument):
+        self._assert_open()
+
+        async def complete():
+            try:
+                return self.call(name, argument)
+            finally:
+                self.pending.discard(awaitable)
+
+        awaitable = complete()
+        self.pending.add(awaitable)
+        return awaitable
+
     def call(self, name, argument):
-        method = self.methods[name]
-        if method.counted:
-            self.counted += method.cost(argument) if method.cost else 1
-            if self.counted > self.budget:
-                raise GameError(f"Over budget: this game allows {self.budget} oracle queries, and oracle.{name} took you to {self.counted}. The game ends as an error, never a win.")
-        else:
-            self.uncounted += 1
-            if self.uncounted > self.public_limit:
-                raise GameError(f"This game allows at most {self.public_limit} calls to its public helper oracles.")
-        output = method.run(argument)
-        self.log.append((name, argument, output, method.counted))
-        return output
+        self._assert_open()
+        try:
+            method = self.methods[name]
+            if method.counted:
+                self.counted += method.cost(argument) if method.cost else 1
+                if self.counted > self.budget:
+                    raise GameError(f"Over budget: this game allows {self.budget} oracle queries, and oracle.{name} took you to {self.counted}. The game ends as an error, never a win.")
+            else:
+                self.uncounted += 1
+                if self.uncounted > self.public_limit:
+                    raise GameError(f"This game allows at most {self.public_limit} calls to its public helper oracles.")
+            output = method.run(argument)
+            self.log.append((name, argument, output, method.counted))
+            return output
+        except BaseException:
+            # A program catching an invalid call cannot turn it into a scored
+            # game. Match the browser's permanent failed-game latch.
+            self.failed = True
+            raise
 
     def finish(self, raw):
-        return self.judge(self.parse(raw), self.log)
+        try:
+            self._assert_open()
+            if self.pending:
+                self.failed = True
+                raise GameError("Await every oracle call before returning your answer.")
+            self.closed = True
+            return self.judge(self.parse(raw), self.log)
+        finally:
+            for awaitable in tuple(self.pending):
+                if inspect.getcoroutinestate(awaitable) == inspect.CORO_CREATED:
+                    awaitable.close()
+            self.pending.clear()
 
 
 # --- input readers, with the browser lab's rules and messages -------------------
@@ -117,7 +181,9 @@ def wilson(wins, trials):
 def play(make_game, attack):
     """One independent game. Returns the outcome dict (won, ...)."""
     game = make_game()
-    result = attack(game.oracle)
+    if isinstance(attack, ProgramSource):
+        attack = attack.instantiate()
+    result = attack(game.oracle if inspect.iscoroutinefunction(attack) else SyncOracle(game))
     if inspect.isawaitable(result):
         result = asyncio.run(result) if not _in_loop() else result
     return game.finish(result)

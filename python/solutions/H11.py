@@ -9,6 +9,6 @@
 #
 # Stated value: Success probability 1.
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # 0^b vs 0^b || 0^b through the fixed point
     return {"x1": bytes(16), "x2": bytes(32)}

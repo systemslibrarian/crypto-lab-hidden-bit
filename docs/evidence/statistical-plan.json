@@ -1,0 +1,365 @@
+{
+  "schema": "hidden-bit-predeclared-statistical-plan/v1",
+  "calculation": "90-digit Decimal finite binomial sums, checked independently against log-gamma summation; Python standard library only",
+  "scope": "143 distinguishing decisions:66 browser,33 TypeScript unit,33 Python kit,11 actual CLI references; functional and cryptographic vector gates remain separate",
+  "qualification": "Conditional sampling-risk calculation for independent Bernoulli trials under the listed model. Sound AES/HMAC/Feistel/CBC controls use an ideal or pseudorandom comparison model. This is not a proof of their cryptographic security or an unconditional theorem about implementation behavior.",
+  "rules": [
+    "Counts and integer boundaries are fixed before observing data",
+    "No failed random batch is retried to obtain a pass",
+    "No optional stopping or data-dependent sample extension",
+    "Student-facing Wilson intervals remain95%; interval arithmetic is checked independently and interval containment is not the regression gate",
+    "H15 browser reference and sound control each use exactly three1000-trial batches with one aggregate acceptance decision; every displayed batch is checked"
+  ],
+  "events": {
+    "h6_reference_browser_kit": {
+      "trials": 600,
+      "minimumWins": 525,
+      "maximumWins": 588,
+      "modelSuccessProbability": "0.932354933081041205305250865589590065034352337863645218375716790508914305569410652661738145",
+      "model": "Exact birthday model; q=2000, domain=10^6",
+      "falseRejectionProbability": 1.6180278457555028e-07,
+      "falseRejectionDecimal": "1.61802784575550290350201647820487057997922410830258482254136205877862715980194431605945990E-7",
+      "independentLogGammaProbability": 1.6180278457550525e-07,
+      "relativeDifference": 2.782714476799558e-13
+    },
+    "h6_reference_unit": {
+      "trials": 900,
+      "minimumWins": 795,
+      "maximumWins": 884,
+      "modelSuccessProbability": "0.932354933081041205305250865589590065034352337863645218375716790508914305569410652661738145",
+      "model": "Same exact birthday model; retain strict advantage tolerance +/-0.1",
+      "falseRejectionProbability": 2.992281679059978e-08,
+      "falseRejectionDecimal": "2.99228167905997782431479585483408375841771188095468194805381623512656605566847187206103822E-8",
+      "independentLogGammaProbability": 2.9922816790597515e-08,
+      "relativeDifference": 7.563345963659595e-14
+    },
+    "h15_reference": {
+      "trials": 3000,
+      "minimumWins": 1726,
+      "maximumWins": 3000,
+      "modelSuccessProbability": "0.624999999999999999999999999999999999998530632061472140615039079328472192902726668054034891",
+      "model": "Supremum lower-tail error at the stated lower success bound; no upper rejection",
+      "falseRejectionProbability": 1.1014293898106297e-08,
+      "falseRejectionDecimal": "1.10142938981062977979554136743956803876627268428468019421905663275368838193253700572275334E-8",
+      "independentLogGammaProbability": 1.1014293898089955e-08,
+      "relativeDifference": 1.4836884082426092e-12
+    },
+    "h5_reference": {
+      "trials": 400,
+      "minimumWins": 391,
+      "maximumWins": 400,
+      "modelSuccessProbability": "0.998046875",
+      "model": "Real world always succeeds; random last byte equals zero with probability1/256",
+      "falseRejectionProbability": 1.044193165337684e-08,
+      "falseRejectionDecimal": "1.04419316533768400186452436183177212300878487565669082571319088310247343211855615583701812E-8",
+      "independentLogGammaProbability": 1.0441931653376256e-08,
+      "relativeDifference": 5.592734484845817e-14
+    },
+    "null600": {
+      "trials": 600,
+      "minimumWins": 226,
+      "maximumWins": 374,
+      "modelSuccessProbability": "0.5",
+      "model": "Independent fair guessing or oracle-independent constant bit; strict |advantage|<0.25",
+      "falseRejectionProbability": 9.715555862915517e-10,
+      "falseRejectionDecimal": "9.71555586291551807838562266098264033805736542217965685333990175941740534646591887605886839E-10",
+      "independentLogGammaProbability": 9.715555862914887e-10,
+      "relativeDifference": 6.491910766312148e-14
+    },
+    "sound600": {
+      "trials": 600,
+      "minimumWins": 226,
+      "maximumWins": 374,
+      "modelSuccessProbability": "0.5",
+      "model": "Ideal/pseudorandom sound-control approximation; this is not an unconditional AES/HMAC theorem",
+      "falseRejectionProbability": 9.715555862915517e-10,
+      "falseRejectionDecimal": "9.71555586291551807838562266098264033805736542217965685333990175941740534646591887605886839E-10",
+      "independentLogGammaProbability": 9.715555862914887e-10,
+      "relativeDifference": 6.491910766312148e-14
+    },
+    "h6_sound500": {
+      "trials": 500,
+      "minimumWins": 188,
+      "maximumWins": 312,
+      "modelSuccessProbability": "0.500000000999499999001665917414336164918912060818206560525468990154056304291639802604842795",
+      "model": "Ideal FF1 PRP versus random function on10^15; exact residual birthday effect",
+      "falseRejectionProbability": 1.920539129846914e-08,
+      "falseRejectionDecimal": "1.92053912984691402782712058865165179852081682483764551639543685098475828295207887755085627E-8",
+      "independentLogGammaProbability": 1.92053912984671e-08,
+      "relativeDifference": 1.0612504570490697e-13
+    },
+    "h15_sound3000": {
+      "trials": 3000,
+      "minimumWins": 1276,
+      "maximumWins": 1724,
+      "modelSuccessProbability": "0.5",
+      "model": "Sound control with strict |advantage|<0.15 by integer count; ideal/pseudorandom approximation",
+      "falseRejectionProbability": 2.1612818210511399e-16,
+      "falseRejectionDecimal": "2.16128182105113996340851276638688270840946160916045801173422021662901639946523744508259563E-16",
+      "independentLogGammaProbability": 2.1612818210476188e-16,
+      "relativeDifference": 1.6291403149520572e-12
+    }
+  },
+  "families": {
+    "browser": {
+      "distinguishingComparisons": 66,
+      "terms": [
+        {
+          "event": "h6_reference_browser_kit",
+          "comparisons": 2,
+          "unionContribution": 3.2360556915110056e-07
+        },
+        {
+          "event": "h15_reference",
+          "comparisons": 2,
+          "unionContribution": 2.2028587796212594e-08
+        },
+        {
+          "event": "h5_reference",
+          "comparisons": 2,
+          "unionContribution": 2.088386330675368e-08
+        },
+        {
+          "event": "null600",
+          "comparisons": 22,
+          "unionContribution": 2.137422289841414e-08
+        },
+        {
+          "event": "sound600",
+          "comparisons": 18,
+          "unionContribution": 1.748800055324793e-08
+        },
+        {
+          "event": "h6_sound500",
+          "comparisons": 2,
+          "unionContribution": 3.841078259693828e-08
+        },
+        {
+          "event": "h15_sound3000",
+          "comparisons": 2,
+          "unionContribution": 4.3225636421022797e-16
+        },
+        {
+          "event": "eight other reference attacks",
+          "comparisons": 16,
+          "unionContribution": 8.673617379884035e-17,
+          "bound": "Sum of N*2^-65, using the weakest stated per-game bound for all eight"
+        }
+      ],
+      "conditionalFamilyFalseRejectionBound": 4.4379102682165975e-07,
+      "boundDecimal": "4.43791026821659747212757860045663293900963649640770744480277308477057498612119259391387497E-7"
+    },
+    "typescriptUnit": {
+      "distinguishingComparisons": 33,
+      "terms": [
+        {
+          "event": "h6_reference_unit",
+          "comparisons": 1,
+          "unionContribution": 2.992281679059978e-08
+        },
+        {
+          "event": "h15_reference",
+          "comparisons": 1,
+          "unionContribution": 1.1014293898106297e-08
+        },
+        {
+          "event": "h5_reference",
+          "comparisons": 1,
+          "unionContribution": 1.044193165337684e-08
+        },
+        {
+          "event": "null600",
+          "comparisons": 11,
+          "unionContribution": 1.068711144920707e-08
+        },
+        {
+          "event": "sound600",
+          "comparisons": 9,
+          "unionContribution": 8.744000276623966e-09
+        },
+        {
+          "event": "h6_sound500",
+          "comparisons": 1,
+          "unionContribution": 1.920539129846914e-08
+        },
+        {
+          "event": "h15_sound3000",
+          "comparisons": 1,
+          "unionContribution": 2.1612818210511399e-16
+        },
+        {
+          "event": "eight other reference attacks",
+          "comparisons": 8,
+          "unionContribution": 8.673617379884035e-17,
+          "bound": "Sum of N*2^-65, using the weakest stated per-game bound for all eight"
+        }
+      ],
+      "conditionalFamilyFalseRejectionBound": 9.001554566924745e-08,
+      "boundDecimal": "9.00155456692474483987454181109835385715342012567049594665406107119316938825499168103581408E-8"
+    },
+    "pythonKit": {
+      "distinguishingComparisons": 33,
+      "terms": [
+        {
+          "event": "h6_reference_browser_kit",
+          "comparisons": 1,
+          "unionContribution": 1.6180278457555028e-07
+        },
+        {
+          "event": "h15_reference",
+          "comparisons": 1,
+          "unionContribution": 1.1014293898106297e-08
+        },
+        {
+          "event": "h5_reference",
+          "comparisons": 1,
+          "unionContribution": 1.044193165337684e-08
+        },
+        {
+          "event": "null600",
+          "comparisons": 11,
+          "unionContribution": 1.068711144920707e-08
+        },
+        {
+          "event": "sound600",
+          "comparisons": 9,
+          "unionContribution": 8.744000276623966e-09
+        },
+        {
+          "event": "h6_sound500",
+          "comparisons": 1,
+          "unionContribution": 1.920539129846914e-08
+        },
+        {
+          "event": "h15_sound3000",
+          "comparisons": 1,
+          "unionContribution": 2.1612818210511399e-16
+        },
+        {
+          "event": "eight other reference attacks",
+          "comparisons": 8,
+          "unionContribution": 4.336808689942018e-17,
+          "bound": "Sum of N*2^-65, using the weakest stated per-game bound for all eight"
+        }
+      ],
+      "conditionalFamilyFalseRejectionBound": 2.2189551341082988e-07,
+      "boundDecimal": "2.21895513410829873606378930022831646950481824820385372240138654238528749306059629695693749E-7"
+    },
+    "pythonCli": {
+      "distinguishingComparisons": 11,
+      "terms": [
+        {
+          "event": "h6_reference_browser_kit",
+          "comparisons": 1,
+          "unionContribution": 1.6180278457555028e-07
+        },
+        {
+          "event": "h15_reference",
+          "comparisons": 1,
+          "unionContribution": 1.1014293898106297e-08
+        },
+        {
+          "event": "h5_reference",
+          "comparisons": 1,
+          "unionContribution": 1.044193165337684e-08
+        },
+        {
+          "event": "eight other reference attacks",
+          "comparisons": 8,
+          "unionContribution": 4.336808689942018e-17,
+          "bound": "Sum of N*2^-65, using the weakest stated per-game bound for all eight"
+        }
+      ],
+      "conditionalFamilyFalseRejectionBound": 1.832590101704015e-07,
+      "boundDecimal": "1.83259010170401515066222482473498571650470654886703442453458681036424334120705363221543704E-7"
+    }
+  },
+  "combinedConditionalFamilyFalseRejectionBound": 9.389610960721386e-07,
+  "combinedBoundDecimal": "9.38961096072138584284104690652977051073450330604564518640415254463942275921434169118983091E-7",
+  "familyBudget": 1e-06,
+  "powerDiagnostics": {
+    "h6ReferenceAcceptsNullAttack": 2.079868259920415e-84,
+    "h15ReferenceAcceptsNullAttack": 7.952902688772628e-17,
+    "h15CommonSoundGateAcceptsWeakLowerBound": 0.4817876198353748,
+    "h15SoundGateAcceptsWeakLowerBound": 8.884870034279532e-09
+  },
+  "oldPlanDiagnostics": {
+    "h6UnitN400": {
+      "trials": 400,
+      "minimumWins": 353,
+      "maximumWins": 392,
+      "modelSuccessProbability": "0.932354933081041205305250865589590065034352337863645218375716790508914305569410652661738145",
+      "model": "Previous strict +/-0.1 unit tolerance",
+      "falseRejectionProbability": 9.888564206939221e-05,
+      "falseRejectionDecimal": "0.0000988856420693922098139990005794280600594711291053986871035579691546734818441871504551617545",
+      "independentLogGammaProbability": 9.888564206940155e-05,
+      "relativeDifference": 9.442919128723214e-14
+    },
+    "h5KitN200": {
+      "trials": 200,
+      "minimumWins": 198,
+      "maximumWins": 200,
+      "modelSuccessProbability": "0.998046875",
+      "model": "Previous four-standard-error kit limit; normal approximation is poor near p=1",
+      "falseRejectionProbability": 0.007351864176682626,
+      "falseRejectionDecimal": "0.00735186417668262575883015349577497160733362035795639890984503164628025633055164514637498240",
+      "independentLogGammaProbability": 0.007351864176682223,
+      "relativeDifference": 5.474201328461144e-14
+    },
+    "h6KitN40": {
+      "trials": 40,
+      "minimumWins": 31,
+      "maximumWins": 40,
+      "modelSuccessProbability": "0.932354933081041205305250865589590065034352337863645218375716790508914305569410652661738145",
+      "model": "Previous four-standard-error kit limit",
+      "falseRejectionProbability": 0.00025765662804939465,
+      "falseRejectionDecimal": "0.000257656628049394639357295550305985354242097435932206305050024525725236937398961534359697243",
+      "independentLogGammaProbability": 0.00025765662804938896,
+      "relativeDifference": 2.2091655272526848e-14
+    },
+    "h15KitN600": {
+      "trials": 600,
+      "minimumWins": 328,
+      "maximumWins": 600,
+      "modelSuccessProbability": "0.624999999999999999999999999999999999998530632061472140615039079328472192902726668054034891",
+      "model": "Previous one-sided four-standard-error kit limit",
+      "falseRejectionProbability": 3.711843891854154e-05,
+      "falseRejectionDecimal": "0.0000371184389185415398006700476670638834066856532646936259817835222300017991348081010692224145",
+      "independentLogGammaProbability": 3.711843891853494e-05,
+      "relativeDifference": 1.7781137669851228e-13
+    },
+    "nullKitN40": {
+      "trials": 40,
+      "minimumWins": 8,
+      "maximumWins": 32,
+      "modelSuccessProbability": "0.5",
+      "model": "Previous strict four-standard-error null limit",
+      "falseRejectionProbability": 4.2277022657799534e-05,
+      "falseRejectionDecimal": "0.0000422770226577995344996452331542968750000000000000000000000000000000000000000000000000000000",
+      "independentLogGammaProbability": 4.227702265779887e-05,
+      "relativeDifference": 1.5707677336281365e-14
+    },
+    "nullKitN200": {
+      "trials": 200,
+      "minimumWins": 72,
+      "maximumWins": 128,
+      "modelSuccessProbability": "0.5",
+      "model": "Previous strict four-standard-error null limit",
+      "falseRejectionProbability": 4.9729734792134965e-05,
+      "falseRejectionDecimal": "0.0000497297347921349622575954221123079473766711192286683933990054316078084446327582377931055815",
+      "independentLogGammaProbability": 4.972973479213178e-05,
+      "relativeDifference": 6.404304979683644e-14
+    },
+    "nullKitN600": {
+      "trials": 600,
+      "minimumWins": 252,
+      "maximumWins": 348,
+      "modelSuccessProbability": "0.5",
+      "model": "Previous strict four-standard-error null limit",
+      "falseRejectionProbability": 7.242955124973201e-05,
+      "falseRejectionDecimal": "0.0000724295512497320188378109624480764422552234348621756827342835162982287975315522331498471098",
+      "independentLogGammaProbability": 7.242955124972394e-05,
+      "relativeDifference": 1.1151948404549716e-13
+    }
+  }
+}

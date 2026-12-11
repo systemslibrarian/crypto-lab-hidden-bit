@@ -24,18 +24,29 @@
  *   node mutations/run.mjs --list
  */
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REGISTRY = JSON.parse(readFileSync(join(ROOT, 'mutations', 'registry.json'), 'utf8'));
+const sha256 = (value) => createHash('sha256').update(value).digest('hex');
+const cleanCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
+
+function bundleHashes() {
+  const files = readdirSync(join(ROOT, 'dist/assets')).filter((file) => file.endsWith('.js')).sort();
+  if (!files.some((file) => /^index-[^.]+\.js$/.test(file))) throw new Error('Expected index-<hash>.js production entry.');
+  const hashes = Object.fromEntries(files.map((file) => [file, sha256(readFileSync(join(ROOT, 'dist/assets', file)))]));
+  return { digest: sha256(JSON.stringify(hashes)), files: hashes };
+}
 
 /** Failure shapes that are NOT a kill, however red they look. */
 const NOT_A_KILL = [
   { pattern: /error TS\d+|Build failed|Transform failed|Could not resolve/i, label: 'build error' },
   { pattern: /Timeout .* exceeded while running "beforeAll"|webServer.*did not start/i, label: 'server never started' },
   { pattern: /net::ERR_CONNECTION_REFUSED/i, label: 'nothing served on the port' },
+  { pattern: /Test timeout|TimeoutError/i, label: 'test or interaction timeout' },
 ];
 
 function run(command, args, env = {}) {
@@ -115,6 +126,15 @@ if (selected.length === 0) {
 }
 
 const results = [];
+function writeEvidence() {
+  mkdirSync(join(ROOT, 'test-results'), { recursive: true });
+  writeFileSync(join(ROOT, 'test-results/verdict-mutations.json'), JSON.stringify({
+    schemaVersion: 2, generatedAt: new Date().toISOString(), cleanCommit,
+    selected: selected.map((entry) => entry.id),
+    allKilled: results.length === selected.length && results.every((row) => row.verdict === 'KILLED' && row.restoredPassed),
+    records: results,
+  }, null, 2) + '\n');
+}
 for (const entry of selected) {
   console.log(`\n${'='.repeat(78)}\nMUTATION ${entry.id}   marker=${entry.marker}\n${'='.repeat(78)}`);
 
@@ -128,19 +148,43 @@ for (const entry of selected) {
     console.log(`\n>>> ${entry.id}: NOT A KILL — the unmutated baseline did not pass.`);
     continue;
   }
+  const sourcePath = join(ROOT, entry.file);
+  const sourceBefore = sha256(readFileSync(sourcePath));
+  const baselineBundle = bundleHashes();
 
   // 2. MUTATE and rerun exactly the same command.
   const restore = applyMutation(entry);
   let mutated;
+  let mutatedBundle;
+  let restored;
+  let restoredBundle;
+  const sourceMutated = sha256(readFileSync(sourcePath));
   try {
     console.log(`--- mutated: ${entry.file}`);
     mutated = playwright(entry.spec, entry.grep);
+    mutatedBundle = bundleHashes();
   } finally {
     restore();
+    if (sha256(readFileSync(sourcePath)) !== sourceBefore) throw new Error(`${entry.id}: source restoration hash mismatch.`);
+    console.log(`--- restored: ${entry.spec} --grep "${entry.grep}"`);
+    restored = playwright(entry.spec, entry.grep);
+    restoredBundle = bundleHashes();
+  }
+  const evidence = {
+    entry, baseline: baselineTail, baselinePassed: true,
+    sourceHashes: { before: sourceBefore, mutated: sourceMutated, restored: sha256(readFileSync(sourcePath)) },
+    bundleHashes: { baseline: baselineBundle, mutated: mutatedBundle, restored: restoredBundle },
+    restoredPassed: restored.ok,
+  };
+  if (!restored.ok || restoredBundle.digest !== baselineBundle.digest || mutatedBundle.digest === baselineBundle.digest) {
+    results.push({ ...evidence, verdict: 'NOT A KILL (build change or restoration failed)', failure: restored.output.slice(-6000), notKill: 'bundle/restoration' });
+    writeEvidence();
+    continue;
   }
 
   if (mutated.ok) {
-    results.push({ entry, verdict: 'SURVIVED', baseline: baselineTail, failure: null, notKill: null });
+    results.push({ ...evidence, verdict: 'SURVIVED', failure: null, notKill: null });
+    writeEvidence();
     console.log(`\n>>> ${entry.id}: SURVIVED — the verdict did not branch on the mutated value.`);
     continue;
   }
@@ -151,16 +195,19 @@ for (const entry of selected) {
   console.log(body);
 
   if (notKill) {
-    results.push({ entry, verdict: `NOT A KILL (${notKill})`, baseline: baselineTail, failure: body, notKill });
+    results.push({ ...evidence, verdict: `NOT A KILL (${notKill})`, failure: body, notKill });
+    writeEvidence();
     console.log(`\n>>> ${entry.id}: NOT A KILL — ${notKill}.`);
     continue;
   }
   if (!failed.some((title) => title.includes(entry.grep))) {
-    results.push({ entry, verdict: 'NOT A KILL (wrong assertion)', baseline: baselineTail, failure: body, notKill: 'wrong assertion' });
+    results.push({ ...evidence, verdict: 'NOT A KILL (wrong assertion)', failure: body, notKill: 'wrong assertion' });
+    writeEvidence();
     console.log(`\n>>> ${entry.id}: NOT A KILL — failed tests were ${failed.join('; ')}, not the marker's own.`);
     continue;
   }
-  results.push({ entry, verdict: 'KILLED', baseline: baselineTail, failure: body, notKill: null });
+  results.push({ ...evidence, verdict: 'KILLED', failure: body, notKill: null });
+  writeEvidence();
   console.log(`\n>>> ${entry.id}: KILLED by its own assertion.`);
 }
 
@@ -169,5 +216,6 @@ for (const { entry, verdict } of results) {
   console.log(`${verdict.padEnd(30)} ${entry.marker.padEnd(16)} ${entry.id}`);
 }
 const bad = results.filter((result) => result.verdict !== 'KILLED');
+writeEvidence();
 console.log(`\n${results.length - bad.length}/${results.length} killed.`);
 process.exit(bad.length === 0 ? 0 : 1);

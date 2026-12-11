@@ -9,9 +9,9 @@
 #
 # Stated value: Advantage 1 − 2⁻²⁵⁶ (success probability 1 − 2⁻²⁵⁷).
 
-async def attack(oracle):
+def adversary(oracle) -> int:
     # the halves of F(M) and F(complement M) swap
     m = bytes(16)
-    a0, a1 = blocks(await oracle.f(m))
-    b0, b1 = blocks(await oracle.f(complement(m)))
+    a0, a1 = blocks(oracle.f(m))
+    b0, b1 = blocks(oracle.f(complement(m)))
     return 1 if a0 == b1 and a1 == b0 else 0

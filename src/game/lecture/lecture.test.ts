@@ -42,7 +42,7 @@ async function measure(id: string, source: string, variant: LectureVariant, tria
     wins += Number(result.won);
   }
   const p = wins / trials;
-  return { p, advantage: 2 * p - 1 };
+  return { p, advantage: 2 * p - 1, wins };
 }
 
 describe('vendored DES (Feistel Forge, CAVP known answers)', () => {
@@ -100,14 +100,33 @@ describe('lecture constructions match their stated definitions', () => {
 });
 
 describe('starters lose', () => {
-  it('each starter runs to completion and measures no advantage (collision starters never win)', async () => {
-    const trials = 200;
+  it('each constant starter has exactly zero advantage across both worlds; collision placeholders never win', async () => {
     for (const exercise of LECTURE_DEFINITIONS) {
-      const { p, advantage } = await measure(exercise.id, exercise.starter, 'weak', trials);
-      if (exercise.metric.kind === 'collision') expect(p, exercise.id).toBe(0);
-      else expect(Math.abs(advantage), exercise.id).toBeLessThan(0.25);
+      if (exercise.metric.kind === 'collision') {
+        expect((await play(exercise.starter, exercise.create('weak') as StudentGame<unknown>)).won).toBe(false);
+        continue;
+      }
+      let wins = 0;
+      for (const bit of [0, 1] as const) {
+        const native = crypto.getRandomValues.bind(crypto);
+        const original = Object.getOwnPropertyDescriptor(crypto, 'getRandomValues');
+        let bits = 0;
+        let game: StudentGame<unknown>;
+        Object.defineProperty(crypto, 'getRandomValues', { configurable: true, value<T extends ArrayBufferView<ArrayBuffer>>(view: T): T {
+          if (view instanceof Uint8Array && view.byteLength === 1) { bits += 1; view[0] = bit; return view; }
+          return native(view); // all key draws retain native entropy
+        } });
+        try { game = exercise.create('weak') as StudentGame<unknown>; }
+        finally { if (original) Object.defineProperty(crypto, 'getRandomValues', original); else delete (crypto as unknown as Record<string, unknown>).getRandomValues; }
+        expect(bits, exercise.id).toBe(1);
+        const noQueries = Object.fromEntries(Object.keys(game.oracles).map((name) => [name, async () => { throw new Error('A shape-only starter queried its oracle'); }]));
+        const outcome = await play(exercise.starter, { ...game, oracles: noQueries });
+        expect(outcome, exercise.id).toEqual({ won: bit === 0, bit, guess: 0 });
+        wins += Number(outcome.won);
+      }
+      expect(2 * (wins / 2) - 1, exercise.id).toBe(0);
     }
-  }, 120_000);
+  });
 
   it('the list includes H6', () => {
     expect(LECTURE_DEFINITIONS.map((entry) => entry.ref)).toContain('H6');
@@ -163,11 +182,45 @@ describe('H6: FF1 on six digits', () => {
     // the repeats above contribute one input → one output, so nothing is counted.
     const seen = new Map<number, number>();
     [[424242, first!], [7, again[0]!], [424242, again[1]!], [424242, again[2]!]].forEach(([x, y]) => seen.set(x!, y!));
-    const outputs = [...seen.values()];
-    expect(new Set(outputs).size).toBe(seen.size);
+    expect(seen.size).toBe(2);
+    expect(seen.get(424242)).toBe(first);
+    expect(seen.get(7)).toBe(again[0]);
+    // Different inputs may legitimately collide in a random function. Do not
+    // accidentally require this random world to be a permutation.
     // The four inputs used four queries of the budget: repeats count.
     const outcome = await game.finish(0);
     expect(outcome.won).toBe(true);
+  });
+
+  it('the random-function table permits a collision between distinct inputs and keeps both entries stable', async () => {
+    // A deterministic functional fixture, never a source of statistical evidence.
+    // Key generation happened before this scoped override and retains native entropy.
+    const game = ff1BirthdayGame('weak', 0);
+    const native = crypto.getRandomValues.bind(crypto);
+    const original = Object.getOwnPropertyDescriptor(crypto, 'getRandomValues');
+    let draws = 0;
+    Object.defineProperty(crypto, 'getRandomValues', { configurable: true, value<T extends ArrayBufferView<ArrayBuffer>>(view: T): T {
+      if (view instanceof Uint32Array && view.length === 2) {
+        draws += 1;
+        expect(draws, 'only previously unseen inputs draw a table value').toBeLessThanOrEqual(2);
+        view[0] = 0;
+        view[1] = 123456;
+        return view;
+      }
+      return native(view);
+    } });
+    try {
+      expect(await game.oracles.f!([7, 424242, 7])).toEqual([123456, 123456, 123456]);
+      expect(await game.oracles.f!([424242])).toEqual([123456]);
+      expect(draws).toBe(2);
+      // The cached repetitions still consume calls: 4 + 1997 exceeds 2000.
+      await expect(game.oracles.f!(Array(1997).fill(7))).rejects.toThrow(/total to 2001/);
+      expect(draws).toBe(2);
+    } finally {
+      if (original) Object.defineProperty(crypto, 'getRandomValues', original);
+      else delete (crypto as unknown as Record<string, unknown>).getRandomValues;
+      game.dispose?.();
+    }
   });
 
   it('repeats count against the budget: 1,999 + 2 of the same input is over budget', async () => {
@@ -202,31 +255,46 @@ describe('H6: FF1 on six digits', () => {
 });
 
 describe.each(REF_CASES)('$ref $id: reference, null and sound-construction mutation', (entry) => {
-  const trials = 400;
+  // Counts and acceptance boundaries are fixed before collecting evidence.
+  // Keep the existing thresholds; use enough samples for the family of tests.
+  const referenceTrials = entry.ref === 'H15' ? 3000 : entry.ref === 'H6' ? 900 : 400;
+  const nullTrials = entry.kind === 'collision' ? 400 : 600;
+  const soundTrials = entry.kind === 'collision' ? 400 : entry.ref === 'H15' ? 3000 : entry.ref === 'H6' ? 500 : 600;
   it(`the reference attack reaches the stated ${entry.kind === 'collision' ? 'success' : 'advantage'} ${entry.statedText}`, async () => {
-    const { p, advantage } = await measure(entry.id, entry.attack, 'weak', trials);
+    const { p, advantage } = await measure(entry.id, entry.attack, 'weak', referenceTrials);
     const measured = entry.kind === 'collision' ? p : advantage;
-    if (entry.stated < 0.99) {
-      // H6: the stated value is a birthday probability well below 1; at 400 trials the
-      // advantage's standard error is about 0.035, so 0.1 is roughly three of them.
+    if (entry.bound === 'lower') {
+      // One-sided: additional successes satisfy a lower-bound claim. Under its
+      // boundary p=5/8, P(W<=1725) for N=3000 is <1.102e-8.
+      expect(measured).toBeGreaterThan(entry.stated - 0.1);
+      expect(measured).toBeLessThanOrEqual(1);
+    } else if (entry.stated < 0.99) {
+      // H6: retain strict ±0.1, with N=900 accepting wins 795..884.
+      // The exact birthday model gives false rejection <2.993e-8.
       expect(Math.abs(measured - entry.stated)).toBeLessThan(0.1);
     } else {
-      // Every other stated value is ≥ 1 − 2^-8; at 400 trials anything below 0.95 is a real miss.
+      // Keep >0.95 at N=400; H5 is the worst case, false rejection <1.045e-8.
       expect(measured).toBeGreaterThan(0.95);
       expect(measured).toBeLessThanOrEqual(1);
     }
-  }, 60_000);
+  }, entry.ref === 'H6' ? 180_000 : 60_000);
 
   it('a guessing / do-nothing program measures near zero', async () => {
-    const { p, advantage } = await measure(entry.id, entry.nullAttack, 'weak', trials);
+    const { p, advantage } = await measure(entry.id, entry.nullAttack, 'weak', nullTrials);
     if (entry.kind === 'collision') expect(p).toBe(0);
     else expect(Math.abs(advantage)).toBeLessThan(0.25);
   }, 60_000);
 
   it('the same reference attack measures about zero against the sound construction', async () => {
-    const { p, advantage } = await measure(entry.id, entry.attack, 'sound', trials);
+    const { p, advantage, wins } = await measure(entry.id, entry.attack, 'sound', soundTrials);
     if (entry.kind === 'collision') expect(p).toBe(0);
     else expect(Math.abs(advantage)).toBeLessThan(0.25);
+    if (entry.ref === 'H15') {
+      // Strict theoretical |advantage|<0.15, expressed as integer boundaries to
+      // avoid floating-point behavior at exactly 0.15. Keep the old gate above.
+      expect(wins).toBeGreaterThanOrEqual(1276);
+      expect(wins).toBeLessThanOrEqual(1724);
+    }
   }, 60_000);
 });
 
@@ -275,7 +343,7 @@ describe('worked solutions ship on purpose (Prof. Hoang, 10 Dec 2026)', () => {
   it('every lecture exercise carries its worked solution in both languages, with the credit line on its card', () => {
     for (const exercise of lectureExercises('weak')) {
       expect(exercise.worked?.source, exercise.id).toMatch(/^async function attack\(oracle\)/);
-      expect(exercise.worked?.pythonSource, exercise.id).toMatch(/^async def attack\(oracle\):/);
+      expect(exercise.worked?.pythonSource, exercise.id).toMatch(exercise.metric.kind === 'collision' ? /^def attack\(oracle\) -> dict\[str, bytes\]:/ : /^def adversary\(oracle\) -> int:/);
       expect(exercise.worked?.explanation.length, exercise.id).toBeGreaterThan(80);
       expect(exercise.card?.credit, exercise.id).toBe(LECTURE_CREDIT);
     }

@@ -8,10 +8,10 @@ import {
   workedAttack,
   type RealRandomTrace,
 } from '../game/real-random';
-import { LECTURE_DEFINITIONS, lectureExercises, type LectureAnswer } from '../game/lecture/exercises';
+import { lectureExercises, type LectureAnswer } from '../game/lecture/exercises';
 import { readingSectionMarkup } from '../game/lecture/reading';
 import { EXPOSED_BIT_EXTENSION_PYTHON, ORIGINAL_PYTHON_STARTER, ORIGINAL_PYTHON_WORKED } from '../game/lecture/solutions';
-import { escapeHtml, query } from './dom';
+import { query } from './dom';
 import { hydrateIcons } from './icons';
 
 const EXPLANATIONS: Readonly<Record<string, string>> = {
@@ -65,7 +65,7 @@ const exercises: readonly StudentExercise<0 | 1>[] = REAL_RANDOM_EXERCISES.map((
   apiHint: 'async function attack(oracle) returns a bit. Call await oracle.encrypt(message) with an array or Uint8Array; the response is a Uint8Array. The starter only guesses.',
   metric: { kind: 'distinguishing' },
   starter: STUDENT_STARTER,
-  python: { starter: ORIGINAL_PYTHON_STARTER, apiHint: 'async def attack(oracle) returns a bit. Call await oracle.encrypt(message) with bytes or a list of numbers; the response is bytes. The starter only guesses.' },
+  python: { starter: ORIGINAL_PYTHON_STARTER, apiHint: 'def adversary(oracle) -> int returns a bit. Call oracle.encrypt(message) with bytes or a list of numbers; the response is bytes. The starter only guesses.' },
   worked: {
     source: workedAttack(exercise.id),
     pythonSource: ORIGINAL_PYTHON_WORKED[exercise.id],
@@ -88,25 +88,27 @@ const exercises: readonly StudentExercise<0 | 1>[] = REAL_RANDOM_EXERCISES.map((
 }));
 
 export function initStudent(): void {
-  const refs = new Map(LECTURE_DEFINITIONS.map((definition) => [definition.id, definition.ref] as const));
-  query<HTMLElement>('#lecture-reading').innerHTML = readingSectionMarkup((id) => refs.get(id) ?? id, escapeHtml);
-  mountStudentWorkspace(query<HTMLElement>('#student-adversary'), {
+  query<HTMLElement>('#lecture-reading').innerHTML = readingSectionMarkup();
+  mountStudentWorkspace(query<HTMLElement>('#challenge'), {
     // The lecture-note exercises come first, so the page opens on H1. Every one
     // ships a card, a starter and (since Dec 2026) a worked solution in both
     // languages. Then AES-ECB in its own section, and the two toys as a warm-up.
     exercises: [...lectureExercises('weak'), ...exercises] as StudentExercise<LectureAnswer>[],
     defaultGroup: 'Real vs random strings (original exercises)',
-    heading: 'Write your own adversary',
+    kind: 'Distinguish',
+    level: 'Advanced',
+    goal: 'Write a program that tells the real construction from its comparison world, then measure how often it succeeds.',
+    languages: ['python'],
     kicker: 'STUDENT-WRITTEN ADVERSARIES',
     badge: 'EXHIBIT 09',
-    intro: 'Choose the queries, write the test, and commit a guess. The lab supplies the hidden game and runs your program again from a fresh start for every trial.',
+    intro: 'Write a program that tests a weakness in the selected construction. Comparing its predicted and measured results shows how a construction can fail even when its underlying primitive works correctly.',
     worldsLabel: 'The two worlds in this game',
     worlds: [
       { label: 'WORLD 1 · REAL', title: 'The construction answers', description: 'Your queries go to the construction under one secret key. That key stays fixed throughout this game.' },
-      { label: 'WORLD 0 · RANDOM', title: 'Randomness answers', description: 'In the original exercises and the encryption games, every query receives a fresh uniform string of the real response\u2019s length. In the PRF games, a random function answers: a repeated input gets the same answer. Each card states its game.' },
+      { label: 'WORLD 0', title: 'The comparison world answers', description: 'In the PRF games, a random function answers: a repeated input gets the same answer. In the real-vs-random-string games, each response is a fresh uniform string. In the left-or-right game, the oracle really encrypts your first submitted message. Each card states its game.' },
     ],
     rules: `A fresh key and fair hidden bit start each independent distinguishing game: return 1 for real or 0 for random (in the left-or-right game, 1 means M1 was encrypted). A collision game has no secret: return { x1, x2 }. In the three original exercises the oracle accepts at most ${MAX_STUDENT_QUERIES} queries in a real-vs-random-string (IND$-CPA) game; each lecture-note exercise states its own game, query budget and target on its card, and its collision games have no hidden bit. A new game resets the key, bit, query count, and your program's state. Exhibit 01 also uses a left-or-right game: one bit selects between two submitted plaintexts; its ciphertext is real in both worlds. These are different security definitions.`,
-    runtimeHint: 'Code runs in a fresh isolated frame and worker for each game. Your program receives oracle responses, never the key or hidden bit. A time limit stops an unfinished game. Code errors and interrupted games are reported separately.',
+    runtimeHint: 'Code runs in an isolated frame and worker, with a fresh Python namespace for each game. Your program receives oracle responses, never the key or hidden bit. A time limit stops an unfinished game. Code errors and interrupted games are reported separately.',
     traceHint: 'The world is revealed only after your program has committed its guess. A new game starts from scratch.',
     classroom: {
       steps: [
@@ -121,7 +123,7 @@ export function initStudent(): void {
       link: { href: 'https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/main/docs/student-adversaries.md', label: 'Open the complete worksheet and instructor notes' },
     },
     maxTrials: MAX_STUDENT_TRIALS,
-    pythonKit: { href: 'hidden-bit-python-kit.zip', label: 'Download the take-home Python kit (zip)' },
+    pythonKit: { href: 'hidden-bit-python-kit.zip', label: 'Download the Python kit' },
     worksheets: { student: 'worksheets/', instructor: 'worksheets/instructor.html' },
     onMount: hydrateIcons,
   });

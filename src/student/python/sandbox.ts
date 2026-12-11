@@ -41,7 +41,8 @@ self.addEventListener('message', async (event) => {
       for (const [name, bytes] of Object.entries(files)) served.set(name, bytes);
       const blobUrl = (name, type) => URL.createObjectURL(new Blob([served.get(name)], {type}));
       // Pyodide asks for its files by URL. Answer from memory; refuse anything else.
-      const base = 'https://pyodide.invalid/';
+      const base = data.indexURL;
+      if (typeof base !== 'string' || !/^https?:\/\//.test(base) || !base.endsWith('/')) throw new Error('Invalid self-hosted Python base URL.');
       self.fetch = async (input) => {
         const url = String(input instanceof Request ? input.url : input);
         const name = url.startsWith(base) ? url.slice(base.length) : '';
@@ -121,7 +122,7 @@ export function createPythonSandboxDocument(session: string): string {
           const value = reply.data;
           if (!value || typeof value !== 'object') { tell({type: 'fatal', message: 'The Python worker sent an invalid message.'}); return; }
           if (value.type === 'worker-ready') {
-            worker.postMessage({type: 'boot', files: data.files, helpers: data.helpers, runner: data.runner});
+            worker.postMessage({type: 'boot', files: data.files, helpers: data.helpers, runner: data.runner, indexURL: data.indexURL});
             return;
           }
           if (['booted', 'boot-error', 'query', 'done'].includes(value.type)) tell(value);

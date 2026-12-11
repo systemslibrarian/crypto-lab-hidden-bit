@@ -7,7 +7,7 @@
  */
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,12 +32,22 @@ const scratch = mkdtempSync(join(tmpdir(), 'hidden-bit-challenger-'));
 const evidencePath = join(root, 'test-results/challenger-mutations.json');
 const records = [];
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
+const cleanCommit = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout.trim();
+
+function bundleHashes() {
+  const files = readdirSync(join(root, 'dist/assets')).filter((file) => file.endsWith('.js')).sort();
+  if (!files.some((file) => /^index-[^.]+\.js$/.test(file))) throw new Error('Expected index-<hash>.js production entry.');
+  const hashes = Object.fromEntries(files.map((file) => [file, sha256(readFileSync(join(root, 'dist/assets', file)))]));
+  return { digest: sha256(JSON.stringify(hashes)), files: hashes };
+}
 
 function run(command, commandArgs, extra = {}) {
   const result = spawnSync(command, commandArgs, {
     cwd: root,
     encoding: 'utf8',
-    timeout: 180_000,
+    // Fresh browser startup may use 120s and the longest current owner allows 360s.
+    // Give the structured report time to finish; timeouts remain NOT A KILL.
+    timeout: command === 'npx' && commandArgs[0] === 'playwright' ? 600_000 : 180_000,
     maxBuffer: 32 * 1024 * 1024,
     env: { ...process.env, CI: '1', ...extra },
   });
@@ -113,6 +123,7 @@ function writeEvidence() {
   writeFileSync(evidencePath, JSON.stringify({
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
+    cleanCommit,
     selected: selected.map((entry) => entry.id),
     allKilled: records.length === selected.length && records.every((record) => record.killed && record.restoredPassed),
     records,
@@ -134,12 +145,14 @@ try {
       retries: 0,
       freshBrowserServer: entry.owner.kind === 'browser',
       sourceHashes: {},
+      bundleHashes: {},
       patches: entry.patches,
       assertionFailure: '',
     };
     records.push(record);
     requireBuild(`${entry.id} baseline`);
     requirePass(owning(entry, 'baseline'), `${entry.id} baseline`);
+    record.bundleHashes.baseline = bundleHashes();
     record.baselinePassed = true;
     try {
       for (const patch of entry.patches) {
@@ -155,6 +168,8 @@ try {
       }
       requireBuild(`${entry.id} mutant`);
       record.mutantBuilt = true;
+      record.bundleHashes.mutated = bundleHashes();
+      if (record.bundleHashes.mutated.digest === record.bundleHashes.baseline.digest) throw new Error(`${entry.id}: mutation did not change the production bundle.`);
       record.assertionFailure = assertKilled(owning(entry, 'mutated'), entry.id);
       record.killed = true;
     } finally {
@@ -163,6 +178,8 @@ try {
         if (readFileSync(join(root, file), 'utf8') !== original) throw new Error(`${entry.id}: exact source restoration failed.`);
       }
       requireBuild(`${entry.id} restored`);
+      record.bundleHashes.restored = bundleHashes();
+      if (record.bundleHashes.restored.digest !== record.bundleHashes.baseline.digest) throw new Error(`${entry.id}: restored production bundle differs from baseline.`);
       requirePass(owning(entry, 'restored'), `${entry.id} restored`);
       record.restoredPassed = true;
       for (const [file, original] of originals) {

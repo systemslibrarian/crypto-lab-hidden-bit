@@ -17,7 +17,14 @@ Every error message says what was expected, what arrived, and what to do.
 This file is the one copy: the browser editor loads this exact text.
 """
 
-__all__ = ["xor", "blocks", "concat", "equal", "complement", "fill"]
+__all__ = ["hex", "xor", "blocks", "concat", "equal", "complement", "fill"]
+
+
+def hex(text):
+    """Parse hexadecimal text into bytes; data.hex() performs the reverse."""
+    if not isinstance(text, str):
+        raise TypeError("hex: pass hexadecimal text, for example hex('00ff').")
+    return bytes.fromhex(text)
 
 
 def _describe(value):

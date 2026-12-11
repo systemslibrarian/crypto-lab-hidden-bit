@@ -1,7 +1,7 @@
 # H13 · Davies–Meyer on DES
 # Adapted from V. T. Hoang, CIS 5371 lecture notes (FSU).
 # Run: python run_game.py H13 starters/H13.py
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # No secret here: find two DIFFERENT inputs with the same hash.
     # Public tools (no budget, at most 64 calls): oracle.des(x, v), oracle.hash(xv)
     # Helpers in scope: xor, blocks, concat, equal, complement, fill.

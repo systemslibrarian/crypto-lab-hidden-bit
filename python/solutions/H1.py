@@ -9,8 +9,8 @@
 #
 # Stated value: Advantage 1 − 2⁻¹²⁸ (success probability 1 − 2⁻¹²⁹).
 
-async def attack(oracle):
+def adversary(oracle) -> int:
     # F(0) xor F(1^n) = 1^n for M xor K, whatever K is
-    y0 = await oracle.f(bytes(16))
-    y1 = await oracle.f(fill(16, 0xFF))
+    y0 = oracle.f(bytes(16))
+    y1 = oracle.f(fill(16, 0xFF))
     return 1 if xor(y0, y1) == fill(16, 0xFF) else 0

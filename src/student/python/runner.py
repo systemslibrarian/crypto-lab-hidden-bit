@@ -12,7 +12,7 @@ import warnings
 warnings.filterwarnings("ignore", message=r"coroutine .* was never awaited")
 
 _FILENAME = "<your program>"
-_HELPER_NAMES = ("xor", "blocks", "concat", "equal", "complement", "fill")
+_HELPER_NAMES = ("hex", "xor", "blocks", "concat", "equal", "complement", "fill")
 _HELPERS = {name: globals()[name] for name in _HELPER_NAMES}
 _SAFE_INT = 2**53 - 1
 _BYTES_TAG = "__bytes__"
@@ -77,9 +77,9 @@ class _Oracle:
             raise AttributeError(f"The oracle has no method {name!r}. This game offers: {', '.join(names)}.")
         call = object.__getattribute__(self, "_call")
 
-        async def method(*args):
+        def method(*args):
             argument = args[0] if len(args) == 1 else list(args)
-            return await call(name, argument)
+            return call(name, argument)
 
         method.__name__ = name
         return method
@@ -92,6 +92,19 @@ class _Oracle:
 
     def __repr__(self):
         return f"<oracle: {', '.join(object.__getattribute__(self, '_names'))}>"
+
+
+class _SyncOracle(_Oracle):
+    """Suspend this Python stack until the real parent-side oracle replies."""
+
+    def __getattr__(self, name):
+        from pyodide.ffi import run_sync
+        method = super().__getattr__(name)
+
+        def synchronous(*args):
+            return run_sync(method(*args))
+
+        return synchronous
 
 
 def _describe(error):
@@ -117,29 +130,55 @@ async def _crypto_lab_run(source, methods_json, result_format, pending_message, 
     """Run one game. Returns a JSON string: {ok, result | message, output}."""
     output = io.StringIO()
     saved = sys.stdout, sys.stderr
-    pending = [0]
+    pending = set()
+    failures = []
 
-    async def call(name, argument):
-        payload = json.dumps(_encode(argument))
-        pending[0] += 1
-        try:
-            reply = await invoke(name, payload)
-        finally:
-            pending[0] -= 1
-        return _decode(json.loads(str(reply)))
+    def call(name, argument):
+        # Register at call creation, before the returned coroutine is awaited.
+        # Otherwise a forgotten await never enters the coroutine body and is
+        # indistinguishable from making no call at all.
+        async def complete():
+            try:
+                payload = json.dumps(_encode(argument))
+                reply = await invoke(name, payload)
+                return _decode(json.loads(str(reply)))
+            except BaseException as error:
+                # A local wire error can occur before the parent sees a query.
+                # Catching that error in student code must not score the game.
+                failures.append(error)
+                raise
+            finally:
+                pending.discard(awaitable)
+
+        awaitable = complete()
+        pending.add(awaitable)
+        return awaitable
 
     try:
         sys.stdout = sys.stderr = output
         namespace = {"__name__": "__student__"}
         namespace.update(_HELPERS)
         exec(compile(source, _FILENAME, "exec"), namespace)
-        attack = namespace.get("attack")
+        entry = next((name for name in ("adversary", "forge", "recover", "predict", "build_input", "attack")
+                      if callable(namespace.get(name))), "attack")
+        attack = namespace.get(entry)
         if not callable(attack):
-            raise _StudentError("Define async def attack(oracle): at the top level of your program.")
-        result = attack(_Oracle(json.loads(methods_json), call))
+            raise _StudentError("Define the exercise's entry point, such as def adversary(oracle) -> int:, at the top level of your program.")
+        asynchronous = inspect.iscoroutinefunction(attack)
+        if not asynchronous:
+            from pyodide.ffi import can_run_sync
+            if not can_run_sync():
+                raise _StudentError("Python could not run synchronous oracle calls in this browser. Update your browser or use the take-home Python kit.")
+        oracle = (_Oracle if asynchronous else _SyncOracle)(json.loads(methods_json), call)
+        # A Build program with no arguments may use only the public oracle
+        # advertised by its contract; the parent still owns all private state.
+        namespace["oracle"] = oracle
+        result = attack() if entry == "build_input" and not inspect.signature(attack).parameters else attack(oracle)
         if inspect.isawaitable(result):
             result = await result
-        if pending[0]:
+        if failures:
+            raise failures[0]
+        if pending:
             raise _StudentError(pending_message)
         if result is None:
             raise _StudentError(
@@ -152,10 +191,22 @@ async def _crypto_lab_run(source, methods_json, result_format, pending_message, 
                 result = int(result)
             if not isinstance(result, int) or result not in (0, 1):
                 raise _StudentError("attack(oracle) must return the number 0 or 1.")
+        # The ordinary message/tag Forge contract is a concrete tuple. Adapt
+        # only that named entry point, leaving legacy structured games intact.
+        if entry == "forge" and isinstance(result, tuple) and len(result) == 2:
+            if not all(isinstance(value, bytes) for value in result):
+                raise _StudentError("forge(oracle) must return tuple[bytes, bytes]: (message, tag).")
+            result = {"message": result[0], "tag": result[1]}
         body = {"ok": True, "result": _encode(result)}
     except BaseException as error:  # SystemExit and KeyboardInterrupt end the game too
         body = {"ok": False, "message": _describe(error)}
     finally:
+        # Close unstarted calls explicitly so a rejected program does not
+        # leave abandoned coroutine objects or warnings behind.
+        for awaitable in tuple(pending):
+            if inspect.getcoroutinestate(awaitable) == inspect.CORO_CREATED:
+                awaitable.close()
+        pending.clear()
         sys.stdout, sys.stderr = saved
     body["output"] = output.getvalue()[-4000:]
     return json.dumps(body)

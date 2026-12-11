@@ -1,5 +1,5 @@
 /** The helper names a Python program sees, in python/labkit/helpers.py's order. */
-export const PYTHON_HELPER_NAMES = ['xor', 'blocks', 'concat', 'equal', 'complement', 'fill'] as const;
+export const PYTHON_HELPER_NAMES = ['hex', 'bytes', 'xor', 'blocks', 'concat', 'equal', 'complement', 'fill'] as const;
 
 /**
  * Pre-run checks for the mistakes Python students make with an async oracle.
@@ -12,14 +12,12 @@ export function lintPythonSource(source: string): string[] {
     .replace(/("""|''')[\s\S]*?\1/g, '""')
     .replace(/(["'])(?:\\.|(?!\1)[^\\\n])*\1/g, '""')
     .replace(/#[^\n]*/g, '');
-  if (/^\s*def\s+attack\s*\(/m.test(code) && !/^\s*async\s+def\s+attack\s*\(/m.test(code)) {
-    warnings.push('Write async def attack(oracle): with async in front. Oracle calls must be awaited, and await only works inside an async def.');
-  }
+  const asynchronous = /^\s*async\s+def\s+(?:attack|adversary|forge|recover|predict|build_input)\s*\(/m.test(code);
   if (!/\breturn\b/.test(code)) {
-    warnings.push('Your program has no return statement. attack(oracle) must return its answer, for example return 1 or return {"message": m, "tag": t}.');
+    warnings.push('Your program has no return statement. Your entry function must return the answer required by this exercise; for a distinguishing game, use return 0 or return 1.');
   }
   const calls = [...code.matchAll(/(^|[^\w.])(await\s+)?oracle\.[A-Za-z_]\w*\s*\(/g)];
-  if (calls.some((match) => !match[2])) {
+  if (asynchronous && calls.some((match) => !match[2])) {
     warnings.push('An oracle call is missing await. Write y = await oracle.f(m): without await you get a coroutine, not bytes.');
   }
   if (/\bis\s+(?:not\s+)?(?!None\b|True\b|False\b)[A-Za-z_]/.test(code)) {

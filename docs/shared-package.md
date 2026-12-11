@@ -35,13 +35,13 @@ The consumer's build bundles the imported JavaScript and CSS into its own static
 
 ### Helpers, cards and the budgeted-game kit
 
-Every program that runs in the workspace has the same seven helpers in scope: `hex`, `bytes`, `xor`, `blocks`, `concat`, `equal` and `complement` (`createStudentHelpers`, `STUDENT_HELPER_NAMES`). The worker and the page share one implementation. `lintStudentSource` warns about `===` between byte arrays, a missing `return`, and an oracle call without `await`.
+The JavaScript compatibility runtime supplies seven helpers: `hex`, `bytes`, `xor`, `blocks`, `concat`, `equal` and `complement` (`createStudentHelpers`, `STUDENT_HELPER_NAMES`). The worker and the page share one implementation. Its `lintStudentSource` warns about `===` between byte arrays, a missing `return`, and an oracle call without `await`. Python uses its native `bytes` and equality, with the documented helpers from `python/labkit/helpers.py`; canonical synchronous entry points receive actual oracle results through the runtime bridge. The Python linter requires `await` only when a program deliberately uses the supported asynchronous compatibility form.
 
-An exercise may carry a `card` (construction, SVG `diagram`, game, budget, prediction, notes, credit and links) and a `group` for the menu, and may omit `worked`. `createBudgetedGame`, `readBytes`, `readGuess` and `readRecord` build a game with a counted budget, free public tools, plain length errors and fail-closed handling. A method may declare `cost(argument)` to charge one call for several queries; H6 charges a batch of inputs by its length. The budget check runs before the oracle. Without `cost` a call counts once, so existing games are unchanged. Logged outputs may be any wire value, not only bytes. `metric.kind` is one of `distinguishing`, `forgery`, `ciphertext-forgery` and `collision`. Every panel links the primer at `STUDENT_PRIMER_URL` unless `primer: false`.
+An exercise may carry a `card` (construction, SVG `diagram`, game, budget, prediction, notes, credit and links) and a `group` for the menu, and may omit `worked`. `createBudgetedGame`, `readBytes`, `readGuess` and `readRecord` build a game with a counted budget, free public tools, plain length errors and fail-closed handling. A method may declare `cost(argument)` to charge one call for several queries; H6 charges a batch of inputs by its length. The budget check runs before the oracle. Without `cost` a call counts once, so existing games are unchanged. Logged outputs may be any wire value, not only bytes. `metric.kind` supports `distinguishing`, `forgery`, `ciphertext-forgery`, `collision`, `recovery`, `prediction` and `build`. The [canonical contracts](canonical-contracts.md) define return schemas and the separate exact-check mode: one check, no sampling interval and no empirical percentage. Every panel links the primer at `STUDENT_PRIMER_URL` unless `primer: false`.
 
 ### Python, share links, worksheets and Dual Counter Mode (Dec 2026)
 
-The workspace offers Python (the default) and JavaScript. A consumer that mounts it also needs Pyodide's
+The workspace defaults to Python only. The rollout permits an explicit `languages: ['python', 'javascript']` option only in AES Modes, Nonce Collision, Format Ward and Salamander. Hidden Bit and MAC Race use Python only. A consumer that mounts it also needs Pyodide's
 files served next to its page, because the Python runner never uses a CDN. Two Vite plugins ship for that,
 and MAC Race uses both:
 
@@ -57,7 +57,7 @@ export default { plugins: [pyodideAssets(), pythonKit({ fileName: 'lab-python-ki
 `crypto-lab-hidden-bit/experiments/worksheet.css` with `renderWorksheet` from `./experiments`, and
 `crypto-lab-hidden-bit/python-helpers` (the one Python helpers file, which a consumer's kit copies and
 checks byte for byte). New `StudentExercise` fields: `python.starter`, `python.apiHint`, and
-`worked.pythonSource`; new workspace options: `languages`, `pyodideUrl`, `pythonKit`, `worksheets`, `share`.
+`worked.pythonSource`; workspace options include `languages`, `pyodideUrl`, `pythonKit`, `worksheets` and `share`. The standard also requires `kind`, `level` and a plain-language `goal`. The shared release identifier and exact Pyodide version are exported as `CHALLENGE_RELEASE` and `PYODIDE_VERSION`; consumers must additionally pin the full reviewed Git commit. Direct runtime tests import `crypto-lab-hidden-bit/python-runtime`, while ordinary consumers let the workspace load that chunk on first Run. Shared `ReadingData`, `renderReadingSection`, `readingMarkdown` and worksheet rendering use one citation module per lab.
 
 ## Version and installation tradeoffs
 

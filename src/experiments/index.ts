@@ -6,6 +6,9 @@ export type {
   StudentExercise,
   StudentExerciseCard,
   StudentMetricKind,
+  StudentMetricMode,
+  StudentMetric,
+  ChallengeKind,
   StudentGame,
   StudentOutcome,
   StudentQuery,
@@ -13,8 +16,11 @@ export type {
   StudentWorkspaceOptions,
 } from './types';
 export type { OracleHandlers, WireValue } from '../student/runtime';
-export { createPythonRuntime, defaultPyodideUrl, loadPyodideFiles, resetPythonHost, wireFromJson, wireToJson, type PythonRuntime, type PythonRuntimeOptions } from '../student/python/runtime';
+export type { PythonRuntime, PythonRuntimeOptions } from '../student/python/runtime';
 export { lintPythonSource, PYTHON_HELPER_NAMES } from '../student/python/lint';
 export { decodeShare, encodeShare, SHARE_LIMIT, type SharedProgram, type StudentLanguage } from './share';
 export { pythonApiHint, pythonStarterFor } from './python-text';
 export { renderWorksheet, type WorksheetOptions } from './worksheet';
+
+export { renderReadingSection, withReadingNotes, readingMarkdown, readingEntries, type ReadingData, type ReadingPaper } from './reading';
+export { CHALLENGE_RELEASE, PYODIDE_VERSION } from './release';

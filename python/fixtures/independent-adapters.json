@@ -1,0 +1,92 @@
+{
+  "provenance": "Published primitive anchors and independently derived adapter values. No product code or existing fixture outputs imported.",
+  "published_aes128": {
+    "source": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38a.pdf",
+    "sections": [
+      "F.1.1, printed p.24 (PDF p.31)",
+      "F.2.1, printed p.27 (PDF p.34)"
+    ],
+    "key": "2b7e151628aed2a6abf7158809cf4f3c",
+    "iv": "000102030405060708090a0b0c0d0e0f",
+    "plaintext_blocks": [
+      "6bc1bee22e409f96e93d7e117393172a",
+      "ae2d8a571e03ac9c9eb76fac45af8e51",
+      "30c81c46a35ce411e5fbc1191a0a52ef",
+      "f69f2445df4f9b17ad2b417be66c3710"
+    ],
+    "ecb_ciphertext_blocks": [
+      "3ad77bb40d7a3660a89ecaf32466ef97",
+      "f5d3d58503b9699de785895a96fdbaaf",
+      "43b1cd7f598ece23881b00e3ed030688",
+      "7b0c785e27e8ad3f8223207104725dd4"
+    ],
+    "cbc_ciphertext_blocks": [
+      "7649abac8119b246cee98e9b12e9197d",
+      "5086cb9b507219ee95db113a917678b2",
+      "73bed6b8e3c1743b7116e69e22229516",
+      "3ff1caa1681fac09120eca307586e1a7"
+    ]
+  },
+  "H7": {
+    "description": "Left world for M0=P1||P2||P3||P4. Right-world alternative M1=P1 repeated four times.",
+    "left_input": "6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710",
+    "right_input": "6bc1bee22e409f96e93d7e117393172a6bc1bee22e409f96e93d7e117393172a6bc1bee22e409f96e93d7e117393172a6bc1bee22e409f96e93d7e117393172a",
+    "left_output": "3ad77bb40d7a3660a89ecaf32466ef97f5d3d58503b9699de785895a96fdbaaf43b1cd7f598ece23881b00e3ed0306887b0c785e27e8ad3f8223207104725dd4",
+    "right_output": "3ad77bb40d7a3660a89ecaf32466ef973ad77bb40d7a3660a89ecaf32466ef973ad77bb40d7a3660a89ecaf32466ef973ad77bb40d7a3660a89ecaf32466ef97"
+  },
+  "H8": {
+    "description": "IV followed by successive XORs of the published ECB outputs. Derived XOR-chained-ECB answer, not a NIST mode vector.",
+    "message": "6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710",
+    "iv": "000102030405060708090a0b0c0d0e0f",
+    "output": "000102030405060708090a0b0c0d0e0f3ad679b7097f3067a097c0f8286be198cf05ac320ac659fa471249a2be965b378cb4614d534897d9cf09494153955dbff7b8191374a03ae64d2a693057e7006b",
+    "blocks": [
+      "000102030405060708090a0b0c0d0e0f",
+      "3ad679b7097f3067a097c0f8286be198",
+      "cf05ac320ac659fa471249a2be965b37",
+      "8cb4614d534897d9cf09494153955dbf",
+      "f7b8191374a03ae64d2a693057e7006b"
+    ]
+  },
+  "H9": {
+    "description": "Split a single published CBC chain over two encryption calls; the second call continues from C2 and omits an IV prefix.",
+    "first_input": "6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e51",
+    "first_output": "000102030405060708090a0b0c0d0e0f7649abac8119b246cee98e9b12e9197d5086cb9b507219ee95db113a917678b2",
+    "second_input": "30c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710",
+    "second_output": "73bed6b8e3c1743b7116e69e222295163ff1caa1681fac09120eca307586e1a7"
+  },
+  "M2_derived_cbc_mac": {
+    "description": "Fold the published IV into the first plaintext block. Zero-IV CBC-MAC then follows the published CBC chain exactly. This is a derived MAC check, not a published MAC vector.",
+    "key": "2b7e151628aed2a6abf7158809cf4f3c",
+    "message": "6bc0bce12a459991e134741a7f9e1925ae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710",
+    "tag": "3ff1caa1681fac09120eca307586e1a7"
+  },
+  "M2_one_query": {
+    "description": "Published ECB P1->E1 gives the one-block tag. The second forged block is P1 XOR E1; CBC returns to E1. Black/Rogaway 2000 p.198.",
+    "key": "2b7e151628aed2a6abf7158809cf4f3c",
+    "query_message": "6bc1bee22e409f96e93d7e117393172a",
+    "query_tag": "3ad77bb40d7a3660a89ecaf32466ef97",
+    "forged_message": "6bc1bee22e409f96e93d7e117393172a5116c556233aa9f641a3b4e257f5f8bd",
+    "forged_tag": "3ad77bb40d7a3660a89ecaf32466ef97"
+  },
+  "H4_derived_feistel": {
+    "description": "F1(0)=prefix8(AES_K1(0)). Input L=F1(0),R=0 gives round1=(0,0), round2=(0,F2(0)). Both AES zero-input answers are published; this Feistel answer is manually derived.",
+    "sources": [
+      "https://www.rfc-editor.org/rfc/rfc4493.html#section-4",
+      "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/AES_GCM.pdf"
+    ],
+    "source_sections": [
+      "RFC4493 section 4 subkey-generation anchor",
+      "NIST AES_GCM.pdf example 1, p.1, H=AES_K(0)"
+    ],
+    "keys": [
+      "2b7e151628aed2a6abf7158809cf4f3c",
+      "feffe9928665731c6d6a8f9467308308"
+    ],
+    "aes_zero_outputs": [
+      "7df76b0c1ab899b33e42f047b91b546f",
+      "b83b533708bf535d0aa6e52980d53b78"
+    ],
+    "input": "7df76b0c1ab899b30000000000000000",
+    "output": "0000000000000000b83b533708bf535d"
+  }
+}

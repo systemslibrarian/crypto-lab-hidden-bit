@@ -33,10 +33,10 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const y1 = await oracle.f(bytes(16, 255));
   return equal(xor(y0, y1), bytes(16, 255)) ? 1 : 0;
 }`,
-    python: `async def attack(oracle):
+    python: `def adversary(oracle) -> int:
     # F(0) xor F(1^n) = 1^n for M xor K, whatever K is
-    y0 = await oracle.f(bytes(16))
-    y1 = await oracle.f(fill(16, 0xFF))
+    y0 = oracle.f(bytes(16))
+    y1 = oracle.f(fill(16, 0xFF))
     return 1 if xor(y0, y1) == fill(16, 0xFF) else 0
 `,
   },
@@ -51,12 +51,12 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const m2 = bytes(16, 7);
   return equal(await oracle.f(m2), await oracle.pi(xor(m2, k))) ? 1 : 0;
 }`,
-    python: `async def attack(oracle):
+    python: `def adversary(oracle) -> int:
     # recover K = piInverse(F(M)) xor M, then check a fresh M'
     m = bytes(16)
-    k = xor(await oracle.piInverse(await oracle.f(m)), m)
+    k = xor(oracle.piInverse(oracle.f(m)), m)
     m2 = fill(16, 7)
-    return 1 if await oracle.f(m2) == await oracle.pi(xor(m2, k)) else 0
+    return 1 if oracle.f(m2) == oracle.pi(xor(m2, k)) else 0
 `,
   },
   'prf-complement-pair': {
@@ -70,11 +70,11 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const [b0, b1] = blocks(await oracle.f(complement(m)));
   return equal(a0, b1) && equal(a1, b0) ? 1 : 0;
 }`,
-    python: `async def attack(oracle):
+    python: `def adversary(oracle) -> int:
     # the halves of F(M) and F(complement M) swap
     m = bytes(16)
-    a0, a1 = blocks(await oracle.f(m))
-    b0, b1 = blocks(await oracle.f(complement(m)))
+    a0, a1 = blocks(oracle.f(m))
+    b0, b1 = blocks(oracle.f(complement(m)))
     return 1 if a0 == b1 and a1 == b0 else 0
 `,
   },
@@ -89,11 +89,11 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const y2 = await oracle.f(concat(l2, r));
   return equal(xor(y1.slice(0, 8), y2.slice(0, 8)), xor(l1, l2)) ? 1 : 0;
 }`,
-    python: `async def attack(oracle):
+    python: `def adversary(oracle) -> int:
     # same R, different L; left output halves xor to L xor L'
     r, l1, l2 = bytes(8), bytes(8), fill(8, 1)
-    y1 = await oracle.f(l1 + r)
-    y2 = await oracle.f(l2 + r)
+    y1 = oracle.f(l1 + r)
+    y2 = oracle.f(l2 + r)
     return 1 if xor(y1[:8], y2[:8]) == xor(l1, l2) else 0
 `,
   },
@@ -106,9 +106,9 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const y = await oracle.f(bytes(0));
   return y[y.length - 1] === 0 ? 1 : 0;
 }`,
-    python: `async def attack(oracle):
+    python: `def adversary(oracle) -> int:
     # the last byte is always zero
-    y = await oracle.f(b"")
+    y = oracle.f(b"")
     return 1 if y[-1] == 0 else 0
 `,
   },
@@ -123,9 +123,9 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const ys = await oracle.f(xs);
   return new Set(ys).size === ys.length ? 1 : 0;
 }`,
-    python: `async def attack(oracle):
+    python: `def adversary(oracle) -> int:
     # a permutation never maps two distinct inputs to one output
-    ys = await oracle.f(list(range(2000)))
+    ys = oracle.f(list(range(2000)))
     return 1 if len(set(ys)) == len(ys) else 0
 `,
   },
@@ -139,10 +139,10 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const [c1, c2] = blocks(await oracle.lr(concat(a, a), concat(a, b)));
   return equal(c1, c2) ? 0 : 1;
 }`,
-    python: `async def attack(oracle):
+    python: `def adversary(oracle) -> int:
     # (A||A, A||B); equal ciphertext blocks mean M0
     a, b = bytes(16), fill(16, 1)
-    c = blocks(await oracle.lr(a + a, a + b))
+    c = blocks(oracle.lr(a + a, a + b))
     return 0 if c[0] == c[1] else 1
 `,
   },
@@ -156,9 +156,9 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const [c0, c1, c2] = blocks(await oracle.encrypt(m));
   return equal(xor(c1, c0), xor(c2, c1)) ? 1 : 0;
 }`,
-    python: `async def attack(oracle):
+    python: `def adversary(oracle) -> int:
     # M1 = M2, so C1 xor C0 = C2 xor C1
-    c0, c1, c2 = blocks(await oracle.encrypt(bytes(32)))
+    c0, c1, c2 = blocks(oracle.encrypt(bytes(32)))
     return 1 if xor(c1, c0) == xor(c2, c1) else 0
 `,
   },
@@ -173,11 +173,11 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const second = blocks(await oracle.encrypt(xor(m1, c0, c1)));
   return equal(second[0], c1) ? 1 : 0;
 }`,
-    python: `async def attack(oracle):
+    python: `def adversary(oracle) -> int:
     # next IV is C1, so M2 = M1 xor C0 xor C1 repeats C1
     m1 = bytes(16)
-    c0, c1 = blocks(await oracle.encrypt(m1))
-    second = blocks(await oracle.encrypt(xor(m1, c0, c1)))
+    c0, c1 = blocks(oracle.encrypt(m1))
+    second = blocks(oracle.encrypt(xor(m1, c0, c1)))
     return 1 if second[0] == c1 else 0
 `,
   },
@@ -191,10 +191,10 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const b2 = xor(b, await oracle.pi(a), await oracle.pi(a2));
   return { x1: concat(a, b), x2: concat(a2, b2) };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, bytes]:
     # (A, B) vs (A', B xor pi(A) xor pi(A'))
     a, b, a2 = bytes(16), fill(16, 1), fill(16, 2)
-    b2 = xor(b, await oracle.pi(a), await oracle.pi(a2))
+    b2 = xor(b, oracle.pi(a), oracle.pi(a2))
     return {"x1": a + b, "x2": a2 + b2}
 `,
   },
@@ -206,7 +206,7 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   // 0^b vs 0^b || 0^b through the fixed point
   return { x1: bytes(16), x2: bytes(32) };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, bytes]:
     # 0^b vs 0^b || 0^b through the fixed point
     return {"x1": bytes(16), "x2": bytes(32)}
 `,
@@ -221,10 +221,10 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const v2 = await oracle.decrypt(x2, await oracle.encrypt(x, v));
   return { x1: concat(x, v), x2: concat(x2, v2) };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, bytes]:
     # v' = D_x'(E_x(v))
     x, v, x2 = bytes(16), fill(16, 1), fill(16, 2)
-    v2 = await oracle.decrypt(x2, await oracle.encrypt(x, v))
+    v2 = oracle.decrypt(x2, oracle.encrypt(x, v))
     return {"x1": x + v, "x2": x2 + v2}
 `,
   },
@@ -237,7 +237,7 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const xv = hex('0123456789abcdeffedcba9876543210');
   return { x1: xv, x2: complement(xv) };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, bytes]:
     # complementation, (x, v) vs (complement x, complement v)
     xv = bytes.fromhex("0123456789abcdeffedcba9876543210")
     return {"x1": xv, "x2": complement(xv)}
@@ -253,17 +253,17 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const d = blocks(await oracle.encrypt(bytes(32)));
   return equal(c[0], d[0]) ? 1 : 0;
 }`,
-    python: `async def attack(oracle):
+    python: `def adversary(oracle) -> int:
     # x0 is reused: C1 = E(x1) xor x1 for both <0> and <0,0>
-    c = blocks(await oracle.encrypt(bytes(16)))
-    d = blocks(await oracle.encrypt(bytes(32)))
+    c = blocks(oracle.encrypt(bytes(16)))
+    d = blocks(oracle.encrypt(bytes(32)))
     return 1 if c[0] == d[0] else 0
 `,
   },
   'ror-dcm-v2': {
     title: 'H15 · DCM VARIANT 2: A CONTROLLED DIFFERENCE IN y0',
-    prediction: real('1/4 − 2⁻¹²⁸', '5/8 − 2⁻¹²⁹'),
-    explanation: 'Variant 2 only adds the packet header to x0. With the note’s SEQ_P = 100…0 and SEQ_Q = 110…0, the headers differ (word by word) by c = ⟨010…0, 0, 110…0, 0⟩. When that addition happens to act like XOR, y0_Q = y0_P ⊕ c, and because f is linear y1_Q = y1_P ⊕ f(c). Then encrypting P1 under SEQ_P and P1 ⊕ f(c) under SEQ_Q gives D1 = C1 ⊕ f(c). The note says the relation holds when three bits of y0_P are zero (probability 1/8). That condition is sufficient but not necessary: a carry out of bit 31 is discarded modulo 2³², so only two bits matter and the relation holds with probability exactly 1/4. Real world: the test passes with probability 1/4; random strings: 2⁻¹²⁸.',
+    prediction: real('at least 1/4 − 2⁻¹²⁸', 'at least 5/8 − 2⁻¹²⁹'),
+    explanation: 'Variant 2 only adds the packet header to x0. With the note’s SEQ_P = 100…0 and SEQ_Q = 110…0, the headers differ (word by word) by c = ⟨010…0, 0, 110…0, 0⟩. When that addition happens to act like XOR, y0_Q = y0_P ⊕ c, and because f is linear y1_Q = y1_P ⊕ f(c). Then encrypting P1 under SEQ_P and P1 ⊕ f(c) under SEQ_Q gives D1 = C1 ⊕ f(c). The note says the relation holds when three bits of y0_P are zero (probability 1/8). That condition is sufficient but not necessary: a carry out of bit 31 is discarded modulo 2³², so only two bits matter and the header alignment occurs with probability exactly 1/4. This alignment guarantees the test passes, but off-alignment coincidences are possible. Real-world acceptance is at least one quarter; uniform random strings pass with probability 2⁻¹²⁸. These give lower bounds for success and advantage, not exact AES attack probabilities.',
     js: `async function attack(oracle) {
   // The note's pair: SEQ_P = 0x80000000, SEQ_Q = 0xC0000000, c = H_Q - H_P word by word
   const c = hex('40000000' + '00000000' + 'c0000000' + '00000000');
@@ -273,13 +273,13 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const [d1] = blocks(await oracle.encrypt(0xc0000000, xor(p1, fc)));
   return equal(d1, xor(c1, fc)) ? 1 : 0;
 }`,
-    python: `async def attack(oracle):
+    python: `def adversary(oracle) -> int:
     # The note's pair: SEQ_P = 0x80000000, SEQ_Q = 0xC0000000, c = H_Q - H_P word by word
     c = bytes.fromhex("40000000" "00000000" "c0000000" "00000000")
-    fc = await oracle.mulT(c)
+    fc = oracle.mulT(c)
     p1 = bytes(16)
-    c1 = blocks(await oracle.encrypt(0x80000000, p1))[0]
-    d1 = blocks(await oracle.encrypt(0xC0000000, xor(p1, fc)))[0]
+    c1 = blocks(oracle.encrypt(0x80000000, p1))[0]
+    d1 = blocks(oracle.encrypt(0xC0000000, xor(p1, fc)))[0]
     return 1 if d1 == xor(c1, fc) else 0
 `,
   },
@@ -287,36 +287,36 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
 
 /** Python versions of the three original exercises' worked attacks. */
 export const ORIGINAL_PYTHON_WORKED: Readonly<Record<string, string>> = {
-  'aes-ecb': `async def attack(oracle):
+  'aes-ecb': `def adversary(oracle) -> int:
     # One query: two identical 16-byte blocks.
-    c = await oracle.encrypt(bytes(32))
+    c = oracle.encrypt(bytes(32))
     return 1 if c[:16] == c[16:32] else 0
 `,
-  'toy-ecb': `async def attack(oracle):
+  'toy-ecb': `def adversary(oracle) -> int:
     # Each element is one 4-bit block, from 0 to 15.
-    c = await oracle.encrypt([0, 0])
+    c = oracle.encrypt([0, 0])
     return 1 if c[0] == c[1] else 0
 `,
-  'leaked-bit': `async def attack(oracle):
+  'leaked-bit': `def adversary(oracle) -> int:
     # One-query strategy: test only the exposed low bit.
-    c = await oracle.encrypt([0])
+    c = oracle.encrypt([0])
     return 1 if c[0] & 1 == 0 else 0
 `,
 };
 
-export const EXPOSED_BIT_EXTENSION_PYTHON = `async def attack(oracle):
+export const EXPOSED_BIT_EXTENSION_PYTHON = `def adversary(oracle) -> int:
     # Eight queries, within this game's public query limit.
     all_low_bits_zero = True
     for _ in range(8):
-        c = await oracle.encrypt([0])
+        c = oracle.encrypt([0])
         if c[0] & 1:
             all_low_bits_zero = False
     return 1 if all_low_bits_zero else 0
 `;
 
-export const ORIGINAL_PYTHON_STARTER = `async def attack(oracle):
+export const ORIGINAL_PYTHON_STARTER = `def adversary(oracle) -> int:
     # Return 1 for real encryption, or 0 for random output.
-    # TODO: choose a message and inspect await oracle.encrypt(message).
+    # TODO: choose a message and inspect oracle.encrypt(message).
     # This starter guesses without making an oracle query.
     import secrets
     return secrets.randbelow(2)

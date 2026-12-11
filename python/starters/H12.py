@@ -1,7 +1,7 @@
 # H12 · h(x ‖ v) = E_x(v)
 # Adapted from V. T. Hoang, CIS 5371 lecture notes (FSU).
 # Run: python run_game.py H12 starters/H12.py
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # No secret here: find two DIFFERENT inputs with the same hash.
     # Public tools (no budget, at most 64 calls): oracle.encrypt(x, v), oracle.decrypt(x, c)
     # Helpers in scope: xor, blocks, concat, equal, complement, fill.

@@ -8,6 +8,7 @@ outputs (fixtures/vectors.json), never from this kit's code.
 """
 
 import json
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -16,7 +17,7 @@ HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 
 from labkit import primitives as P  # noqa: E402
-from labkit.game import GameError, run_trials  # noqa: E402
+from labkit.game import run_trials  # noqa: E402
 from labkit.hidden_bit import EXERCISES, feistel, planted_compress  # noqa: E402
 from run_game import load_attack  # noqa: E402
 
@@ -86,65 +87,84 @@ class DualCounterMode(unittest.TestCase):
                 self.assertIsNone(P.dcm_v1_decrypt(key, x0, bytes(bad)))
 
 
-# The advantage of a guess that ignores the oracle has standard deviation 1/sqrt(trials);
-# "about zero" below means within four of those.
 # Stated values from each card. Distinguishing games: advantage; collision games: success.
 STATED = {"H1": 1, "H2": 1, "H3": 1, "H4": 1, "H5": 1 - 2 ** -8, "H6": 0.86471, "H7": 1, "H8": 1, "H9": 1,
           "H10": 1, "H11": 1, "H12": 1, "H13": 1, "H14": 1, "H15": 0.25}
-TRIALS = {"H6": 40, "H15": 600}
+
+
+def acceptance(ref, kind, role):
+    """Predeclared regression limits, separate from the reported Wilson95 interval.
+
+    The same boundaries are used by the browser plan. H6 uses the exact birthday
+    model; H15 has a lower-bound claim and therefore no upper rejection boundary.
+    No batch is rerun, extended or discarded based on its measured result.
+    Exact-binomial union bound for browser + TypeScript unit + kit comparisons:
+    less than 7.60e-7 under the specified Bernoulli models (132 decisions).
+    """
+    if kind == "collision":
+        wins = 200 if role == "reference" else 0
+        return 200, wins, wins
+    if role == "reference":
+        if ref == "H6":
+            return 600, 525, 588
+        if ref == "H15":
+            return 3000, 1726, 3000
+        if ref == "H5":
+            return 400, 391, 400
+        return 200, 200, 200
+    if role == "sound" and ref == "H15":
+        return 3000, 1276, 1724
+    if role == "sound" and ref == "H6":
+        return 500, 188, 312
+    return 600, 226, 374
 
 
 class SolutionsAndControls(unittest.TestCase):
     """Each worked solution reaches its stated value; starters and the sound control measure about zero."""
 
-    def measure(self, ref, program, variant="weak"):
+    def measure(self, ref, program, role, variant="weak"):
         _identifier, kind, factory = EXERCISES[ref]
-        report = run_trials(lambda: factory(variant), load_attack(HERE / program), TRIALS.get(ref, 200), kind == "distinguishing")
+        trials, minimum, maximum = acceptance(ref, kind, role)
+        # Errors in these valid programs must fail. A caught GameError is not a
+        # completed negative control and must not silently satisfy this gate.
+        report = run_trials(lambda: factory(variant), load_attack(HERE / program), trials, kind == "distinguishing")
+        self.assertEqual(report["trials"], trials)
+        wins = report["wins"]
+        self.assertIsInstance(wins, int)
+        self.assertGreaterEqual(wins, minimum, f"{ref} {role}: {wins}/{trials}, expected {minimum}..{maximum} wins")
+        self.assertLessEqual(wins, maximum, f"{ref} {role}: {wins}/{trials}, expected {minimum}..{maximum} wins")
+        p = wins / trials
+        self.assertEqual(report["success"], p)
+        # Calculate the display interval independently of labkit.game.wilson.
+        z = 1.959963984540054
+        denominator = 1 + z * z / trials
+        center = (p + z * z / (2 * trials)) / denominator
+        radius = z / denominator * math.sqrt(p * (1 - p) / trials + z * z / (4 * trials * trials))
+        expected = max(0, center - radius), min(1, center + radius)
+        for actual, endpoint in zip(report["success_interval"], expected):
+            self.assertAlmostEqual(actual, endpoint, places=12)
         if kind == "distinguishing":
-            return report["advantage"], report["advantage_interval"]
-        return report["success"], report["success_interval"]
+            self.assertEqual(report["advantage"], 2 * p - 1)
+            for actual, endpoint in zip(report["advantage_interval"], expected):
+                self.assertAlmostEqual(actual, 2 * endpoint - 1, places=12)
+            if role != "reference":
+                self.assertLess(abs(report["advantage"]), 0.25)
+        return report
 
     def test_solutions_reach_the_stated_value(self):
-        # A stated value of 1 must be met in every game. A stated value below 1 is
-        # checked within four standard errors, so the test fails for a wrong attack
-        # and not one run in twenty from sampling alone (which a 95% interval would).
-        for ref, stated in STATED.items():
+        for ref in STATED:
             with self.subTest(ref=ref):
-                value, _interval = self.measure(ref, f"solutions/{ref}.py")
-                if stated == 1 or (stated > 0.999 and ref not in TRIALS):
-                    self.assertGreaterEqual(value, 0.97, f"{ref} measured {value}")
-                else:
-                    _identifier, kind, _factory = EXERCISES[ref]
-                    p = (1 + stated) / 2 if kind == "distinguishing" else stated  # success probability
-                    scale = 2 if kind == "distinguishing" else 1  # advantage is 2p - 1
-                    margin = 4 * scale * (p * (1 - p) / TRIALS.get(ref, 200)) ** 0.5
-                    self.assertLessEqual(abs(value - stated), margin, f"{ref} measured {value}, stated {stated}")
+                self.measure(ref, f"solutions/{ref}.py", "reference")
 
     def test_starters_do_not_win(self):
         for ref in STATED:
             with self.subTest(ref=ref):
-                try:
-                    value, (low, high) = self.measure(ref, f"starters/{ref}.py")
-                except GameError:
-                    continue
-                _identifier, kind, _factory = EXERCISES[ref]
-                if kind == "collision":
-                    self.assertEqual(value, 0)
-                else:  # a guess that ignores the oracle: advantage is only sampling noise
-                    self.assertLess(abs(value), 4 / TRIALS.get(ref, 200) ** 0.5, f"{ref} starter measured {value}")
+                self.measure(ref, f"starters/{ref}.py", "null")
 
     def test_the_same_solution_against_the_sound_control_measures_about_zero(self):
         for ref in STATED:
             with self.subTest(ref=ref):
-                try:
-                    value, (low, high) = self.measure(ref, f"solutions/{ref}.py", "sound")
-                except GameError:
-                    continue  # e.g. the sound game rejects the attack's input shape: an error, never a win
-                _identifier, kind, _factory = EXERCISES[ref]
-                if kind == "collision":
-                    self.assertEqual(value, 0)
-                else:
-                    self.assertLess(abs(value), 4 / TRIALS.get(ref, 200) ** 0.5, f"{ref} measured {value} against the sound control")
+                self.measure(ref, f"solutions/{ref}.py", "sound", "sound")
 
 
 if __name__ == "__main__":

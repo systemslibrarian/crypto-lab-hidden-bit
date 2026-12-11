@@ -3,12 +3,15 @@ import './experiments/worksheet.css';
 import { BELLARE_CREDIT, LECTURE_CREDIT } from './game/lecture/credit';
 import { LECTURE_DEFINITIONS, lectureExercises } from './game/lecture/exercises';
 
+import { READING_DATA } from './game/lecture/reading';
+
 const instructor = document.documentElement.dataset.worksheet === 'instructor';
 const refs = new Map(LECTURE_DEFINITIONS.map((definition) => [definition.id, definition.ref]));
 
 renderWorksheet(document.querySelector<HTMLElement>('#worksheet')!, {
+  reading: READING_DATA,
   lab: 'HIDDEN BIT',
-  labHref: '../#student-adversary',
+  labHref: '../#challenge',
   title: 'Security games: distinguish, then measure (H1–H15)',
   instructor,
   exercises: lectureExercises('weak'),

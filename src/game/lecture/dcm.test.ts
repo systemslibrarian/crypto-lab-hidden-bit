@@ -166,9 +166,24 @@ describe('the note’s attacks (expected outcomes derived from its algebra, not 
   // Variant 2 with the note's SEQ_P = 100…0 and SEQ_Q = 110…0. c is the
   // note's constant ⟨010…0, 0…0, 110…0, 0…0⟩, the word-wise difference of the
   // two headers. The note bounds success below by 1/8 (three bits of y0 zero);
-  // the exact value is 1/4, because a carry out of bit 31 is discarded mod 2^32.
+  // the exact alignment probability is 1/4, because a carry out of bit 31 is discarded mod 2^32.
   const SEQ_P = 0x80000000, SEQ_Q = 0xc0000000;
   const c = hex('40000000' + '00000000' + 'c0000000' + '00000000');
+
+  // All 16 assignments of bits 31 and 30 in words 0 and 2 of y0_P.
+  // Lower bits and the other words may vary freely: adding c cannot carry out
+  // of a lower position because all its lower 30 bits are zero in each word.
+  const topBitClasses = Array.from({ length: 16 }, (_, bits) => bits);
+  const x0ForTopBitClass = (bits: number, spi = 0x1001): Uint8Array => {
+    const yp = randomBytes(16);
+    yp[0] = (yp[0]! & 0x3f) | ((bits >>> 2) << 6);
+    yp[8] = (yp[8]! & 0x3f) | ((bits & 3) << 6);
+    const x0 = new Uint8Array(16);
+    const y = new DataView(yp.buffer), h = new DataView(dcmHeader(SEQ_P, spi).buffer), x = new DataView(x0.buffer);
+    // Independent word-wise subtraction constructs x0 with the desired y0_P.
+    for (let offset = 0; offset < 16; offset += 4) x.setUint32(offset, (y.getUint32(offset) - h.getUint32(offset)) >>> 0);
+    return x0;
+  };
 
   it('the note’s c is the word-wise difference H_Q − H_P', () => {
     const diff = new Uint8Array(16);
@@ -179,28 +194,28 @@ describe('the note’s attacks (expected outcomes derived from its algebra, not 
 
   it('Variant 2: y0_Q = y0_P ⊕ c holds exactly when bit 30 of words 0 and 2 of y0_P are zero (probability 1/4)', () => {
     let hits = 0, predicted = 0;
-    const trials = 4000;
-    for (let i = 0; i < trials; i += 1) {
-      const x0 = randomBytes(16);
+    for (const bits of topBitClasses) {
+      const x0 = x0ForTopBitClass(bits);
       const yp = addWords(x0, dcmHeader(SEQ_P, 0x1001));
       const yq = addWords(x0, dcmHeader(SEQ_Q, 0x1001));
       const holds = toHex(yq) === toHex(xor(yp, c));
       const view = new DataView(yp.buffer);
+      expect(((view.getUint32(0) >>> 30) << 2) | (view.getUint32(8) >>> 30)).toBe(bits);
       const condition = (view.getUint32(0) & 0x40000000) === 0 && (view.getUint32(8) & 0x40000000) === 0;
       expect(holds).toBe(condition);
       hits += Number(holds);
       predicted += Number(condition);
     }
-    expect(hits).toBe(predicted);
-    expect(hits / trials).toBeGreaterThan(0.21);
-    expect(hits / trials).toBeLessThan(0.29);
+    expect(topBitClasses).toHaveLength(16);
+    expect(predicted).toBe(4);
+    expect(hits).toBe(4);
   });
 
-  it('Variant 2 secrecy and forgery succeed exactly when the relation holds', async () => {
-    let distinguishes = 0, forges = 0;
-    const trials = 400;
-    for (let i = 0; i < trials; i += 1) {
-      const key = v2Key();
+  it('Variant 2 secrecy and forgery succeed whenever the sufficient alignment relation holds', async () => {
+    let aligned = 0, distinguishes = 0, forges = 0;
+    for (const bits of topBitClasses) {
+      const base = v2Key();
+      const key: DcmV2Key = { ...base, x0: x0ForTopBitClass(bits, base.spi) };
       const p1 = randomBytes(16), p2 = randomBytes(16);
       const fc = mulT(c), f2c = mulT(fc);
       const C = splitDcmBlocks(await dcmV2Encrypt(key, SEQ_P, concat(p1, p2)));
@@ -208,20 +223,48 @@ describe('the note’s attacks (expected outcomes derived from its algebra, not 
       const q2 = xor(p1, p2, fc, f2c, q1);
       const D = splitDcmBlocks(await dcmV2Encrypt(key, SEQ_Q, concat(q1, q2)));
       const holds = toHex(addWords(key.x0, dcmHeader(SEQ_Q, key.spi))) === toHex(xor(addWords(key.x0, dcmHeader(SEQ_P, key.spi)), c));
+      aligned += Number(holds);
       // Secrecy test on the one-block pair ⟨P1⟩, ⟨P1 ⊕ f(c)⟩.
       const s = splitDcmBlocks(await dcmV2Encrypt(key, SEQ_P, p1));
       const u = splitDcmBlocks(await dcmV2Encrypt(key, SEQ_Q, xor(p1, fc)));
       const test = toHex(u[0]!) === toHex(xor(s[0]!, fc));
-      expect(test).toBe(holds);
+      if (holds) expect(test).toBe(true);
       distinguishes += Number(test);
       const forged = concat(xor(C[0]!, fc), xor(C[1]!, f2c), D[2]!);
       const accepted = (await dcmV2Decrypt(key, SEQ_Q, forged)) !== null;
-      expect(accepted).toBe(holds);
+      if (holds) expect(accepted).toBe(true);
       forges += Number(accepted);
     }
-    expect(distinguishes / trials).toBeGreaterThan(0.17);
-    expect(forges / trials).toBeGreaterThan(0.17);
-    expect(forges / trials).toBeLessThan(0.33);
+    expect(aligned).toBe(4);
+    expect(distinguishes).toBeGreaterThanOrEqual(aligned);
+    expect(forges).toBeGreaterThanOrEqual(aligned);
+    expect(forges).toBeLessThanOrEqual(topBitClasses.length); // stronger success is compatible with a lower bound
+  });
+
+  it('alignment is sufficient, not necessary: an explicit non-AES permutation counterexample', async () => {
+    // Independently derived: identity cancels both whitening masks. This
+    // disproves a universal converse, not AES security, and never ships.
+    const key: DcmV2Key = { x0: new Uint8Array(16), spi: 0x1001, encryptBlock: (b) => b.slice(), decryptBlock: (b) => b.slice() };
+    const yp = addWords(key.x0, dcmHeader(SEQ_P, key.spi));
+    const yq = addWords(key.x0, dcmHeader(SEQ_Q, key.spi));
+    expect(toHex(yp)).toBe('80000000000010017fffffffffffeffe');
+    expect(toHex(yq)).toBe('c0000000000010013fffffffffffeffe');
+    expect(yq).not.toEqual(xor(yp, c));
+    const fc = hex('80000000000000018000000000000000');
+    const f2c = hex('00000000000000030000000000000087');
+    expect(mulT(c)).toEqual(fc);
+    expect(mulT(fc)).toEqual(f2c);
+    const S = splitDcmBlocks(await dcmV2Encrypt(key, SEQ_P, new Uint8Array(16)));
+    const U = splitDcmBlocks(await dcmV2Encrypt(key, SEQ_Q, fc));
+    expect(U[0]).toEqual(xor(S[0]!, fc));
+    const p1 = new Uint8Array(16).fill(1), p2 = new Uint8Array(16).fill(2);
+    const C = splitDcmBlocks(await dcmV2Encrypt(key, SEQ_P, concat(p1, p2)));
+    const q2 = xor(p2, fc, f2c);
+    const D = splitDcmBlocks(await dcmV2Encrypt(key, SEQ_Q, concat(p1, q2)));
+    const forged = concat(xor(C[0]!, fc), xor(C[1]!, f2c), D[2]!);
+    expect(toHex(forged)).toBe('810101010101010081010101010101010202020202020201020202020202028583030303030383087cfcfcfcfcfc7f66');
+    expect(forged).not.toEqual(concat(...D));
+    expect(await dcmV2Decrypt(key, SEQ_Q, forged)).toEqual(concat(xor(p1, fc), xor(p2, f2c)));
   });
 
   it('MUTATION: a fresh x0 per message (the note’s repair) defeats the splicing and secrecy attacks', async () => {

@@ -9,8 +9,8 @@
 #
 # Stated value: Advantage 1 (success probability 1).
 
-async def attack(oracle):
+def adversary(oracle) -> int:
     # (A||A, A||B); equal ciphertext blocks mean M0
     a, b = bytes(16), fill(16, 1)
-    c = blocks(await oracle.lr(a + a, a + b))
+    c = blocks(oracle.lr(a + a, a + b))
     return 0 if c[0] == c[1] else 1

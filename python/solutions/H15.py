@@ -9,16 +9,18 @@
 # encrypting P1 under SEQ_P and P1 ⊕ f(c) under SEQ_Q gives D1 = C1 ⊕ f(c). The note says the
 # relation holds when three bits of y0_P are zero (probability 1/8). That condition is
 # sufficient but not necessary: a carry out of bit 31 is discarded modulo 2³², so only two
-# bits matter and the relation holds with probability exactly 1/4. Real world: the test passes
-# with probability 1/4; random strings: 2⁻¹²⁸.
+# bits matter and the header alignment occurs with probability exactly 1/4. This alignment
+# guarantees the test passes, but off-alignment coincidences are possible. Real-world
+# acceptance is at least one quarter; uniform random strings pass with probability 2⁻¹²⁸.
+# These give lower bounds for success and advantage, not exact AES attack probabilities.
 #
-# Stated value: Advantage 1/4 − 2⁻¹²⁸ (success probability 5/8 − 2⁻¹²⁹).
+# Stated value: Advantage at least 1/4 − 2⁻¹²⁸ (success probability at least 5/8 − 2⁻¹²⁹).
 
-async def attack(oracle):
+def adversary(oracle) -> int:
     # The note's pair: SEQ_P = 0x80000000, SEQ_Q = 0xC0000000, c = H_Q - H_P word by word
     c = bytes.fromhex("40000000" "00000000" "c0000000" "00000000")
-    fc = await oracle.mulT(c)
+    fc = oracle.mulT(c)
     p1 = bytes(16)
-    c1 = blocks(await oracle.encrypt(0x80000000, p1))[0]
-    d1 = blocks(await oracle.encrypt(0xC0000000, xor(p1, fc)))[0]
+    c1 = blocks(oracle.encrypt(0x80000000, p1))[0]
+    d1 = blocks(oracle.encrypt(0xC0000000, xor(p1, fc)))[0]
     return 1 if d1 == xor(c1, fc) else 0

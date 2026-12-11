@@ -26,7 +26,20 @@ export interface StudentGame<T> {
   readonly dispose?: () => void;
 }
 
-export type StudentMetricKind = 'distinguishing' | 'forgery' | 'ciphertext-forgery' | 'collision';
+export type StudentMetricKind = 'distinguishing' | 'forgery' | 'ciphertext-forgery' | 'collision' | 'recovery' | 'prediction' | 'build';
+export type ChallengeKind = 'Distinguish' | 'Forge' | 'Recover' | 'Predict' | 'Build';
+export type StudentMetricMode = 'sampled' | 'exact';
+
+export interface StudentMetric {
+  readonly kind: StudentMetricKind;
+  /** Sampled (the default) uses independent games and Wilson intervals.
+   * Exact runs one checker invocation and reports its decision, with no rate
+   * or interval. Distinguishing games always use sampled mode.
+   */
+  readonly mode?: StudentMetricMode;
+  /** State the sampling/scenario assumptions or the exact acceptance rule. */
+  readonly explanation?: string;
+}
 
 /**
  * Text fields are escaped. The diagram is trusted SVG markup written by the
@@ -57,9 +70,12 @@ export interface StudentExercise<T> {
    * distinguishing: guess a fair hidden bit. forgery: a fresh message and tag
    * must verify. ciphertext-forgery: a ciphertext the encryption oracle never
    * returned must decrypt. collision: two different inputs must hash equally.
-   * Every kind except distinguishing reports a success probability.
+   * recovery checks the required bytes; prediction checks the stated answer
+   * for a public scenario; build checks one serialized input. Sampled kinds
+   * except distinguishing report success probability. Exact mode reports one
+   * checker decision without manufacturing a sampling interval.
    */
-  readonly metric: { readonly kind: StudentMetricKind };
+  readonly metric: StudentMetric;
   /** Optional heading used to group exercises in the construction menu. */
   readonly group?: string;
   /** Optional construction card shown above the editor. */
@@ -98,6 +114,9 @@ export interface StudentExercise<T> {
 }
 
 export interface StudentWorkspaceOptions<T> {
+  readonly kind: ChallengeKind;
+  readonly level: 'Beginner' | 'Intermediate' | 'Advanced';
+  readonly goal: string;
   readonly exercises: readonly StudentExercise<T>[];
   readonly heading?: string;
   readonly kicker?: string;
@@ -119,7 +138,7 @@ export interface StudentWorkspaceOptions<T> {
     readonly handIn?: string;
     readonly link?: { readonly href: string; readonly label: string };
   };
-  /** Languages offered, first one is the default. Defaults to Python, then JavaScript. */
+  /** Languages offered, first one is the default. Defaults to Python only. */
   readonly languages?: readonly ('python' | 'javascript')[];
   /** Where the page serves Pyodide. Defaults to <base>/pyodide/. */
   readonly pyodideUrl?: string;

@@ -9,9 +9,9 @@
 #
 # Stated value: Advantage 1 − 2⁻¹²⁸ (success probability 1 − 2⁻¹²⁹).
 
-async def attack(oracle):
+def adversary(oracle) -> int:
     # recover K = piInverse(F(M)) xor M, then check a fresh M'
     m = bytes(16)
-    k = xor(await oracle.piInverse(await oracle.f(m)), m)
+    k = xor(oracle.piInverse(oracle.f(m)), m)
     m2 = fill(16, 7)
-    return 1 if await oracle.f(m2) == await oracle.pi(xor(m2, k)) else 0
+    return 1 if oracle.f(m2) == oracle.pi(xor(m2, k)) else 0

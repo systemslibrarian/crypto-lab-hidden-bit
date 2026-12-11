@@ -155,7 +155,7 @@
 .student-workspace .student-game-rule { margin: 1rem 0 1.25rem; color: var(--student-text-dim); font-size: .76rem; line-height: 1.7; }
 .student-workspace .student-practice-note { margin: -.25rem 0 1.25rem; color: var(--student-text-dim); font-size: .7rem; line-height: 1.7; }
 .student-workspace .student-controls {
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   row-gap: .35rem;
 }
@@ -292,3 +292,21 @@
 .student-workspace .student-python-fallback a { color: var(--student-alarm-ink); }
 .student-workspace .student-output-section { margin: 1rem 0; }
 .student-workspace .student-output-section h3 { margin: 0 0 .5rem; font-size: .85rem; }
+
+/* Shared Challenge entry and standard order; lab themes supply every color. */
+.challenge-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.challenge-title-row h2 { margin: 0; }
+.challenge-kind, .challenge-level { border: 1px solid var(--accent); border-radius: .3rem; padding: .2rem .5rem; font-size: .8rem; }
+.challenge-goal { font-weight: 600; }
+.challenge-callout { border: 1px solid var(--accent); border-radius: .4rem; padding: .65rem 1rem; margin: .75rem 0 1rem; }
+.challenge-callout a { color: var(--accent); }
+.student-workspace .challenge-execution { margin-block: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.student-workspace .challenge-execution .student-run-buttons { grid-column: 1 / -1; min-width: 0; margin: 0; }
+@media (max-width: 560px) {
+  .student-workspace .challenge-execution { grid-template-columns: minmax(0, 1fr); }
+}
+.student-workspace .student-result-icon { display: inline-grid; place-items: center; flex: 0 0 1.25em; font-size: 1.25rem; font-weight: 700; }
+.student-workspace .student-result-icon[data-result='met'] { color: var(--student-ok); }
+.student-workspace .student-result-icon[data-result='missed'] { color: var(--student-warning); }
+#student-share { margin-block: 1rem; }
+.student-workspace textarea:focus-visible, .student-workspace button:focus-visible, .student-workspace a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

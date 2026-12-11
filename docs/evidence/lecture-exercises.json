@@ -1,743 +1,2173 @@
 {
-  "schema": "hidden-bit-lecture-evidence/v1",
-  "recordedAt": "2026-12-10T16:44:04.604Z",
-  "harness": "Production page workspace (isolated iframe + worker per game); mutation rows use the same workspace bundle with sound constructions.",
-  "trialsPerBatch": 200,
+  "schema": "hidden-bit-lecture-evidence/v2",
+  "recordedAt": "2026-12-10T23:45:31.296Z",
+  "harness": "Python references use the production page; JavaScript references and both sound controls use the same shared workspace in a test-only fixture.",
+  "samplingPlan": "Predefined per-exercise counts and exact-binomial regression acceptance; displayed intervals remain Wilson95. H15 uses exactly three 1,000-trial batches with one aggregate decision. Every individual batch records actual counts and independently checked displayed endpoints.",
   "rows": [
     {
       "ref": "H1",
       "id": "prf-xor-key",
       "kind": "distinguishing",
       "stated": "1 − 2^-128",
-      "trials": 200,
+      "execution": {
+        "python": "production page",
+        "reference": "test-only shared workspace with weak construction"
+      },
+      "acceptance": {
+        "reference": {
+          "trials": 200,
+          "minimumWins": 200,
+          "maximumWins": 200,
+          "rationale": "Exact or cryptographically near-certain constructive reference."
+        },
+        "null": {
+          "trials": 600,
+          "minimumWins": 226,
+          "maximumWins": 374,
+          "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+        }
+      },
       "reference": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9623093472454669,
+              1
+            ]
+          }
         ]
       },
       "null": {
-        "measured": 0.010000000000000009,
-        "wilson95": [
-          -0.1274599993294503,
-          0.14708309280190512
-        ]
-      },
-      "soundMutation": {
-        "measured": 0.06000000000000005,
-        "wilson95": [
-          -0.0781663416999634,
-          0.1959049025346915
+        "trials": 600,
+        "wins": 299,
+        "errors": 0,
+        "measured": -0.0033333333333332993,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 299,
+            "errors": 0,
+            "measured": -0.0033333333333332993,
+            "wilson95": [
+              -0.08307195952002056,
+              0.07644770419344571
+            ]
+          }
         ]
       },
       "python": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9623093472454669,
+              1
+            ]
+          }
         ]
       },
       "pythonNull": {
-        "measured": -0.13,
-        "wilson95": [
-          -0.2636854899460185,
-          0.008585274804107978
+        "trials": 600,
+        "wins": 304,
+        "errors": 0,
+        "measured": 0.01333333333333342,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 304,
+            "errors": 0,
+            "measured": 0.01333333333333342,
+            "wilson95": [
+              -0.0665047164885686,
+              0.0930017377948702
+            ]
+          }
+        ]
+      },
+      "soundAcceptance": {
+        "trials": 600,
+        "minimumWins": 226,
+        "maximumWins": 374,
+        "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+      },
+      "soundMutation": {
+        "trials": 600,
+        "wins": 305,
+        "errors": 0,
+        "measured": 0.016666666666666607,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 305,
+            "errors": 0,
+            "measured": 0.016666666666666607,
+            "wilson95": [
+              -0.06318862573371642,
+              0.09630990236659298
+            ]
+          }
         ]
       },
       "soundMutationPython": {
-        "measured": -0.040000000000000036,
-        "wilson95": [
-          -0.17641667243353398,
-          0.0979242985437152
+        "trials": 600,
+        "wins": 304,
+        "errors": 0,
+        "measured": 0.01333333333333342,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 304,
+            "errors": 0,
+            "measured": 0.01333333333333342,
+            "wilson95": [
+              -0.0665047164885686,
+              0.0930017377948702
+            ]
+          }
         ]
-      }
+      },
+      "recordedAt": "2026-12-10T23:45:31.296Z"
     },
     {
       "ref": "H2",
       "id": "prf-public-perm",
       "kind": "distinguishing",
       "stated": "1 − 2^-128",
-      "trials": 200,
+      "execution": {
+        "python": "production page",
+        "reference": "test-only shared workspace with weak construction"
+      },
+      "acceptance": {
+        "reference": {
+          "trials": 200,
+          "minimumWins": 200,
+          "maximumWins": 200,
+          "rationale": "Exact or cryptographically near-certain constructive reference."
+        },
+        "null": {
+          "trials": 600,
+          "minimumWins": 226,
+          "maximumWins": 374,
+          "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+        }
+      },
       "reference": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9623093472454669,
+              1
+            ]
+          }
         ]
       },
       "null": {
-        "measured": -0.06000000000000005,
-        "wilson95": [
-          -0.1959049025346915,
-          0.0781663416999634
-        ]
-      },
-      "soundMutation": {
-        "measured": -0.06000000000000005,
-        "wilson95": [
-          -0.1959049025346915,
-          0.0781663416999634
+        "trials": 600,
+        "wins": 298,
+        "errors": 0,
+        "measured": -0.00666666666666671,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 298,
+            "errors": 0,
+            "measured": -0.00666666666666671,
+            "wilson95": [
+              -0.08638276628405994,
+              0.07313425563090936
+            ]
+          }
         ]
       },
       "python": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9623093472454669,
+              1
+            ]
+          }
         ]
       },
       "pythonNull": {
-        "measured": -0.13,
-        "wilson95": [
-          -0.2636854899460185,
-          0.008585274804107978
+        "trials": 600,
+        "wins": 290,
+        "errors": 0,
+        "measured": -0.033333333333333326,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 290,
+            "errors": 0,
+            "measured": -0.033333333333333326,
+            "wilson95": [
+              -0.11283750725790698,
+              0.04659495399215374
+            ]
+          }
+        ]
+      },
+      "soundAcceptance": {
+        "trials": 600,
+        "minimumWins": 226,
+        "maximumWins": 374,
+        "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+      },
+      "soundMutation": {
+        "trials": 600,
+        "wins": 296,
+        "errors": 0,
+        "measured": -0.013333333333333308,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 296,
+            "errors": 0,
+            "measured": -0.013333333333333308,
+            "wilson95": [
+              -0.09300173779486987,
+              0.06650471648856882
+            ]
+          }
         ]
       },
       "soundMutationPython": {
-        "measured": -0.040000000000000036,
-        "wilson95": [
-          -0.17641667243353398,
-          0.0979242985437152
+        "trials": 600,
+        "wins": 293,
+        "errors": 0,
+        "measured": -0.023333333333333317,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 293,
+            "errors": 0,
+            "measured": -0.023333333333333317,
+            "wilson95": [
+              -0.10292358848603345,
+              0.056553801200006415
+            ]
+          }
         ]
-      }
+      },
+      "recordedAt": "2026-12-10T23:45:31.296Z"
     },
     {
       "ref": "H3",
       "id": "prf-complement-pair",
       "kind": "distinguishing",
       "stated": "1 − 2^-2n",
-      "trials": 200,
+      "execution": {
+        "python": "production page",
+        "reference": "test-only shared workspace with weak construction"
+      },
+      "acceptance": {
+        "reference": {
+          "trials": 200,
+          "minimumWins": 200,
+          "maximumWins": 200,
+          "rationale": "Exact or cryptographically near-certain constructive reference."
+        },
+        "null": {
+          "trials": 600,
+          "minimumWins": 226,
+          "maximumWins": 374,
+          "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+        }
+      },
       "reference": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9623093472454669,
+              1
+            ]
+          }
         ]
       },
       "null": {
-        "measured": 0.09000000000000008,
-        "wilson95": [
-          -0.04842777255023789,
-          0.22503561380233017
-        ]
-      },
-      "soundMutation": {
-        "measured": 0.020000000000000018,
-        "wilson95": [
-          -0.11762824643082714,
-          0.15687443337573637
+        "trials": 600,
+        "wins": 278,
+        "errors": 0,
+        "measured": -0.07333333333333336,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 278,
+            "errors": 0,
+            "measured": -0.07333333333333336,
+            "wilson95": [
+              -0.15241369316170894,
+              0.006680075977052002
+            ]
+          }
         ]
       },
       "python": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9623093472454669,
+              1
+            ]
+          }
         ]
       },
       "pythonNull": {
-        "measured": 0.050000000000000044,
-        "wilson95": [
-          -0.08805207970630502,
-          0.1861675470685782
+        "trials": 600,
+        "wins": 326,
+        "errors": 0,
+        "measured": 0.08666666666666667,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 326,
+            "errors": 0,
+            "measured": 0.08666666666666667,
+            "wilson95": [
+              0.006653243042362256,
+              0.1655773954485964
+            ]
+          }
+        ]
+      },
+      "soundAcceptance": {
+        "trials": 600,
+        "minimumWins": 226,
+        "maximumWins": 374,
+        "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+      },
+      "soundMutation": {
+        "trials": 600,
+        "wins": 287,
+        "errors": 0,
+        "measured": -0.043333333333333335,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 287,
+            "errors": 0,
+            "measured": -0.043333333333333335,
+            "wilson95": [
+              -0.12274348740223262,
+              0.036628168156753516
+            ]
+          }
         ]
       },
       "soundMutationPython": {
-        "measured": -0.040000000000000036,
-        "wilson95": [
-          -0.17641667243353398,
-          0.0979242985437152
+        "trials": 600,
+        "wins": 317,
+        "errors": 0,
+        "measured": 0.05666666666666664,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 317,
+            "errors": 0,
+            "measured": 0.05666666666666664,
+            "wilson95": [
+              -0.023326755342460648,
+              0.13593909589424125
+            ]
+          }
         ]
-      }
+      },
+      "recordedAt": "2026-12-10T23:45:31.296Z"
     },
     {
       "ref": "H4",
       "id": "prf-feistel-2",
       "kind": "distinguishing",
       "stated": "1 − 2^-64",
-      "trials": 200,
+      "execution": {
+        "python": "production page",
+        "reference": "test-only shared workspace with weak construction"
+      },
+      "acceptance": {
+        "reference": {
+          "trials": 200,
+          "minimumWins": 200,
+          "maximumWins": 200,
+          "rationale": "Exact or cryptographically near-certain constructive reference."
+        },
+        "null": {
+          "trials": 600,
+          "minimumWins": 226,
+          "maximumWins": 374,
+          "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+        }
+      },
       "reference": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9623093472454669,
+              1
+            ]
+          }
         ]
       },
       "null": {
-        "measured": 0.06000000000000005,
-        "wilson95": [
-          -0.0781663416999634,
-          0.1959049025346915
-        ]
-      },
-      "soundMutation": {
-        "measured": -0.08999999999999997,
-        "wilson95": [
-          -0.22503561380232995,
-          0.048427772550238
+        "trials": 600,
+        "wins": 315,
+        "errors": 0,
+        "measured": 0.050000000000000044,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 315,
+            "errors": 0,
+            "measured": 0.050000000000000044,
+            "wilson95": [
+              -0.02997922952693466,
+              0.12934305942556468
+            ]
+          }
         ]
       },
       "python": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9623093472454669,
+              1
+            ]
+          }
         ]
       },
       "pythonNull": {
-        "measured": -0.14,
-        "wilson95": [
-          -0.2733135533313117,
-          -0.0014097552830537596
+        "trials": 600,
+        "wins": 281,
+        "errors": 0,
+        "measured": -0.06333333333333335,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 281,
+            "errors": 0,
+            "measured": -0.06333333333333335,
+            "wilson95": [
+              -0.14253159304816754,
+              0.01667074184323636
+            ]
+          }
+        ]
+      },
+      "soundAcceptance": {
+        "trials": 600,
+        "minimumWins": 226,
+        "maximumWins": 374,
+        "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+      },
+      "soundMutation": {
+        "trials": 600,
+        "wins": 284,
+        "errors": 0,
+        "measured": -0.053333333333333344,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 284,
+            "errors": 0,
+            "measured": -0.053333333333333344,
+            "wilson95": [
+              -0.13264151982806904,
+              0.026653434602863957
+            ]
+          }
         ]
       },
       "soundMutationPython": {
-        "measured": -0.010000000000000009,
-        "wilson95": [
-          -0.147083092801905,
-          0.1274599993294503
+        "trials": 600,
+        "wins": 281,
+        "errors": 0,
+        "measured": -0.06333333333333335,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 281,
+            "errors": 0,
+            "measured": -0.06333333333333335,
+            "wilson95": [
+              -0.14253159304816754,
+              0.01667074184323636
+            ]
+          }
         ]
-      }
+      },
+      "recordedAt": "2026-12-10T23:45:31.296Z"
     },
     {
       "ref": "H5",
       "id": "prf-mac-not-prf",
       "kind": "distinguishing",
       "stated": "1 − 2^-8",
-      "trials": 200,
+      "execution": {
+        "python": "production page",
+        "reference": "test-only shared workspace with weak construction"
+      },
+      "acceptance": {
+        "reference": {
+          "trials": 400,
+          "minimumWins": 391,
+          "maximumWins": 400,
+          "rationale": "HMAC with a zero byte: keep the strong advantage >0.95 check."
+        },
+        "null": {
+          "trials": 600,
+          "minimumWins": 226,
+          "maximumWins": 374,
+          "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+        }
+      },
       "reference": {
-        "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "trials": 400,
+        "wins": 399,
+        "errors": 0,
+        "measured": 0.9950000000000001,
+        "batches": [
+          {
+            "trials": 400,
+            "wins": 399,
+            "errors": 0,
+            "measured": 0.9950000000000001,
+            "wilson95": [
+              0.9719534298483532,
+              0.9991171044263967
+            ]
+          }
         ]
       },
       "null": {
-        "measured": 0.040000000000000036,
-        "wilson95": [
-          -0.0979242985437152,
-          0.1764166724335341
-        ]
-      },
-      "soundMutation": {
-        "measured": -0.010000000000000009,
-        "wilson95": [
-          -0.147083092801905,
-          0.1274599993294503
+        "trials": 600,
+        "wins": 302,
+        "errors": 0,
+        "measured": 0.006666666666666599,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 302,
+            "errors": 0,
+            "measured": 0.006666666666666599,
+            "wilson95": [
+              -0.07313425563090947,
+              0.08638276628405994
+            ]
+          }
         ]
       },
       "python": {
-        "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "trials": 400,
+        "wins": 399,
+        "errors": 0,
+        "measured": 0.9950000000000001,
+        "batches": [
+          {
+            "trials": 400,
+            "wins": 399,
+            "errors": 0,
+            "measured": 0.9950000000000001,
+            "wilson95": [
+              0.9719534298483532,
+              0.9991171044263967
+            ]
+          }
         ]
       },
       "pythonNull": {
-        "measured": -0.050000000000000044,
-        "wilson95": [
-          -0.1861675470685784,
-          0.08805207970630491
+        "trials": 600,
+        "wins": 295,
+        "errors": 0,
+        "measured": -0.01666666666666672,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 295,
+            "errors": 0,
+            "measured": -0.01666666666666672,
+            "wilson95": [
+              -0.09630990236659298,
+              0.06318862573371642
+            ]
+          }
+        ]
+      },
+      "soundAcceptance": {
+        "trials": 600,
+        "minimumWins": 226,
+        "maximumWins": 374,
+        "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+      },
+      "soundMutation": {
+        "trials": 600,
+        "wins": 308,
+        "errors": 0,
+        "measured": 0.026666666666666616,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 308,
+            "errors": 0,
+            "measured": 0.026666666666666616,
+            "wilson95": [
+              -0.05323506707079195,
+              0.10622910968339427
+            ]
+          }
         ]
       },
       "soundMutationPython": {
-        "measured": 0.010000000000000009,
-        "wilson95": [
-          -0.1274599993294503,
-          0.14708309280190512
+        "trials": 600,
+        "wins": 298,
+        "errors": 0,
+        "measured": -0.00666666666666671,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 298,
+            "errors": 0,
+            "measured": -0.00666666666666671,
+            "wilson95": [
+              -0.08638276628405994,
+              0.07313425563090936
+            ]
+          }
         ]
-      }
+      },
+      "recordedAt": "2026-12-10T23:45:31.296Z"
     },
     {
       "ref": "H6",
       "id": "prf-ff1-small-domain",
       "kind": "distinguishing",
       "stated": "≈ 0.865",
-      "trials": 200,
+      "execution": {
+        "python": "production page",
+        "reference": "test-only shared workspace with weak construction"
+      },
+      "acceptance": {
+        "reference": {
+          "trials": 600,
+          "minimumWins": 525,
+          "maximumWins": 588,
+          "rationale": "Exact birthday model; accepts advantage from 0.75 to 0.96."
+        },
+        "null": {
+          "trials": 600,
+          "minimumWins": 226,
+          "maximumWins": 374,
+          "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+        }
+      },
       "reference": {
+        "trials": 600,
+        "wins": 564,
+        "errors": 0,
         "measured": 0.8799999999999999,
-        "wilson95": [
-          0.7961366140846744,
-          0.9306956114913363
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 564,
+            "errors": 0,
+            "measured": 0.8799999999999999,
+            "wilson95": [
+              0.8361062637347949,
+              0.9126971424810919
+            ]
+          }
         ]
       },
       "null": {
-        "measured": -0.010000000000000009,
-        "wilson95": [
-          -0.147083092801905,
-          0.1274599993294503
-        ]
-      },
-      "soundMutation": {
-        "measured": -0.040000000000000036,
-        "wilson95": [
-          -0.17641667243353398,
-          0.0979242985437152
+        "trials": 600,
+        "wins": 314,
+        "errors": 0,
+        "measured": 0.046666666666666634,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 314,
+            "errors": 0,
+            "measured": 0.046666666666666634,
+            "wilson95": [
+              -0.03330414056977038,
+              0.126043715141825
+            ]
+          }
         ]
       },
       "python": {
-        "measured": 0.8899999999999999,
-        "wilson95": [
-          0.8084260024553829,
-          0.9380293165930822
+        "trials": 600,
+        "wins": 564,
+        "errors": 0,
+        "measured": 0.8799999999999999,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 564,
+            "errors": 0,
+            "measured": 0.8799999999999999,
+            "wilson95": [
+              0.8361062637347949,
+              0.9126971424810919
+            ]
+          }
         ]
       },
       "pythonNull": {
-        "measured": 0.040000000000000036,
-        "wilson95": [
-          -0.0979242985437152,
-          0.1764166724335341
+        "trials": 600,
+        "wins": 296,
+        "errors": 0,
+        "measured": -0.013333333333333308,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 296,
+            "errors": 0,
+            "measured": -0.013333333333333308,
+            "wilson95": [
+              -0.09300173779486987,
+              0.06650471648856882
+            ]
+          }
+        ]
+      },
+      "soundAcceptance": {
+        "trials": 500,
+        "minimumWins": 188,
+        "maximumWins": 312,
+        "rationale": "Keep strict |advantage|<0.25 while limiting the expensive FF1 sound sample."
+      },
+      "soundMutation": {
+        "trials": 500,
+        "wins": 255,
+        "errors": 0,
+        "measured": 0.020000000000000018,
+        "batches": [
+          {
+            "trials": 500,
+            "wins": 255,
+            "errors": 0,
+            "measured": 0.020000000000000018,
+            "wilson95": [
+              -0.06745262413784359,
+              0.10714765051938158
+            ]
+          }
         ]
       },
       "soundMutationPython": {
-        "measured": -0.010000000000000009,
-        "wilson95": [
-          -0.147083092801905,
-          0.1274599993294503
+        "trials": 500,
+        "wins": 226,
+        "errors": 0,
+        "measured": -0.09599999999999997,
+        "batches": [
+          {
+            "trials": 500,
+            "wins": 226,
+            "errors": 0,
+            "measured": -0.09599999999999997,
+            "wilson95": [
+              -0.18218532438142165,
+              -0.008350802249959988
+            ]
+          }
         ]
-      }
+      },
+      "recordedAt": "2026-12-10T23:45:31.296Z"
     },
     {
       "ref": "H7",
       "id": "lr-ecb",
       "kind": "distinguishing",
       "stated": "1",
-      "trials": 200,
+      "execution": {
+        "python": "production page",
+        "reference": "test-only shared workspace with weak construction"
+      },
+      "acceptance": {
+        "reference": {
+          "trials": 200,
+          "minimumWins": 200,
+          "maximumWins": 200,
+          "rationale": "Exact or cryptographically near-certain constructive reference."
+        },
+        "null": {
+          "trials": 600,
+          "minimumWins": 226,
+          "maximumWins": 374,
+          "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+        }
+      },
       "reference": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9623093472454669,
+              1
+            ]
+          }
         ]
       },
       "null": {
-        "measured": -0.06000000000000005,
-        "wilson95": [
-          -0.1959049025346915,
-          0.0781663416999634
-        ]
-      },
-      "soundMutation": {
-        "measured": -0.010000000000000009,
-        "wilson95": [
-          -0.147083092801905,
-          0.1274599993294503
+        "trials": 600,
+        "wins": 306,
+        "errors": 0,
+        "measured": 0.020000000000000018,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 306,
+            "errors": 0,
+            "measured": 0.020000000000000018,
+            "wilson95": [
+              -0.05987165402437933,
+              0.09961718598383129
+            ]
+          }
         ]
       },
       "python": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9623093472454669,
+              1
+            ]
+          }
         ]
       },
       "pythonNull": {
-        "measured": -0.15000000000000002,
-        "wilson95": [
-          -0.28292774912972296,
-          -0.011418652957097097
+        "trials": 600,
+        "wins": 293,
+        "errors": 0,
+        "measured": -0.023333333333333317,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 293,
+            "errors": 0,
+            "measured": -0.023333333333333317,
+            "wilson95": [
+              -0.10292358848603345,
+              0.056553801200006415
+            ]
+          }
+        ]
+      },
+      "soundAcceptance": {
+        "trials": 600,
+        "minimumWins": 226,
+        "maximumWins": 374,
+        "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+      },
+      "soundMutation": {
+        "trials": 600,
+        "wins": 293,
+        "errors": 0,
+        "measured": -0.023333333333333317,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 293,
+            "errors": 0,
+            "measured": -0.023333333333333317,
+            "wilson95": [
+              -0.10292358848603345,
+              0.056553801200006415
+            ]
+          }
         ]
       },
       "soundMutationPython": {
-        "measured": 0.050000000000000044,
-        "wilson95": [
-          -0.08805207970630502,
-          0.1861675470685782
+        "trials": 600,
+        "wins": 293,
+        "errors": 0,
+        "measured": -0.023333333333333317,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 293,
+            "errors": 0,
+            "measured": -0.023333333333333317,
+            "wilson95": [
+              -0.10292358848603345,
+              0.056553801200006415
+            ]
+          }
         ]
-      }
+      },
+      "recordedAt": "2026-12-10T23:45:31.296Z"
     },
     {
       "ref": "H8",
       "id": "ror-xor-chain",
       "kind": "distinguishing",
       "stated": "1 − 2^-128",
-      "trials": 200,
+      "execution": {
+        "python": "production page",
+        "reference": "test-only shared workspace with weak construction"
+      },
+      "acceptance": {
+        "reference": {
+          "trials": 200,
+          "minimumWins": 200,
+          "maximumWins": 200,
+          "rationale": "Exact or cryptographically near-certain constructive reference."
+        },
+        "null": {
+          "trials": 600,
+          "minimumWins": 226,
+          "maximumWins": 374,
+          "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+        }
+      },
       "reference": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9623093472454669,
+              1
+            ]
+          }
         ]
       },
       "null": {
-        "measured": -0.12,
-        "wilson95": [
-          -0.2540436149762827,
-          0.018566493306826803
-        ]
-      },
-      "soundMutation": {
-        "measured": -0.09999999999999998,
-        "wilson95": [
-          -0.23471863195503284,
-          0.038487697230486395
+        "trials": 600,
+        "wins": 291,
+        "errors": 0,
+        "measured": -0.030000000000000027,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 291,
+            "errors": 0,
+            "measured": -0.030000000000000027,
+            "wilson95": [
+              -0.10953374935682314,
+              0.04991545141764542
+            ]
+          }
         ]
       },
       "python": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9623093472454669,
+              1
+            ]
+          }
         ]
       },
       "pythonNull": {
-        "measured": -0.06999999999999995,
-        "wilson95": [
-          -0.20562871685991957,
-          0.06826706255273707
+        "trials": 600,
+        "wins": 306,
+        "errors": 0,
+        "measured": 0.020000000000000018,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 306,
+            "errors": 0,
+            "measured": 0.020000000000000018,
+            "wilson95": [
+              -0.05987165402437933,
+              0.09961718598383129
+            ]
+          }
+        ]
+      },
+      "soundAcceptance": {
+        "trials": 600,
+        "minimumWins": 226,
+        "maximumWins": 374,
+        "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+      },
+      "soundMutation": {
+        "trials": 600,
+        "wins": 302,
+        "errors": 0,
+        "measured": 0.006666666666666599,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 302,
+            "errors": 0,
+            "measured": 0.006666666666666599,
+            "wilson95": [
+              -0.07313425563090947,
+              0.08638276628405994
+            ]
+          }
         ]
       },
       "soundMutationPython": {
-        "measured": -0.07999999999999996,
-        "wilson95": [
-          -0.21533896400057073,
-          0.0583542162209334
+        "trials": 600,
+        "wins": 308,
+        "errors": 0,
+        "measured": 0.026666666666666616,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 308,
+            "errors": 0,
+            "measured": 0.026666666666666616,
+            "wilson95": [
+              -0.05323506707079195,
+              0.10622910968339427
+            ]
+          }
         ]
-      }
+      },
+      "recordedAt": "2026-12-10T23:45:31.296Z"
     },
     {
       "ref": "H9",
       "id": "ror-cbc-chained-iv",
       "kind": "distinguishing",
       "stated": "1 − 2^-128",
-      "trials": 200,
+      "execution": {
+        "python": "production page",
+        "reference": "test-only shared workspace with weak construction"
+      },
+      "acceptance": {
+        "reference": {
+          "trials": 200,
+          "minimumWins": 200,
+          "maximumWins": 200,
+          "rationale": "Exact or cryptographically near-certain constructive reference."
+        },
+        "null": {
+          "trials": 600,
+          "minimumWins": 226,
+          "maximumWins": 374,
+          "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+        }
+      },
       "reference": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9623093472454669,
+              1
+            ]
+          }
         ]
       },
       "null": {
-        "measured": -0.030000000000000027,
-        "wilson95": [
-          -0.16665229656244973,
-          0.10778301614508567
-        ]
-      },
-      "soundMutation": {
-        "measured": 0.020000000000000018,
-        "wilson95": [
-          -0.11762824643082714,
-          0.15687443337573637
+        "trials": 600,
+        "wins": 295,
+        "errors": 0,
+        "measured": -0.01666666666666672,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 295,
+            "errors": 0,
+            "measured": -0.01666666666666672,
+            "wilson95": [
+              -0.09630990236659298,
+              0.06318862573371642
+            ]
+          }
         ]
       },
       "python": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9623093472454669,
+              1
+            ]
+          }
         ]
       },
       "pythonNull": {
-        "measured": -0.010000000000000009,
-        "wilson95": [
-          -0.147083092801905,
-          0.1274599993294503
+        "trials": 600,
+        "wins": 296,
+        "errors": 0,
+        "measured": -0.013333333333333308,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 296,
+            "errors": 0,
+            "measured": -0.013333333333333308,
+            "wilson95": [
+              -0.09300173779486987,
+              0.06650471648856882
+            ]
+          }
+        ]
+      },
+      "soundAcceptance": {
+        "trials": 600,
+        "minimumWins": 226,
+        "maximumWins": 374,
+        "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+      },
+      "soundMutation": {
+        "trials": 600,
+        "wins": 322,
+        "errors": 0,
+        "measured": 0.07333333333333325,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 322,
+            "errors": 0,
+            "measured": 0.07333333333333325,
+            "wilson95": [
+              -0.006680075977051891,
+              0.15241369316170905
+            ]
+          }
         ]
       },
       "soundMutationPython": {
-        "measured": 0.040000000000000036,
-        "wilson95": [
-          -0.0979242985437152,
-          0.1764166724335341
+        "trials": 600,
+        "wins": 289,
+        "errors": 0,
+        "measured": -0.036666666666666625,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 289,
+            "errors": 0,
+            "measured": -0.036666666666666625,
+            "wilson95": [
+              -0.11614038310886987,
+              0.04327357451654157
+            ]
+          }
         ]
-      }
+      },
+      "recordedAt": "2026-12-10T23:45:31.296Z"
     },
     {
       "ref": "H10",
       "id": "cr-md-public-perm",
       "kind": "collision",
       "stated": "1",
-      "trials": 200,
+      "execution": {
+        "python": "production page",
+        "reference": "test-only shared workspace with weak construction"
+      },
+      "acceptance": {
+        "reference": {
+          "trials": 200,
+          "minimumWins": 200,
+          "maximumWins": 200,
+          "rationale": "The constructive collision is exact."
+        },
+        "null": {
+          "trials": 200,
+          "minimumWins": 0,
+          "maximumWins": 0,
+          "rationale": "Independent negative/sound collision control."
+        }
+      },
       "reference": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9811546736227335,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9811546736227335,
+              1
+            ]
+          }
         ]
       },
       "null": {
+        "trials": 200,
+        "wins": 0,
+        "errors": 0,
         "measured": 0,
-        "wilson95": [
-          0,
-          0.018845326377266547
-        ]
-      },
-      "soundMutation": {
-        "measured": 0,
-        "wilson95": [
-          0,
-          0.018845326377266547
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 0,
+            "errors": 0,
+            "measured": 0,
+            "wilson95": [
+              0,
+              0.018845326377266547
+            ]
+          }
         ]
       },
       "python": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9811546736227335,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9811546736227335,
+              1
+            ]
+          }
         ]
       },
       "pythonNull": {
+        "trials": 200,
+        "wins": 0,
+        "errors": 0,
         "measured": 0,
-        "wilson95": [
-          0,
-          0.018845326377266547
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 0,
+            "errors": 0,
+            "measured": 0,
+            "wilson95": [
+              0,
+              0.018845326377266547
+            ]
+          }
+        ]
+      },
+      "soundAcceptance": {
+        "trials": 200,
+        "minimumWins": 0,
+        "maximumWins": 0,
+        "rationale": "Independent negative/sound collision control."
+      },
+      "soundMutation": {
+        "trials": 200,
+        "wins": 0,
+        "errors": 0,
+        "measured": 0,
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 0,
+            "errors": 0,
+            "measured": 0,
+            "wilson95": [
+              0,
+              0.018845326377266547
+            ]
+          }
         ]
       },
       "soundMutationPython": {
+        "trials": 200,
+        "wins": 0,
+        "errors": 0,
         "measured": 0,
-        "wilson95": [
-          0,
-          0.018845326377266547
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 0,
+            "errors": 0,
+            "measured": 0,
+            "wilson95": [
+              0,
+              0.018845326377266547
+            ]
+          }
         ]
-      }
+      },
+      "recordedAt": "2026-12-10T23:45:31.296Z"
     },
     {
       "ref": "H11",
       "id": "cr-md-fixed-point",
       "kind": "collision",
       "stated": "1",
-      "trials": 200,
+      "execution": {
+        "python": "production page",
+        "reference": "test-only shared workspace with weak construction"
+      },
+      "acceptance": {
+        "reference": {
+          "trials": 200,
+          "minimumWins": 200,
+          "maximumWins": 200,
+          "rationale": "The constructive collision is exact."
+        },
+        "null": {
+          "trials": 200,
+          "minimumWins": 0,
+          "maximumWins": 0,
+          "rationale": "Independent negative/sound collision control."
+        }
+      },
       "reference": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9811546736227335,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9811546736227335,
+              1
+            ]
+          }
         ]
       },
       "null": {
+        "trials": 200,
+        "wins": 0,
+        "errors": 0,
         "measured": 0,
-        "wilson95": [
-          0,
-          0.018845326377266547
-        ]
-      },
-      "soundMutation": {
-        "measured": 0,
-        "wilson95": [
-          0,
-          0.018845326377266547
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 0,
+            "errors": 0,
+            "measured": 0,
+            "wilson95": [
+              0,
+              0.018845326377266547
+            ]
+          }
         ]
       },
       "python": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9811546736227335,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9811546736227335,
+              1
+            ]
+          }
         ]
       },
       "pythonNull": {
+        "trials": 200,
+        "wins": 0,
+        "errors": 0,
         "measured": 0,
-        "wilson95": [
-          0,
-          0.018845326377266547
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 0,
+            "errors": 0,
+            "measured": 0,
+            "wilson95": [
+              0,
+              0.018845326377266547
+            ]
+          }
+        ]
+      },
+      "soundAcceptance": {
+        "trials": 200,
+        "minimumWins": 0,
+        "maximumWins": 0,
+        "rationale": "Independent negative/sound collision control."
+      },
+      "soundMutation": {
+        "trials": 200,
+        "wins": 0,
+        "errors": 0,
+        "measured": 0,
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 0,
+            "errors": 0,
+            "measured": 0,
+            "wilson95": [
+              0,
+              0.018845326377266547
+            ]
+          }
         ]
       },
       "soundMutationPython": {
+        "trials": 200,
+        "wins": 0,
+        "errors": 0,
         "measured": 0,
-        "wilson95": [
-          0,
-          0.018845326377266547
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 0,
+            "errors": 0,
+            "measured": 0,
+            "wilson95": [
+              0,
+              0.018845326377266547
+            ]
+          }
         ]
-      }
+      },
+      "recordedAt": "2026-12-10T23:45:31.296Z"
     },
     {
       "ref": "H12",
       "id": "cr-cipher-as-hash",
       "kind": "collision",
       "stated": "1",
-      "trials": 200,
+      "execution": {
+        "python": "production page",
+        "reference": "test-only shared workspace with weak construction"
+      },
+      "acceptance": {
+        "reference": {
+          "trials": 200,
+          "minimumWins": 200,
+          "maximumWins": 200,
+          "rationale": "The constructive collision is exact."
+        },
+        "null": {
+          "trials": 200,
+          "minimumWins": 0,
+          "maximumWins": 0,
+          "rationale": "Independent negative/sound collision control."
+        }
+      },
       "reference": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9811546736227335,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9811546736227335,
+              1
+            ]
+          }
         ]
       },
       "null": {
+        "trials": 200,
+        "wins": 0,
+        "errors": 0,
         "measured": 0,
-        "wilson95": [
-          0,
-          0.018845326377266547
-        ]
-      },
-      "soundMutation": {
-        "measured": 0,
-        "wilson95": [
-          0,
-          0.018845326377266547
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 0,
+            "errors": 0,
+            "measured": 0,
+            "wilson95": [
+              0,
+              0.018845326377266547
+            ]
+          }
         ]
       },
       "python": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9811546736227335,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9811546736227335,
+              1
+            ]
+          }
         ]
       },
       "pythonNull": {
+        "trials": 200,
+        "wins": 0,
+        "errors": 0,
         "measured": 0,
-        "wilson95": [
-          0,
-          0.018845326377266547
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 0,
+            "errors": 0,
+            "measured": 0,
+            "wilson95": [
+              0,
+              0.018845326377266547
+            ]
+          }
+        ]
+      },
+      "soundAcceptance": {
+        "trials": 200,
+        "minimumWins": 0,
+        "maximumWins": 0,
+        "rationale": "Independent negative/sound collision control."
+      },
+      "soundMutation": {
+        "trials": 200,
+        "wins": 0,
+        "errors": 0,
+        "measured": 0,
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 0,
+            "errors": 0,
+            "measured": 0,
+            "wilson95": [
+              0,
+              0.018845326377266547
+            ]
+          }
         ]
       },
       "soundMutationPython": {
+        "trials": 200,
+        "wins": 0,
+        "errors": 0,
         "measured": 0,
-        "wilson95": [
-          0,
-          0.018845326377266547
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 0,
+            "errors": 0,
+            "measured": 0,
+            "wilson95": [
+              0,
+              0.018845326377266547
+            ]
+          }
         ]
-      }
+      },
+      "recordedAt": "2026-12-10T23:45:31.296Z"
     },
     {
       "ref": "H13",
       "id": "cr-dm-des",
       "kind": "collision",
       "stated": "1",
-      "trials": 200,
+      "execution": {
+        "python": "production page",
+        "reference": "test-only shared workspace with weak construction"
+      },
+      "acceptance": {
+        "reference": {
+          "trials": 200,
+          "minimumWins": 200,
+          "maximumWins": 200,
+          "rationale": "The constructive collision is exact."
+        },
+        "null": {
+          "trials": 200,
+          "minimumWins": 0,
+          "maximumWins": 0,
+          "rationale": "Independent negative/sound collision control."
+        }
+      },
       "reference": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9811546736227335,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9811546736227335,
+              1
+            ]
+          }
         ]
       },
       "null": {
+        "trials": 200,
+        "wins": 0,
+        "errors": 0,
         "measured": 0,
-        "wilson95": [
-          0,
-          0.018845326377266547
-        ]
-      },
-      "soundMutation": {
-        "measured": 0,
-        "wilson95": [
-          0,
-          0.018845326377266547
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 0,
+            "errors": 0,
+            "measured": 0,
+            "wilson95": [
+              0,
+              0.018845326377266547
+            ]
+          }
         ]
       },
       "python": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9811546736227335,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9811546736227335,
+              1
+            ]
+          }
         ]
       },
       "pythonNull": {
+        "trials": 200,
+        "wins": 0,
+        "errors": 0,
         "measured": 0,
-        "wilson95": [
-          0,
-          0.018845326377266547
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 0,
+            "errors": 0,
+            "measured": 0,
+            "wilson95": [
+              0,
+              0.018845326377266547
+            ]
+          }
+        ]
+      },
+      "soundAcceptance": {
+        "trials": 200,
+        "minimumWins": 0,
+        "maximumWins": 0,
+        "rationale": "Independent negative/sound collision control."
+      },
+      "soundMutation": {
+        "trials": 200,
+        "wins": 0,
+        "errors": 0,
+        "measured": 0,
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 0,
+            "errors": 0,
+            "measured": 0,
+            "wilson95": [
+              0,
+              0.018845326377266547
+            ]
+          }
         ]
       },
       "soundMutationPython": {
+        "trials": 200,
+        "wins": 0,
+        "errors": 0,
         "measured": 0,
-        "wilson95": [
-          0,
-          0.018845326377266547
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 0,
+            "errors": 0,
+            "measured": 0,
+            "wilson95": [
+              0,
+              0.018845326377266547
+            ]
+          }
         ]
-      }
+      },
+      "recordedAt": "2026-12-10T23:45:31.296Z"
     },
     {
       "ref": "H14",
       "id": "ror-dcm-v1",
       "kind": "distinguishing",
       "stated": "1 − 2^-128",
-      "trials": 200,
+      "execution": {
+        "python": "production page",
+        "reference": "test-only shared workspace with weak construction"
+      },
+      "acceptance": {
+        "reference": {
+          "trials": 200,
+          "minimumWins": 200,
+          "maximumWins": 200,
+          "rationale": "Exact or cryptographically near-certain constructive reference."
+        },
+        "null": {
+          "trials": 600,
+          "minimumWins": 226,
+          "maximumWins": 374,
+          "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+        }
+      },
       "reference": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9623093472454669,
+              1
+            ]
+          }
         ]
       },
       "null": {
-        "measured": 0.06000000000000005,
-        "wilson95": [
-          -0.0781663416999634,
-          0.1959049025346915
+        "trials": 600,
+        "wins": 326,
+        "errors": 0,
+        "measured": 0.08666666666666667,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 326,
+            "errors": 0,
+            "measured": 0.08666666666666667,
+            "wilson95": [
+              0.006653243042362256,
+              0.1655773954485964
+            ]
+          }
         ]
       },
       "python": {
+        "trials": 200,
+        "wins": 200,
+        "errors": 0,
         "measured": 1,
-        "wilson95": [
-          0.9623093472454669,
-          1
+        "batches": [
+          {
+            "trials": 200,
+            "wins": 200,
+            "errors": 0,
+            "measured": 1,
+            "wilson95": [
+              0.9623093472454669,
+              1
+            ]
+          }
         ]
       },
       "pythonNull": {
-        "measured": 0.1100000000000001,
-        "wilson95": [
-          -0.028533951743931585,
-          0.24438797994093298
+        "trials": 600,
+        "wins": 302,
+        "errors": 0,
+        "measured": 0.006666666666666599,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 302,
+            "errors": 0,
+            "measured": 0.006666666666666599,
+            "wilson95": [
+              -0.07313425563090947,
+              0.08638276628405994
+            ]
+          }
         ]
       },
+      "soundAcceptance": {
+        "trials": 600,
+        "minimumWins": 226,
+        "maximumWins": 374,
+        "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+      },
       "soundMutation": {
-        "measured": -0.06000000000000005,
-        "wilson95": [
-          -0.1959049025346915,
-          0.0781663416999634
+        "trials": 600,
+        "wins": 292,
+        "errors": 0,
+        "measured": -0.026666666666666616,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 292,
+            "errors": 0,
+            "measured": -0.026666666666666616,
+            "wilson95": [
+              -0.10622910968339427,
+              0.05323506707079195
+            ]
+          }
         ]
       },
       "soundMutationPython": {
-        "measured": 0.050000000000000044,
-        "wilson95": [
-          -0.08805207970630502,
-          0.1861675470685782
+        "trials": 600,
+        "wins": 305,
+        "errors": 0,
+        "measured": 0.016666666666666607,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 305,
+            "errors": 0,
+            "measured": 0.016666666666666607,
+            "wilson95": [
+              -0.06318862573371642,
+              0.09630990236659298
+            ]
+          }
         ]
-      }
+      },
+      "recordedAt": "2026-12-10T23:45:31.296Z"
     },
     {
       "ref": "H15",
       "id": "ror-dcm-v2",
       "kind": "distinguishing",
-      "stated": "1/4 − 2^-128",
-      "trials": 200,
+      "stated": "at least 1/4 − 2^-128",
+      "execution": {
+        "python": "production page",
+        "reference": "test-only shared workspace with weak construction"
+      },
+      "acceptance": {
+        "reference": {
+          "trials": 3000,
+          "minimumWins": 1726,
+          "maximumWins": 3000,
+          "rationale": "One-sided check of the attack lower bound; additional successes remain valid."
+        },
+        "null": {
+          "trials": 600,
+          "minimumWins": 226,
+          "maximumWins": 374,
+          "rationale": "Keep strict |advantage|<0.25 with a family-appropriate sample size."
+        }
+      },
       "reference": {
-        "measured": 0.3799999999999999,
-        "wilson95": [
-          0.24565644867483893,
-          0.5000211032784381
+        "trials": 3000,
+        "wins": 1815,
+        "errors": 0,
+        "measured": 0.20999999999999996,
+        "batches": [
+          {
+            "trials": 1000,
+            "wins": 603,
+            "errors": 0,
+            "measured": 0.20599999999999996,
+            "wilson95": [
+              0.144672546705356,
+              0.26575082879859524
+            ]
+          },
+          {
+            "trials": 1000,
+            "wins": 606,
+            "errors": 0,
+            "measured": 0.21199999999999997,
+            "wilson95": [
+              0.15072860136812483,
+              0.27164885303399955
+            ]
+          },
+          {
+            "trials": 1000,
+            "wins": 606,
+            "errors": 0,
+            "measured": 0.21199999999999997,
+            "wilson95": [
+              0.15072860136812483,
+              0.27164885303399955
+            ]
+          }
         ]
       },
       "null": {
-        "measured": 0.010000000000000009,
-        "wilson95": [
-          -0.1274599993294503,
-          0.14708309280190512
+        "trials": 600,
+        "wins": 318,
+        "errors": 0,
+        "measured": 0.06000000000000005,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 318,
+            "errors": 0,
+            "measured": 0.06000000000000005,
+            "wilson95": [
+              -0.019999191260837823,
+              0.1392357871391936
+            ]
+          }
         ]
       },
       "python": {
-        "measured": 0.18999999999999995,
-        "wilson95": [
-          0.05159420162677408,
-          0.32124457434986464
+        "trials": 3000,
+        "wins": 1885,
+        "errors": 0,
+        "measured": 0.2566666666666666,
+        "batches": [
+          {
+            "trials": 1000,
+            "wins": 648,
+            "errors": 0,
+            "measured": 0.29600000000000004,
+            "wilson95": [
+              0.23576773405988494,
+              0.3539668249166663
+            ]
+          },
+          {
+            "trials": 1000,
+            "wins": 592,
+            "errors": 0,
+            "measured": 0.18399999999999994,
+            "wilson95": [
+              0.12248719662847107,
+              0.24410455624884464
+            ]
+          },
+          {
+            "trials": 1000,
+            "wins": 645,
+            "errors": 0,
+            "measured": 0.29000000000000004,
+            "wilson95": [
+              0.22967740642948442,
+              0.3481030736488937
+            ]
+          }
         ]
       },
       "pythonNull": {
-        "measured": 0,
-        "wilson95": [
-          -0.13727828079221627,
-          0.13727828079221638
+        "trials": 600,
+        "wins": 298,
+        "errors": 0,
+        "measured": -0.00666666666666671,
+        "batches": [
+          {
+            "trials": 600,
+            "wins": 298,
+            "errors": 0,
+            "measured": -0.00666666666666671,
+            "wilson95": [
+              -0.08638276628405994,
+              0.07313425563090936
+            ]
+          }
         ]
       },
+      "soundAcceptance": {
+        "trials": 3000,
+        "minimumWins": 1276,
+        "maximumWins": 1724,
+        "rationale": "Strict |advantage|<0.15 by integer count, separating the minimum weak advantage 0.25 with high power."
+      },
       "soundMutation": {
-        "measured": 0.1200000000000001,
-        "wilson95": [
-          -0.01856649330682658,
-          0.2540436149762828
+        "trials": 3000,
+        "wins": 1477,
+        "errors": 0,
+        "measured": -0.01533333333333331,
+        "batches": [
+          {
+            "trials": 1000,
+            "wins": 473,
+            "errors": 0,
+            "measured": -0.05400000000000005,
+            "wilson95": [
+              -0.11556424106383745,
+              0.007977530980277425
+            ]
+          },
+          {
+            "trials": 1000,
+            "wins": 497,
+            "errors": 0,
+            "measured": -0.006000000000000005,
+            "wilson95": [
+              -0.0678367294696206,
+              0.055882650571447146
+            ]
+          },
+          {
+            "trials": 1000,
+            "wins": 507,
+            "errors": 0,
+            "measured": 0.014000000000000012,
+            "wilson95": [
+              -0.04790833442862752,
+              0.07580118519103207
+            ]
+          }
         ]
       },
       "soundMutationPython": {
-        "measured": 0.10000000000000009,
-        "wilson95": [
-          -0.03848769723048606,
-          0.23471863195503317
+        "trials": 3000,
+        "wins": 1491,
+        "errors": 0,
+        "measured": -0.006000000000000005,
+        "batches": [
+          {
+            "trials": 1000,
+            "wins": 474,
+            "errors": 0,
+            "measured": -0.052000000000000046,
+            "wilson95": [
+              -0.11357843589433925,
+              0.00997641877683697
+            ]
+          },
+          {
+            "trials": 1000,
+            "wins": 502,
+            "errors": 0,
+            "measured": 0.0040000000000000036,
+            "wilson95": [
+              -0.05787561330318591,
+              0.06584499923530163
+            ]
+          },
+          {
+            "trials": 1000,
+            "wins": 515,
+            "errors": 0,
+            "measured": 0.030000000000000027,
+            "wilson95": [
+              -0.03194786496719337,
+              0.09171825945806034
+            ]
+          }
         ]
-      }
+      },
+      "recordedAt": "2026-12-10T23:45:31.296Z"
     }
   ]
 }

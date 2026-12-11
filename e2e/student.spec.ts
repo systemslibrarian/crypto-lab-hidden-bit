@@ -17,16 +17,16 @@ async function forceRealWorld(page: Page): Promise<void> {
 
 async function enterStudent(page: Page): Promise<void> {
   await boot(page);
-  await page.getByRole('tab', { name: 'Write an adversary' }).click();
+  await page.getByRole('tab', { name: 'Challenge' }).click();
   // The page opens on the first lecture-note exercise; these tests are about the original AES-ECB game.
   await page.locator('#student-exercise').selectOption('aes-ecb');
-  // These tests drive the JavaScript runner; Python has its own suite (e2e/python-runtime.spec.ts).
-  await page.locator('input[name="student-language"][value="javascript"]').check();
+  await expect(page.locator('#challenge')).toHaveAttribute('data-language', 'python');
+  await expect(page.locator('input[name="student-language"]')).toHaveCount(0);
 }
 
 test('the menu opens on the lecture-note games, with the two toy exercises last in a warm-up section', async ({ page }) => {
   await boot(page);
-  await page.getByRole('tab', { name: 'Write an adversary' }).click();
+  await page.getByRole('tab', { name: 'Challenge' }).click();
   await expect(page.locator('#student-exercise')).toHaveValue('prf-xor-key');
   const groups = await page.locator('#student-exercise optgroup').evaluateAll((nodes) => nodes.map((node) => ({
     label: node.getAttribute('label'),
@@ -50,7 +50,7 @@ async function runBatch(page: Page, source: string, trials = 20): Promise<void> 
   await page.locator('#student-code').fill(source);
   await page.locator('#student-trials').fill(String(trials));
   await page.locator('#student-run').click();
-  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete');
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
 }
 
 test('student exact game contract and public predictions follow the selected construction', async ({ page }) => {
@@ -75,10 +75,7 @@ test('student completed ledger and interval match independent trial accounting',
   await enterStudent(page);
   await forceRealWorld(page);
   await page.locator('#student-prediction').fill('98');
-  await runBatch(page, `async function attack(oracle) {
-    const c = await oracle.encrypt(new Uint8Array(32));
-    return c.slice(0, 16).every((v, i) => v === c[i + 16]) ? 1 : 0;
-  }`);
+  await runBatch(page, "def adversary(oracle) -> int:\n    c = oracle.encrypt(bytes(32))\n    return 1 if c[:16] == c[16:32] else 0\n");
   const ledger = await readClaim(page, 'student-ledger');
   for (const [field, expected] of [['Completed', '20'], ['Wins', '20'], ['Losses', '0'], ['Errors', '0'], ['Interrupted', '0'], ['Attempted', '20']]) {
     expect(claimField(ledger, field!), `student-ledger ${field}`).toBe(expected);
@@ -99,17 +96,21 @@ test('student completed ledger and interval match independent trial accounting',
 test('student state and last-game verdict follow the committed guess', async ({ page }) => {
   await enterStudent(page);
   await forceRealWorld(page);
-  await page.locator('#student-code').fill('async function attack() { return 1; }');
+  await page.locator('#student-code').fill("def adversary(oracle) -> int:\n    return 1\n");
   await page.locator('#student-step').click();
-  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step');
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 120_000 });
   await expectVerdict(page, 'student-state', { text: 'ONE GAME COMPLETED', state: 'neutral' });
   await expectVerdict(page, 'student-trial', { text: 'GUESS MATCHED THE WORLD', state: 'neutral' });
-  await page.locator('#student-code').fill('async function attack() { return 0; }');
+  await expect(page.locator('#student-trial-icon')).toHaveText('✓');
+  await expect(page.locator('#student-trial-icon')).toHaveAttribute('data-result', 'met');
+  await page.locator('#student-code').fill("def adversary(oracle) -> int:\n    return 0\n");
   await page.locator('#student-step').click();
-  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step');
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 120_000 });
   await expectVerdict(page, 'student-state', { text: 'ONE GAME COMPLETED', state: 'neutral' });
   await expectVerdict(page, 'student-trial', { text: 'GUESS DID NOT MATCH', state: 'neutral' });
-  await runBatch(page, 'async function attack() { return 1; }', 10);
+  await expect(page.locator('#student-trial-icon')).toHaveText('×');
+  await expect(page.locator('#student-trial-icon')).toHaveAttribute('data-result', 'missed');
+  await runBatch(page, "def adversary(oracle) -> int:\n    return 1\n", 10);
   await expectVerdict(page, 'student-state', { text: 'BATCH COMPLETE', state: 'neutral' });
 });
 
@@ -117,13 +118,9 @@ test('student transcript preserves the submitted queries and their order', async
   await enterStudent(page);
   await forceRealWorld(page);
   await page.locator('#student-exercise').selectOption('toy-ecb');
-  await page.locator('#student-code').fill(`async function attack(oracle) {
-    const a = await oracle.encrypt([5, 5]);
-    const b = await oracle.encrypt([7, 9]);
-    return a[0] === a[1] && b[0] !== b[1] ? 1 : 0;
-  }`);
+  await page.locator('#student-code').fill("def adversary(oracle) -> int:\n    a = oracle.encrypt([5, 5])\n    b = oracle.encrypt([7, 9])\n    return 1 if a[0] == a[1] and b[0] != b[1] else 0\n");
   await page.locator('#student-step').click();
-  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step');
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 120_000 });
   const transcript = await readClaim(page, 'student-trace');
   expect(transcript.text).toContain('Query 1');
   expect(transcript.text).toContain('Query 2');
@@ -139,13 +136,13 @@ test('student transcript preserves the submitted queries and their order', async
 test('student errors and query-limit violations terminate batches without a selected-sample estimate', async ({ page }) => {
   await enterStudent(page);
   for (const source of [
-    'async function attack() { return 2; }',
-    'async function attack(oracle) { for (let i=0;i<9;i++) await oracle.encrypt(new Uint8Array(16)); return 1; }',
-    'async function attack(oracle) { try { await oracle.encrypt([256]); } catch (_) {} return 1; }',
+    "def adversary(oracle) -> int:\n    return 2\n",
+    "def adversary(oracle) -> int:\n    for _ in range(9):\n        oracle.encrypt(bytes(16))\n    return 1\n",
+    "def adversary(oracle) -> int:\n    try:\n        oracle.encrypt([256])\n    except Exception:\n        pass\n    return 1\n",
   ]) {
     await page.locator('#student-code').fill(source);
     await page.locator('#student-run').click();
-    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error');
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
     await expect(page.locator('#student-errors')).toHaveText('1');
     await expect(page.locator('#student-attempted')).toHaveText('1');
     await expect(page.locator('#student-completed')).toHaveText('0');
@@ -158,22 +155,23 @@ test('student errors and query-limit violations terminate batches without a sele
 test('student negative advantage remains signed and editing retires old results', async ({ page }) => {
   await enterStudent(page);
   await forceRealWorld(page);
-  await runBatch(page, 'async function attack() { return 0; }', 10);
+  await runBatch(page, "def adversary(oracle) -> int:\n    return 0\n", 10);
   expect(Number(await page.locator('#student-advantage').getAttribute('data-value'))).toBe(-1);
   await expect(page.locator('#student-advantage')).toHaveText('-1.0000');
-  await page.locator('#student-code').fill('async function attack() { return 1; }');
+  await page.locator('#student-code').fill("def adversary(oracle) -> int:\n    return 1\n");
   await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'retired');
   await expect(page.locator('#student-success')).toHaveText('—');
   await expect(page.locator('#student-completed')).toHaveText('0');
-  await page.goto('#student-adversary');
-  await expect(page.getByRole('tab', { name: 'Write an adversary' })).toHaveAttribute('aria-selected', 'true');
+  await page.goto('#student-adversary'); // published legacy link remains valid
+  await expect(page).toHaveURL(/#challenge$/);
+  await expect(page.getByRole('tab', { name: 'Challenge' })).toHaveAttribute('aria-selected', 'true');
 });
 
 test('student infinite programs can be stopped and do not report a completed experiment', async ({ page }) => {
   await enterStudent(page);
-  await page.locator('#student-code').fill('async function attack() { while (true) {} }');
+  await page.locator('#student-code').fill("def adversary(oracle) -> int:\n    while True:\n        pass\n");
   await page.locator('#student-run').click();
-  await expect(page.locator('#student-attempted')).toHaveText('1');
+  await expect(page.locator('#student-attempted')).toHaveText('1', { timeout: 120_000 });
   await page.locator('#student-stop').click();
   await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'stopped');
   await expect(page.locator('#student-interrupted')).toHaveText('1');

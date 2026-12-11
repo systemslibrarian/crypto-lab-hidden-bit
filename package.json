@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run --coverage",
     "test:watch": "vitest",
@@ -62,6 +62,7 @@
       "types": "./tools/vite-python-kit.d.mts",
       "import": "./tools/vite-python-kit.mjs"
     },
-    "./python-helpers": "./python/labkit/helpers.py"
+    "./python-helpers": "./python/labkit/helpers.py",
+    "./python-runtime": "./src/student/python/runtime.ts"
   }
 }

@@ -1,0 +1,377 @@
+{
+  "schema": "hidden-bit-python-cli/v1",
+  "recordedAt": "2026-12-10T22:59:36.199192+00:00",
+  "samplingPlan": "All fifteen actual CLI references; fixed counts, one decision, no reruns. See statistical-acceptance.md.",
+  "rows": [
+    {
+      "exercise": "H1",
+      "trials": 200,
+      "wins": 200,
+      "acceptance": {
+        "minimumWins": 200,
+        "maximumWins": 200
+      },
+      "displayedSuccessAndWilson95": [
+        1.0,
+        0.9812,
+        1.0
+      ],
+      "independentSuccessAndWilson95": [
+        1.0,
+        0.9811546736227335,
+        1
+      ],
+      "durationSeconds": 0.11156384600326419,
+      "stdout": "H1 prf-xor-key (weak): 200 wins in 200 games\n  success rate 1.0000, Wilson 95% interval 0.9812 to 1.0000\n  advantage 2p - 1 = +1.0000, interval +0.9623 to +1.0000\nA sample is not a proof. Compare this with your own calculation.\n",
+      "displayedAdvantageAndWilson95": [
+        1.0,
+        0.9623,
+        1.0
+      ]
+    },
+    {
+      "exercise": "H2",
+      "trials": 200,
+      "wins": 200,
+      "acceptance": {
+        "minimumWins": 200,
+        "maximumWins": 200
+      },
+      "displayedSuccessAndWilson95": [
+        1.0,
+        0.9812,
+        1.0
+      ],
+      "independentSuccessAndWilson95": [
+        1.0,
+        0.9811546736227335,
+        1
+      ],
+      "durationSeconds": 0.11308220899809385,
+      "stdout": "H2 prf-public-perm (weak): 200 wins in 200 games\n  success rate 1.0000, Wilson 95% interval 0.9812 to 1.0000\n  advantage 2p - 1 = +1.0000, interval +0.9623 to +1.0000\nA sample is not a proof. Compare this with your own calculation.\n",
+      "displayedAdvantageAndWilson95": [
+        1.0,
+        0.9623,
+        1.0
+      ]
+    },
+    {
+      "exercise": "H3",
+      "trials": 200,
+      "wins": 200,
+      "acceptance": {
+        "minimumWins": 200,
+        "maximumWins": 200
+      },
+      "displayedSuccessAndWilson95": [
+        1.0,
+        0.9812,
+        1.0
+      ],
+      "independentSuccessAndWilson95": [
+        1.0,
+        0.9811546736227335,
+        1
+      ],
+      "durationSeconds": 0.08348866400046973,
+      "stdout": "H3 prf-complement-pair (weak): 200 wins in 200 games\n  success rate 1.0000, Wilson 95% interval 0.9812 to 1.0000\n  advantage 2p - 1 = +1.0000, interval +0.9623 to +1.0000\nA sample is not a proof. Compare this with your own calculation.\n",
+      "displayedAdvantageAndWilson95": [
+        1.0,
+        0.9623,
+        1.0
+      ]
+    },
+    {
+      "exercise": "H4",
+      "trials": 200,
+      "wins": 200,
+      "acceptance": {
+        "minimumWins": 200,
+        "maximumWins": 200
+      },
+      "displayedSuccessAndWilson95": [
+        1.0,
+        0.9812,
+        1.0
+      ],
+      "independentSuccessAndWilson95": [
+        1.0,
+        0.9811546736227335,
+        1
+      ],
+      "durationSeconds": 0.19641792599577457,
+      "stdout": "H4 prf-feistel-2 (weak): 200 wins in 200 games\n  success rate 1.0000, Wilson 95% interval 0.9812 to 1.0000\n  advantage 2p - 1 = +1.0000, interval +0.9623 to +1.0000\nA sample is not a proof. Compare this with your own calculation.\n",
+      "displayedAdvantageAndWilson95": [
+        1.0,
+        0.9623,
+        1.0
+      ]
+    },
+    {
+      "exercise": "H5",
+      "trials": 400,
+      "wins": 400,
+      "acceptance": {
+        "minimumWins": 391,
+        "maximumWins": 400
+      },
+      "displayedSuccessAndWilson95": [
+        1.0,
+        0.9905,
+        1.0
+      ],
+      "independentSuccessAndWilson95": [
+        1.0,
+        0.9904877056657034,
+        0.9999999999999999
+      ],
+      "durationSeconds": 0.07651854000141611,
+      "stdout": "H5 prf-mac-not-prf (weak): 400 wins in 400 games\n  success rate 1.0000, Wilson 95% interval 0.9905 to 1.0000\n  advantage 2p - 1 = +1.0000, interval +0.9810 to +1.0000\nA sample is not a proof. Compare this with your own calculation.\n",
+      "displayedAdvantageAndWilson95": [
+        1.0,
+        0.981,
+        1.0
+      ]
+    },
+    {
+      "exercise": "H6",
+      "trials": 600,
+      "wins": 555,
+      "acceptance": {
+        "minimumWins": 525,
+        "maximumWins": 588
+      },
+      "displayedSuccessAndWilson95": [
+        0.925,
+        0.9011,
+        0.9435
+      ],
+      "independentSuccessAndWilson95": [
+        0.925,
+        0.9011148435598006,
+        0.9434777105785539
+      ],
+      "durationSeconds": 37.56350987800397,
+      "stdout": "H6 prf-ff1-small-domain (weak): 555 wins in 600 games\n  success rate 0.9250, Wilson 95% interval 0.9011 to 0.9435\n  advantage 2p - 1 = +0.8500, interval +0.8022 to +0.8870\nA sample is not a proof. Compare this with your own calculation.\n",
+      "displayedAdvantageAndWilson95": [
+        0.85,
+        0.8022,
+        0.887
+      ]
+    },
+    {
+      "exercise": "H7",
+      "trials": 200,
+      "wins": 200,
+      "acceptance": {
+        "minimumWins": 200,
+        "maximumWins": 200
+      },
+      "displayedSuccessAndWilson95": [
+        1.0,
+        0.9812,
+        1.0
+      ],
+      "independentSuccessAndWilson95": [
+        1.0,
+        0.9811546736227335,
+        1
+      ],
+      "durationSeconds": 0.09536386400577612,
+      "stdout": "H7 lr-ecb (weak): 200 wins in 200 games\n  success rate 1.0000, Wilson 95% interval 0.9812 to 1.0000\n  advantage 2p - 1 = +1.0000, interval +0.9623 to +1.0000\nA sample is not a proof. Compare this with your own calculation.\n",
+      "displayedAdvantageAndWilson95": [
+        1.0,
+        0.9623,
+        1.0
+      ]
+    },
+    {
+      "exercise": "H8",
+      "trials": 200,
+      "wins": 200,
+      "acceptance": {
+        "minimumWins": 200,
+        "maximumWins": 200
+      },
+      "displayedSuccessAndWilson95": [
+        1.0,
+        0.9812,
+        1.0
+      ],
+      "independentSuccessAndWilson95": [
+        1.0,
+        0.9811546736227335,
+        1
+      ],
+      "durationSeconds": 0.0857334219981567,
+      "stdout": "H8 ror-xor-chain (weak): 200 wins in 200 games\n  success rate 1.0000, Wilson 95% interval 0.9812 to 1.0000\n  advantage 2p - 1 = +1.0000, interval +0.9623 to +1.0000\nA sample is not a proof. Compare this with your own calculation.\n",
+      "displayedAdvantageAndWilson95": [
+        1.0,
+        0.9623,
+        1.0
+      ]
+    },
+    {
+      "exercise": "H9",
+      "trials": 200,
+      "wins": 200,
+      "acceptance": {
+        "minimumWins": 200,
+        "maximumWins": 200
+      },
+      "displayedSuccessAndWilson95": [
+        1.0,
+        0.9812,
+        1.0
+      ],
+      "independentSuccessAndWilson95": [
+        1.0,
+        0.9811546736227335,
+        1
+      ],
+      "durationSeconds": 0.09397226099827094,
+      "stdout": "H9 ror-cbc-chained-iv (weak): 200 wins in 200 games\n  success rate 1.0000, Wilson 95% interval 0.9812 to 1.0000\n  advantage 2p - 1 = +1.0000, interval +0.9623 to +1.0000\nA sample is not a proof. Compare this with your own calculation.\n",
+      "displayedAdvantageAndWilson95": [
+        1.0,
+        0.9623,
+        1.0
+      ]
+    },
+    {
+      "exercise": "H10",
+      "trials": 200,
+      "wins": 200,
+      "acceptance": {
+        "minimumWins": 200,
+        "maximumWins": 200
+      },
+      "displayedSuccessAndWilson95": [
+        1.0,
+        0.9812,
+        1.0
+      ],
+      "independentSuccessAndWilson95": [
+        1.0,
+        0.9811546736227335,
+        1
+      ],
+      "durationSeconds": 0.07316691899904981,
+      "stdout": "H10 cr-md-public-perm (weak): 200 wins in 200 games\n  success rate 1.0000, Wilson 95% interval 0.9812 to 1.0000\nA sample is not a proof. Compare this with your own calculation.\n"
+    },
+    {
+      "exercise": "H11",
+      "trials": 200,
+      "wins": 200,
+      "acceptance": {
+        "minimumWins": 200,
+        "maximumWins": 200
+      },
+      "displayedSuccessAndWilson95": [
+        1.0,
+        0.9812,
+        1.0
+      ],
+      "independentSuccessAndWilson95": [
+        1.0,
+        0.9811546736227335,
+        1
+      ],
+      "durationSeconds": 0.09319523099838989,
+      "stdout": "H11 cr-md-fixed-point (weak): 200 wins in 200 games\n  success rate 1.0000, Wilson 95% interval 0.9812 to 1.0000\nA sample is not a proof. Compare this with your own calculation.\n"
+    },
+    {
+      "exercise": "H12",
+      "trials": 200,
+      "wins": 200,
+      "acceptance": {
+        "minimumWins": 200,
+        "maximumWins": 200
+      },
+      "displayedSuccessAndWilson95": [
+        1.0,
+        0.9812,
+        1.0
+      ],
+      "independentSuccessAndWilson95": [
+        1.0,
+        0.9811546736227335,
+        1
+      ],
+      "durationSeconds": 0.08993506000115303,
+      "stdout": "H12 cr-cipher-as-hash (weak): 200 wins in 200 games\n  success rate 1.0000, Wilson 95% interval 0.9812 to 1.0000\nA sample is not a proof. Compare this with your own calculation.\n"
+    },
+    {
+      "exercise": "H13",
+      "trials": 200,
+      "wins": 200,
+      "acceptance": {
+        "minimumWins": 200,
+        "maximumWins": 200
+      },
+      "displayedSuccessAndWilson95": [
+        1.0,
+        0.9812,
+        1.0
+      ],
+      "independentSuccessAndWilson95": [
+        1.0,
+        0.9811546736227335,
+        1
+      ],
+      "durationSeconds": 0.07949227900098776,
+      "stdout": "H13 cr-dm-des (weak): 200 wins in 200 games\n  success rate 1.0000, Wilson 95% interval 0.9812 to 1.0000\nA sample is not a proof. Compare this with your own calculation.\n"
+    },
+    {
+      "exercise": "H14",
+      "trials": 200,
+      "wins": 200,
+      "acceptance": {
+        "minimumWins": 200,
+        "maximumWins": 200
+      },
+      "displayedSuccessAndWilson95": [
+        1.0,
+        0.9812,
+        1.0
+      ],
+      "independentSuccessAndWilson95": [
+        1.0,
+        0.9811546736227335,
+        1
+      ],
+      "durationSeconds": 0.08355740499973763,
+      "stdout": "H14 ror-dcm-v1 (weak): 200 wins in 200 games\n  success rate 1.0000, Wilson 95% interval 0.9812 to 1.0000\n  advantage 2p - 1 = +1.0000, interval +0.9623 to +1.0000\nA sample is not a proof. Compare this with your own calculation.\n",
+      "displayedAdvantageAndWilson95": [
+        1.0,
+        0.9623,
+        1.0
+      ]
+    },
+    {
+      "exercise": "H15",
+      "trials": 3000,
+      "wins": 1875,
+      "acceptance": {
+        "minimumWins": 1726,
+        "maximumWins": 3000
+      },
+      "displayedSuccessAndWilson95": [
+        0.625,
+        0.6075,
+        0.6422
+      ],
+      "independentSuccessAndWilson95": [
+        0.625,
+        0.6075266889113278,
+        0.6421535989073408
+      ],
+      "durationSeconds": 0.25395461399602937,
+      "stdout": "H15 ror-dcm-v2 (weak): 1875 wins in 3000 games\n  success rate 0.6250, Wilson 95% interval 0.6075 to 0.6422\n  advantage 2p - 1 = +0.2500, interval +0.2151 to +0.2843\nA sample is not a proof. Compare this with your own calculation.\n",
+      "displayedAdvantageAndWilson95": [
+        0.25,
+        0.2151,
+        0.2843
+      ]
+    }
+  ]
+}

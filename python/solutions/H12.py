@@ -8,8 +8,8 @@
 #
 # Stated value: Success probability 1.
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # v' = D_x'(E_x(v))
     x, v, x2 = bytes(16), fill(16, 1), fill(16, 2)
-    v2 = await oracle.decrypt(x2, await oracle.encrypt(x, v))
+    v2 = oracle.decrypt(x2, oracle.encrypt(x, v))
     return {"x1": x + v, "x2": x2 + v2}

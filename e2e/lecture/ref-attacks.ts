@@ -16,6 +16,7 @@ export interface RefCase {
   readonly ref: string;
   readonly kind: 'distinguishing' | 'collision';
   /** The stated theoretical value, as a number and as written on the card. */
+  readonly bound: 'exact' | 'lower';
   readonly stated: number;
   readonly statedText: string;
   readonly attack: string;
@@ -30,7 +31,7 @@ const coin = `async function attack(oracle) {
 }`;
 const pythonCoin = `import secrets
 
-async def attack(oracle):
+def adversary(oracle) -> int:
     return secrets.randbelow(2)  # guess
 `;
 const randomPair = (length: number): string => `async function attack(oracle) {
@@ -41,7 +42,7 @@ const randomPair = (length: number): string => `async function attack(oracle) {
 }`;
 const pythonRandomPair = (length: number): string => `import secrets
 
-async def attack(oracle):
+def attack(oracle) -> dict:
     x1 = secrets.token_bytes(${length})
     x2 = bytes([x1[0] ^ 1]) + secrets.token_bytes(${length - 1})  # always different
     return {"x1": x1, "x2": x2}
@@ -63,12 +64,12 @@ const rows: readonly [string, string, RefCase['kind'], number, string, number?][
   ['cr-cipher-as-hash', 'H12', 'collision', 1, '1', 32],
   ['cr-dm-des', 'H13', 'collision', 1, '1', 16],
   ['ror-dcm-v1', 'H14', 'distinguishing', 1 - 2 ** -128, '1 − 2^-128'],
-  // The note's sufficient condition gives 1/8; the exact value is 1/4 (see the card).
-  ['ror-dcm-v2', 'H15', 'distinguishing', 0.25, '1/4 − 2^-128'],
+  // The note's sufficient condition gives 1/8; alignment is exactly 1/4; attack advantage is a lower bound (see the card).
+  ['ror-dcm-v2', 'H15', 'distinguishing', 0.25, 'at least 1/4 − 2^-128'],
 ];
 
 export const REF_CASES: readonly RefCase[] = rows.map(([id, ref, kind, stated, statedText, pairLength]) => ({
-  id, ref, kind, stated, statedText,
+  id, ref, kind, stated, statedText, bound: ref === 'H15' ? 'lower' : 'exact',
   attack: LECTURE_SOLUTIONS[id]!.js,
   pythonAttack: LECTURE_SOLUTIONS[id]!.python,
   nullAttack: kind === 'collision' ? randomPair(pairLength!) : coin,

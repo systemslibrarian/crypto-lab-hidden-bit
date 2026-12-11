@@ -9,7 +9,7 @@
 #
 # Stated value: Success probability 1.
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # complementation, (x, v) vs (complement x, complement v)
     xv = bytes.fromhex("0123456789abcdeffedcba9876543210")
     return {"x1": xv, "x2": complement(xv)}

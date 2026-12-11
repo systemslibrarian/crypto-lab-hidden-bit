@@ -1,4 +1,5 @@
 import { escapeHtml } from '../ui/dom';
+import { renderReadingSection, type ReadingData } from './reading';
 import type { StudentExercise } from './types';
 
 /**
@@ -8,6 +9,7 @@ import type { StudentExercise } from './types';
  * to work; the instructor version adds each worked solution.
  */
 export interface WorksheetOptions<T = unknown> {
+  readonly reading: ReadingData;
   readonly lab: string;
   readonly labHref: string;
   readonly title: string;
@@ -39,6 +41,7 @@ export function renderWorksheet<T>(root: HTMLElement, options: WorksheetOptions<
     const card = exercise.card;
     const worked = exercise.worked;
     const ref = options.refOf(exercise);
+    const exact = exercise.metric.mode === 'exact';
     return `<article class="ws-exercise" id="ws-${escapeHtml(exercise.id)}" aria-labelledby="ws-${escapeHtml(exercise.id)}-title">
       <h2 id="ws-${escapeHtml(exercise.id)}-title">${escapeHtml(exercise.label)}</h2>
       <p class="ws-description">${escapeHtml(exercise.description)}</p>
@@ -59,16 +62,12 @@ export function renderWorksheet<T>(root: HTMLElement, options: WorksheetOptions<
         <details class="ws-js"><summary>The same attack in JavaScript</summary><pre class="ws-code" role="region" tabindex="0" aria-label="JavaScript solution to ${escapeHtml(ref)}"><code>${escapeHtml(worked.source)}</code></pre></details>
       </section>` : `<section class="ws-work" aria-label="Your work on ${escapeHtml(ref)}">
         <p><strong>1. The property you will test, or the forgery you will build:</strong></p><div class="ws-lines" aria-hidden="true"></div>
-        <p><strong>2. Its probability in each world (or of acceptance):</strong></p><div class="ws-lines short" aria-hidden="true"></div>
-        <p><strong>3. Your predicted ${exercise.metric.kind === 'distinguishing' ? 'advantage 2p − 1' : 'success probability'}:</strong> ______________</p>
+        <p><strong>2. ${exact ? 'Why the candidate meets or fails the exact acceptance condition:' : 'Its probability in each world (or of acceptance):'}</strong></p><div class="ws-lines short" aria-hidden="true"></div>
+        <p><strong>3. Your predicted ${exact ? 'checker decision' : exercise.metric.kind === 'distinguishing' ? 'advantage 2p − 1' : 'success probability'}:</strong> ______________</p>
       </section>`}
       ${card?.credit ? `<p class="ws-credit">${escapeHtml(card.credit)}</p>` : ''}
     </article>`;
   };
-  const reading = [...new Map(options.exercises
-    .flatMap((exercise) => exercise.card?.links ?? [])
-    .filter((link) => link.href.startsWith(DOI_PREFIX))
-    .map((link) => [link.href, link] as const)).values()];
   root.innerHTML = `
     <header class="ws-header">
       <p class="ws-kicker">${escapeHtml(options.lab)} · ${options.instructor ? 'INSTRUCTOR VERSION, WITH SOLUTIONS' : 'STUDENT WORKSHEET'}</p>
@@ -87,11 +86,6 @@ export function renderWorksheet<T>(root: HTMLElement, options: WorksheetOptions<
       </section>
       <nav class="ws-toc" aria-label="Exercises"><ul>${options.exercises.map((exercise) => `<li><a href="#ws-${escapeHtml(exercise.id)}">${escapeHtml(exercise.label)}</a></li>`).join('')}</ul></nav>
     </header>
-    <main>${options.exercises.map(block).join('')}${reading.length ? `
-      <section class="ws-reading" aria-labelledby="ws-reading-title">
-        <h2 id="ws-reading-title">Further reading</h2>
-        <p>The papers the exercises above point to, in the order they first appear.</p>
-        <ul class="ws-links">${reading.map(linkItem).join('')}</ul>
-      </section>` : ''}</main>`;
+    <main>${options.exercises.map(block).join('')}<section class="ws-reading" aria-labelledby="ws-reading-title">${renderReadingSection(options.reading, { worksheet: true, exhibitOrder: options.exercises.map((exercise) => exercise.id) })}</section></main>`;
   root.querySelector('#ws-print')?.addEventListener('click', () => window.print());
 }

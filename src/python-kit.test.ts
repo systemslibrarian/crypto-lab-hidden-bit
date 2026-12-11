@@ -95,8 +95,8 @@ describe('the take-home Python kit matches this lab', () => {
     for (const exercise of lectureExercises('weak')) {
       const code = exercise.python!.starter.split('\n').filter((line) => !line.trim().startsWith('#')).join('\n');
       expect(code, exercise.id).not.toMatch(/await\s+oracle/);
-      expect(code, exercise.id).toMatch(/^async def attack\(oracle\):/);
-      expect(exercise.worked?.pythonSource, exercise.id).toMatch(/^async def attack\(oracle\):/);
+      expect(code, exercise.id).toMatch(exercise.metric.kind === 'collision' ? /^def attack\(oracle\) -> dict\[str, bytes\]:/ : /^def adversary\(oracle\) -> int:/);
+      expect(exercise.worked?.pythonSource, exercise.id).toMatch(exercise.metric.kind === 'collision' ? /^def attack\(oracle\) -> dict\[str, bytes\]:/ : /^def adversary\(oracle\) -> int:/);
     }
   });
 });

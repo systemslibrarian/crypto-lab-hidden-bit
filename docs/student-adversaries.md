@@ -1,10 +1,10 @@
-# Write your own adversary
+# Challenge: write your own adversary
 
-[Open the Hidden Bit student workspace](https://systemslibrarian.github.io/crypto-lab-hidden-bit/#student-adversary).
+[Open the Hidden Bit student workspace](https://systemslibrarian.github.io/crypto-lab-hidden-bit/#challenge).
 
 This worksheet connects a security-game definition, a short attack program, and a probability calculation. The exercise is **real-vs-random-string (`IND$-CPA`)**: query an oracle, guess whether its answers are real ciphertexts or fresh uniform random strings, and compare a preset batch with your mathematical prediction.
 
-The workspace accepts JavaScript. It currently includes three fixed encryption exercises, a starter program that guesses blindly, public worked answers, and a JSON download of a completed experiment. It does not require a student account or send results to a grading service. Additional classroom exercises remain subject to the representative problems and teaching requirements Tung supplies; there is no instructor exercise-authoring form in this release.
+The workspace accepts Python and includes these three original encryption exercises plus fifteen lecture-note exercises. This worksheet develops the original three; [Lecture-note exercises](lecture-exercises.md) gives the other contracts. Starters have no attack logic, worked answers are public, and completed experiments can be downloaded as JSON. There is no account, grade submission or instructor exercise-authoring form.
 
 ## Learning goals
 
@@ -19,7 +19,7 @@ By the end of the exercise, you should be able to:
 
 Each trial samples fresh secret state and a fair hidden bit $b$. If $b=1$, the oracle performs the selected real encryption. If $b=0$, each query receives fresh, independent uniform output of the same length and block alphabet.
 
-The secret state and hidden bit remain fixed across all queries within that trial. The next trial starts with new secret state, a new bit, a new isolated iframe, and a new worker. Your program returns a guess $b'$. A completed trial is a win exactly when $b'=b$. The host records the result only after that guess has been committed; the student program does not receive the post-game reveal.
+The secret state and hidden bit remain fixed across all queries within that trial. The next trial starts with new secret state, a new bit, and a fresh Python namespace inside the isolated worker. Your program returns a guess $b'$. A completed trial is a win exactly when $b'=b$. The host records the result only after that guess has been committed; the student program does not receive the post-game reveal.
 
 | Exercise | Accepted message | Real world | Random world |
 | --- | --- | --- | --- |
@@ -29,26 +29,26 @@ The secret state and hidden bit remain fixed across all queries within that tria
 
 For toy ECB, each array element encodes one 4-bit block. The byte or array representation does not turn it into an 8-bit block. Both worlds return values from 0 to 15.
 
-Each trial permits at most **8 oracle queries** and has a **2-second runtime limit**. Choose **10–1,000 trials** before a batch; the default is 200. **Step one** runs one diagnostic game without a batch estimate. Invalid inputs, invalid returned guesses, code errors, timeouts, and cancellation invalidate the whole preset batch, as described under rule (b) below. The ledger keeps their counts separate from wins and losses.
+Each trial permits at most **8 oracle queries** and has a **4-second Python runtime limit**. Choose **10–1,000 trials** before a batch; the default is 200. **Step one** runs one diagnostic game without a batch estimate. Invalid inputs, invalid returned guesses, code errors, timeouts, and cancellation invalidate the whole preset batch, as described under rule (b) below. The ledger keeps their counts separate from wins and losses.
 
 In this **real-vs-random-string (`IND$-CPA`)** contract, the random world samples a new string independently for every query, including a repeated message. It does not cache a random answer for each input. The original Hidden Bit IND-CPA exhibit has a different interface: its bit selects a chosen left or right message, and both worlds return real ciphertexts. Keep the exact oracle contract beside any result you report.
 
 ## Your program
 
-Provide a complete asynchronous function with this signature:
+Provide a complete synchronous Python function with this signature:
 
-```js
-async function attack(oracle) {
-  // Return 1 for real encryption, or 0 for random output.
-  // This starter guesses without making any oracle queries.
-  const coin = crypto.getRandomValues(new Uint8Array(1))[0];
-  return coin & 1;
-}
+```python
+import secrets
+
+def adversary(oracle) -> int:
+    # Return 1 for real encryption, or 0 for random output.
+    # This starter guesses without making any oracle queries.
+    return secrets.randbelow(2)
 ```
 
-Call `await oracle.encrypt(message)` with an array or `Uint8Array` satisfying the selected exercise's input rules. It returns a `Uint8Array`. Your function must return the number `0` or `1`.
+Call `oracle.encrypt(message)` with bytes or a list of integers satisfying the selected exercise’s input rules. It returns bytes after the actual parent-side oracle finishes. Your function must return `0` or `1`. The quick reference describes `hex`, `bytes`, `xor`, `blocks`, `concat`, `equal`, `complement` and `fill`.
 
-The oracle interface does not give your program the key, permutation, or hidden bit. Use `crypto.getRandomValues` if your strategy needs its own random choices. Changing the message does not reset the key or create another trial.
+The oracle interface does not give your program the key, permutation, or hidden bit. Use Python’s `secrets` module if your strategy needs its own random choices. Changing the message does not reset the key or create another trial.
 
 For this starter, the guess is independent of the game. Its theoretical success probability is $1/2$, and its normalized advantage is $0$. A finite run will usually differ slightly from those values.
 
@@ -68,7 +68,7 @@ State the number of oracle queries your strategy uses. Predictions belong to a p
 
 ### 2. Implement and inspect
 
-Write your adversary and use **Step one** to inspect its committed guess and oracle transcript. Correct input or code errors before choosing the size of a batch. Your return value should follow the same rule as your written prediction. Each new game starts from a fresh execution context; variables and global changes from an earlier game do not carry over.
+Write your adversary and use **Step one** to inspect its committed guess and oracle transcript. Correct input or code errors before choosing the size of a batch. Your return value should follow the same rule as your written prediction. Each new game compiles your source into a fresh namespace; variables defined by that source begin again.
 
 For ECB, begin by asking whether a relationship between input blocks forces a relationship between output blocks. For the leaked-bit toy, identify which bit the real-world construction preserves.
 
@@ -102,12 +102,12 @@ During a run, one attempted game may still be in progress. Stopping a run record
 
 Consider this program for the leaked-bit exercise:
 
-```js
-async function attack(oracle) {
-  const c = await oracle.encrypt([0]);
-  if ((c[0] & 1) === 0) throw new Error('I abstain');
-  return 0;
-}
+```python
+def adversary(oracle) -> int:
+    c = oracle.encrypt(bytes([0]))
+    if (c[0] & 1) == 0:
+        raise ValueError('I abstain')
+    return 0
 ```
 
 Every real-world response has low bit zero, so this program refuses to answer in every real game. It answers only when a random-world byte has low bit one. Every completed guess is then correct. Reporting wins divided by just those completed games would manufacture a 100% result by excluding precisely the observations on which the program abstains.
@@ -177,15 +177,10 @@ These solutions are openly available. The page places them behind a disclosure f
 
 Use two identical blocks, such as 32 zero bytes, and compare the two ciphertext blocks:
 
-```js
-async function attack(oracle) {
-  const message = new Uint8Array(32);
-  const ciphertext = await oracle.encrypt(message);
-  for (let i = 0; i < 16; i++) {
-    if (ciphertext[i] !== ciphertext[i + 16]) return 0;
-  }
-  return 1;
-}
+```python
+def adversary(oracle) -> int:
+    ciphertext = oracle.encrypt(bytes(32))
+    return 1 if ciphertext[:16] == ciphertext[16:32] else 0
 ```
 
 ECB applies the same permutation to each block under the same key. Two identical plaintext blocks therefore produce identical ciphertext blocks in the real world. Two independent uniform $n$-bit blocks match with probability $2^{-n}$ in the random world.
@@ -214,11 +209,10 @@ The formula describes this two-block comparison program. The interface also acce
 
 The same idea works on two equal 4-bit blocks:
 
-```js
-async function attack(oracle) {
-  const ciphertext = await oracle.encrypt(new Uint8Array([0, 0]));
-  return ciphertext[0] === ciphertext[1] ? 1 : 0;
-}
+```python
+def adversary(oracle) -> int:
+    ciphertext = oracle.encrypt(bytes([0, 0]))
+    return 1 if ciphertext[0] == ciphertext[1] else 0
 ```
 
 Here $n=4$, so the random-world match probability is $1/16$. The attack loses only when the world is random and its two blocks accidentally match:
@@ -237,12 +231,11 @@ In 1,000 trials, the expected number of losses is $1000/32=31.25$. A particular 
 
 Test whether the ciphertext retains the least significant bit of the chosen message:
 
-```js
-async function attack(oracle) {
-  const message = new Uint8Array([0]);
-  const ciphertext = await oracle.encrypt(message);
-  return (ciphertext[0] & 1) === (message[0] & 1) ? 1 : 0;
-}
+```python
+def adversary(oracle) -> int:
+    message = bytes([0])
+    ciphertext = oracle.encrypt(message)
+    return 1 if (ciphertext[0] & 1) == (message[0] & 1) else 0
 ```
 
 The real construction clears the mask's low bit before XOR, so the test passes with probability one. A uniform random output byte matches the chosen low bit with probability $1/2$. Thus,
@@ -265,12 +258,11 @@ $$
 
 Test that full-byte relation:
 
-```js
-async function attack(oracle) {
-  const first = await oracle.encrypt([0]);
-  const second = await oracle.encrypt([255]);
-  return (first[0] ^ second[0]) === 255 ? 1 : 0;
-}
+```python
+def adversary(oracle) -> int:
+    first = oracle.encrypt(bytes([0]))
+    second = oracle.encrypt(bytes([255]))
+    return 1 if (first[0] ^ second[0]) == 255 else 0
 ```
 
 The relation always holds in the real world. In the random world, two independent uniform bytes have a uniform XOR, so it equals the chosen value with probability $1/256$. This particular two-query strategy therefore has
@@ -287,15 +279,14 @@ This calculation uses the fixed mask within one game. Resampling the real key be
 
 The page's extended worked attack uses the full eight-query budget:
 
-```js
-async function attack(oracle) {
-  let allLowBitsZero = true;
-  for (let i = 0; i < 8; i += 1) {
-    const c = await oracle.encrypt([0]);
-    if ((c[0] & 1) !== 0) allLowBitsZero = false;
-  }
-  return allLowBitsZero ? 1 : 0;
-}
+```python
+def adversary(oracle) -> int:
+    all_low_bits_zero = True
+    for _ in range(8):
+        c = oracle.encrypt(bytes([0]))
+        if (c[0] & 1) != 0:
+            all_low_bits_zero = False
+    return 1 if all_low_bits_zero else 0
 ```
 
 All eight low bits are zero in the real world. In the random world, the eight independent low bits are all zero with probability $(1/2)^8=1/256$. Thus this different strategy has the same $p=511/512$ and normalized advantage $255/256$ as the two-query XOR test above.
@@ -315,17 +306,17 @@ These are predictions for two specified programs, not optimal bounds. The one-qu
 
 This is a **practice workspace**. Public worked answers and post-game reveals are teaching aids; a local result does not verify independent authorship or provide private assessment. No account, class roster, protected solution store, or grade submission is part of this release. Instructors can collect the JSON, mathematical reasoning, and explanation through their existing course system.
 
-The host owns the challenger, key, permutation, and hidden bit. Each game creates a **fresh opaque-origin iframe and a fresh worker**. The iframe has `sandbox="allow-scripts"` without `allow-same-origin`; source code is delivered as message data, and the worker receives only the advertised oracle interface and public execution metadata. It does not receive the post-game world, key, or later reveals. The frame and worker are removed before the next game, including after success, errors, timeout, or cancellation.
+The host owns the challenger, key, permutation and hidden bit. Python runs in a worker inside an opaque-origin iframe with `sandbox="allow-scripts"` and no `allow-same-origin`. Each game compiles the program into a fresh namespace. The same worker is reused after successful games to avoid restarting CPython, and an error, timeout or cancellation terminates it. The next run starts a clean worker. The student transport carries public oracle requests and replies; it does not expose the post-game world, key or scoring capabilities.
 
-The frame's Content Security Policy disables network connections. Browser regression tests invoke **`fetch`**, **`importScripts`**, and **`WebSocket`** from inside student code and check that they are blocked without an outgoing request or socket. Other runtime tests check fresh contexts, accepted message and result shapes, unknown-method refusal, no secret or post-game data in the student transport, timeouts, cancellation, and cleanup. See the [runtime implementation](../src/student/runtime.ts), [sandbox policy](../src/student/sandbox.ts), and [browser tests](../e2e/student-runtime.spec.ts).
+The frame’s Content Security Policy disables network connections. Python browser tests exercise both its worker fetch wrapper and the underlying browser fetch and check that no external request leaves. The retained JavaScript runtime tests also exercise fetch, importScripts and WebSocket. See the [Python runtime](../src/student/python/runtime.ts), [sandbox policy](../src/student/python/sandbox.ts) and [browser tests](../e2e/python-runtime.spec.ts).
 
 These execution controls support the stated classroom experiment. A person controlling the browser can still inspect or modify the host page; the page is not an authenticity check for a submitted result. Plan public solutions into the assignment and assess the student's explanation alongside their code and measurements.
 
 ## Shared implementation and current scope
 
-The editor, run controller, accounting, transcript rendering, and runtime have one canonical implementation in this repository. The **root** `crypto-lab-hidden-bit` package exports `crypto-lab-hidden-bit/experiments` and `crypto-lab-hidden-bit/experiments/style.css`; Hidden Bit supplies its three game adapters to that workspace. See [Shared student workspace package](shared-package.md) for the interface, source-package installation, and version pinning.
+The editor, run controller, accounting, transcript rendering, and runtime have one canonical implementation in this repository. The **root** `crypto-lab-hidden-bit` package exports `crypto-lab-hidden-bit/experiments` and `crypto-lab-hidden-bit/experiments/style.css`; Hidden Bit supplies its eighteen exercise adapters to that workspace. See [Shared student workspace package](shared-package.md) for the interface, source-package installation, and version pinning.
 
-This reuse does not add an instructor authoring interface to the page. Besides AES-ECB, toy 4-bit ECB and the one-byte exposed-bit construction, the menu now holds thirteen lecture-note exercises (H1–H13), adapted from V. T. Hoang, CIS 5371 lecture notes (FSU). They have no public worked answers; their contracts, measurements and limits are in [Lecture-note exercises](lecture-exercises.md).
+This reuse does not add an instructor authoring interface to the page. Besides AES-ECB, toy 4-bit ECB and the one-byte exposed-bit construction, the menu holds fifteen lecture-note exercises (H1–H15), adapted from V. T. Hoang, CIS 5371 lecture notes (FSU). They include public worked answers behind Show solution; their contracts, measurements and limits are in [Lecture-note exercises](lecture-exercises.md).
 
 ## Sources
 

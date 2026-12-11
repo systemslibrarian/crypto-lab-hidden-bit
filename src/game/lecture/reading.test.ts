@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { LECTURE_DEFINITIONS, lectureExercises } from './exercises';
 import { PAPERS, READING } from './reading';
+import { READING_DATA } from './reading';
+import { readingMarkdown } from '../../experiments/reading';
+import { readFileSync } from 'node:fs';
 
 describe('lecture reading list', () => {
   const ids = new Set(LECTURE_DEFINITIONS.map((definition) => definition.id));
@@ -18,6 +21,12 @@ describe('lecture reading list', () => {
       jutla: '10.1007/3-540-44987-6_32',
     });
     for (const paper of Object.values(PAPERS)) expect(paper.library).toMatch(/^(CL\d+|EP\d{4}-\d{4})$/);
+    for (const paper of Object.values(PAPERS)) expect(paper.checkedUtc).toMatch(/^2026-12-10T/);
+  });
+
+  it('generates the README list from the same verified data module', () => {
+    const readme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8');
+    expect(readme).toContain(readingMarkdown(READING_DATA));
   });
 
   it('adds one note and one DOI link per paper, and keeps the DOI out of the note text', () => {

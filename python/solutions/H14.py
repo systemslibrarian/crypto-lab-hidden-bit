@@ -11,8 +11,8 @@
 #
 # Stated value: Advantage 1 − 2⁻¹²⁸ (success probability 1 − 2⁻¹²⁹).
 
-async def attack(oracle):
+def adversary(oracle) -> int:
     # x0 is reused: C1 = E(x1) xor x1 for both <0> and <0,0>
-    c = blocks(await oracle.encrypt(bytes(16)))
-    d = blocks(await oracle.encrypt(bytes(32)))
+    c = blocks(oracle.encrypt(bytes(16)))
+    d = blocks(oracle.encrypt(bytes(32)))
     return 1 if c[0] == d[0] else 0

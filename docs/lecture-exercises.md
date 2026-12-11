@@ -14,8 +14,7 @@ Prof. Hoang's reply settled four things, and the exercises now follow them:
 
 - **Python first.** FSU students generally know Python but may not know JavaScript. The
   Challenge panel opens in Python, which runs in the browser through Pyodide (see
-  [Python](#python) below); JavaScript is one click away. `?language=javascript` in the
-  page address opens it in JavaScript.
+  [Python](#python) below). The standardized production panel is Python-only; the shared JavaScript engine remains covered by a test-only fixture.
 - **Paper, then code, then a demo.** The exercises are done with pencil and paper in class,
   coded at home, and demonstrated in class. Printable worksheets
   ([student](../worksheets/index.html), [instructor with solutions](../worksheets/instructor.html)),
@@ -30,8 +29,7 @@ Prof. Hoang's reply settled four things, and the exercises now follow them:
 ([`src/game/lecture/diagrams.ts`](../src/game/lecture/diagrams.ts)); none is a copy
 of a slide figure.
 
-Except in H6, n = 128 and E = AES-128 under a key that is fresh in each
-game.  H6 works on six-digit decimal numbers. Each card states the construction with a diagram, the game, the query
+Most keyed exercises use 128-bit AES and fresh game keys. Each card is authoritative: H6 uses a decimal FF1 domain; H10 uses a public permutation; H12 permits chosen AES keys; H13 uses 64-bit DES with chosen key and chaining input.  H6 works on six-digit decimal numbers. Each card states the construction with a diagram, the game, the query
 budget and the theoretical value. Each opens with a starter that has the
 right shape and no attack logic.
 
@@ -53,7 +51,7 @@ right shape and no attack logic.
 | H12 | `cr-cipher-as-hash` | h(x, v) = E_x(v) | collision | ≤ 64 public-tool calls | Success 1 |
 | H13 | `cr-dm-des` | Davies–Meyer on DES: h(x ‖ v) = DES_x(v) ⊕ v | collision | ≤ 64 public-tool calls | Success 1 |
 | H14 | `ror-dcm-v1` | Dual Counter Mode, Variant 1 (fixed secret x0 per key) | real-or-random | 2 | Adv 1 − 2^-128 |
-| H15 | `ror-dcm-v2` | Dual Counter Mode, Variant 2 (y0 = x0 + ⟨SEQ, SPI, padding⟩); free `mulT`, `gfMul`, `gfInv` | real-or-random, `oracle.encrypt(seq, M)`, each seq once | 2 | Adv 1/4 − 2^-128 |
+| H15 | `ror-dcm-v2` | Dual Counter Mode, Variant 2 (y0 = x0 + ⟨SEQ, SPI, padding⟩); free `mulT`, `gfMul`, `gfInv` | real-or-random, `oracle.encrypt(seq, M)`, each seq once | 2 | Adv at least 1/4 − 2^-128 |
 
 ### H14–H15: Dual Counter Mode
 
@@ -72,11 +70,11 @@ right shape and no attack logic.
   need only that f is linear and invertible, and that 1 + t² is invertible, which holds because
   the polynomial is irreducible. `mulT` is pinned to the RFC 4493 CMAC subkeys
   (K1 = L·t, K2 = L·t²) in [`dcm.test.ts`](../src/game/lecture/dcm.test.ts).
-- **1/4, not 1/8.** The note says the Variant 2 relation y0_Q = y0_P ⊕ c holds when three bits of
+- **Exact alignment, lower-bounded attack success.** The note says the Variant 2 relation y0_Q = y0_P ⊕ c holds when three bits of
   y0_P are zero, probability 1/8. That condition is sufficient but not necessary: a carry out of
   bit 31 of a 32-bit word is discarded, so the top bit of c's third word is not a condition, and
   the relation holds exactly when two bits are zero: probability **1/4**. `dcm.test.ts` checks the
-  two-bit condition against the relation on 4,000 random keys, and the card states 1/4 with the
+  two-bit condition against the relation on 4,000 random keys. Alignment guarantees acceptance, but extra off-alignment acceptance is possible. The card therefore states an at-least1/4 advantage bound with the
   note's 1/8 beside it as a lower bound for students to explain.
 - **Sound control.** A fresh secret x0 = E_K′(N) per message from a public nonce N sent first:
   the repair the note describes (and the reason it gives for not repairing DCM, since it costs the
@@ -121,7 +119,7 @@ right shape and no attack logic.
 Nine exercises carry a paper: a "Read:" note on the card naming the paper and
 what to look for in it, and a link to it by DOI. The worksheets print the DOI in
 full and collect every paper in a closing "Further reading" section. The list is
-in `src/game/lecture/reading.ts`; the README's Primary Sources section gives it
+in `src/game/lecture/reading-data.json`, rendered through the shared package; the README's Primary Sources section gives it
 by exercise. The DOI is kept out of the note text on purpose: the card sits in
 the page's audited result region, where `e2e/verdict-audit.ts` reads any
 decimal fraction as a measurement, and every DOI contains one.
@@ -136,10 +134,10 @@ decimal fraction as a measurement, and every DOI contains one.
   so the page hands the bytes to the worker and the worker's own fetch answers only from them.
 - **One worker per page, a fresh namespace per game.** Pyodide takes a few seconds to start, so the
   worker is kept between games; each game compiles the program into a new namespace. A time limit
-  terminates the whole worker, and the next run starts a new one.
-- **Same oracles, same answers.** `async def attack(oracle)`, `await oracle.f(m)`, bytes in and out,
+  terminates the whole worker, and the next run starts a new one. Student errors and cancellation also terminate it.
+- **Same oracles, same answers.** `def adversary(oracle) -> int`, `oracle.f(m)`, bytes in and out,
   and a dict such as `{"message": m, "tag": t}` for a forgery. A guess may be `True`/`False` as well
-  as 1/0. The helpers in scope (`xor`, `blocks`, `concat`, `equal`, `complement`, `fill`) are one
+  as 1/0. The helpers in scope (`hex`, `bytes`, `xor`, `blocks`, `concat`, `equal`, `complement`, `fill`) are one
   file, [`python/labkit/helpers.py`](../python/labkit/helpers.py), that both the browser and the kit load.
   `print` output from the last game is shown under the results.
 - **Take-home kit.** [`python/`](../python/) plays the same games locally with the `cryptography`
@@ -150,11 +148,11 @@ decimal fraction as a measurement, and every DOI contains one.
 
 ## Evidence
 
-The reference attacks are the published worked solutions; [`e2e/lecture/ref-attacks.ts`](../e2e/lecture/ref-attacks.ts)
-pairs each with the stated value copied from its card. [`e2e/lecture/lecture.spec.ts`](../e2e/lecture/lecture.spec.ts) runs each one, in JavaScript and in Python, for 200 games
-through the production page’s own workspace: the isolated iframe and worker for each game, the page’s accounting
-and its Wilson interval, read from the data attributes the page renders. The run
-record is [`docs/evidence/lecture-exercises.json`](evidence/lecture-exercises.json).
+The reference attacks are the published worked solutions. The current browser gate checks interval arithmetic independently and uses a predefined acceptance rule for each attack and control; a nominal 95% confidence interval is not a pass/fail criterion. The production page runs Python, while a test-only fixture retains JavaScript compatibility and both languages’ sound-construction controls. See [Statistical acceptance](statistical-acceptance.md) for the derivation and [`docs/evidence/lecture-exercises.json`](evidence/lecture-exercises.json) for machine-recorded observations.
+
+### Historical measurements before this migration
+
+The following table records the earlier 200-game run. It is retained as historical evidence and is not the acceptance record for the current implementation.
 
 | Ref | JavaScript solution, 200 games, 95% interval | Python solution, 200 games, 95% interval | Guess / random pair (JS / Py) | Same solution vs sound construction (JS / Py) |
 |---|---|---|---|---|
@@ -174,12 +172,7 @@ record is [`docs/evidence/lecture-exercises.json`](evidence/lecture-exercises.js
 | H14 | Adv 1 [0.962, 1] | Adv 1 [0.962, 1] | +0.06 / +0.11 | -0.06 / +0.05 (fresh x0 per message) |
 | H15 | Adv 0.38 [0.246, 0.500] | Adv 0.19 [0.052, 0.321] | +0.01 / 0 | +0.12 / +0.10 (fresh x0 per message) |
 
-Recorded 10 Dec 2026 ([`docs/evidence/lecture-exercises.json`](evidence/lecture-exercises.json)). Every
-stated value lies inside both 95% intervals, and no game was adjusted. Adv is 2p − 1; the guessing
-and sound-control columns measure about zero, as they should (|Adv| < 0.25 is the test's bound for
-200 games). H15's stated value is 1/4, so 200 games give a wide interval: [0.246, 0.500] in
-JavaScript and [0.052, 0.321] in Python both contain it; `dcm.test.ts` measures the underlying
-relation on 4,000 keys.
+Recorded 10 Dec 2026 before the migration. Adv is 2p − 1. The earlier gate required the theoretical value inside every 95% interval and required |Adv| < 0.25 for 200-game null controls. Those are not reliable universal acceptance rules: repeated correct experiments can fail them by chance. The owner approved the replacement described above. H15’s current claim is a lower bound; accidental off-alignment successes can increase its true rate.
 
 An earlier record (before December 2026) carried a footnote that H9's mutation control once measured
 −0.23 in the browser and +0.015 over 4,000 Node games: a sample's share of bit-0 games, not a
@@ -192,7 +185,7 @@ test fixture [`e2e/lecture/mutants.fixture.ts`](../e2e/lecture/mutants.fixture.t
 into the same workspace bundle. The page cannot select it.
 
 The unit suite ([`src/game/lecture/lecture.test.ts`](../src/game/lecture/lecture.test.ts))
-repeats reference, null and mutation runs at 400 games each in Node. It also checks:
+uses the fixed per-exercise counts in [Statistical acceptance](statistical-acceptance.md) for reference, null and sound runs in Node. It also checks:
 
 - **DES** (vendored from Feistel Forge at `b1da331`): every ECB CAVP vector, in both
   directions, and the complementation property on 500 random pairs.
@@ -214,7 +207,7 @@ Each case has a named browser test, and each is followed by a valid batch on the
 - The same in Python, plus a forgotten `await` and a wrong answer shape; a Python time limit stops the
   worker, and the next batch starts a new one ([`lecture.spec.ts`](../e2e/lecture/lecture.spec.ts)).
 - Python-only paths ([`python-runtime.spec.ts`](../e2e/python-runtime.spec.ts)): Pyodide failing to load
-  (the page says so, links the kit, and JavaScript still runs); Python code trying the network (the
+  (the page says so, links the kit, and a later Python retry succeeds); Python code trying the network (the
   worker's fetch answers 404 from memory, the browser's original fetch is refused by `connect-src 'none'`,
   and no request leaves); an oversized share link (refused, with the length and the limit) and a
   damaged one (not loaded).
@@ -223,8 +216,7 @@ Each case has a named browser test, and each is followed by a valid batch on the
 and the page reports no estimate for it. Errors are never counted as losses, because counting them that way lets a program
 choose which games it is scored on ([why](student-adversaries.md#fixed-batches-and-failures-rule-b)).
 
-X1 = X2 is judged and shown as “X1 = X2 IS NOT A COLLISION”. `===` between byte
-arrays is flagged before running.
+X1 = X2 is judged and shown as “X1 = X2 IS NOT A COLLISION”. Python byte identity comparisons and legacy JavaScript `===` byte-array comparisons receive pre-run warnings.
 
 ## Harness additions (shared package)
 
@@ -236,12 +228,12 @@ These are additions to the one existing workspace in `src/experiments/`. No seco
 - **Exercise cards and diagrams.**
 - **Grouped exercise menu.**
 - **Worked answers** in both languages, behind “Show solution” (lecture exercises ship them since Dec 2026).
-- **Language choice** (Python default), the **Python runner**, **Share my solution** links, and the
+- **Python-only production editor** and permitted dual-language consumers, the **Python runner**, **Share my solution** links, and the
   **printable worksheet** renderer ([`worksheet.ts`](../src/experiments/worksheet.ts)), all in the shared package.
 - **Shared helper set**, in scope in every lab that mounts the workspace: `hex`, `bytes`, `xor`, `blocks`, `concat`, `equal`, `complement`.
 - **Pre-run warnings** for `===` on arrays, a missing `return`, and an oracle call without `await`.
 - **Missing-return error**: a program that returns nothing gets a plain error.
-- **Primer link** in every Challenge panel, to [write an adversary in JavaScript](https://crypto-lab.systemslibrarian.dev/learn/write-an-adversary/), and a one-screen **Python quick reference** next to the editor in Python mode.
+- **Primer link** in JavaScript mode for permitted dual-language panels, to [write an adversary in JavaScript](https://crypto-lab.systemslibrarian.dev/learn/write-an-adversary/), and a one-screen **Python quick reference** next to the editor in Python mode.
 
 ## Skipped and held
 

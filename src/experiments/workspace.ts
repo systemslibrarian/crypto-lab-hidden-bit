@@ -1,22 +1,17 @@
 import { estimateAdvantage } from '../game/advantage';
 import { lintStudentSource, STUDENT_HELPER_NAMES } from '../student/helpers';
-import { createPythonRuntime, type PythonRuntime } from '../student/python/runtime';
+import type { PythonRuntime } from '../student/python/runtime';
+import { CHALLENGE_RELEASE, PYODIDE_VERSION } from './release';
 import { lintPythonSource, PYTHON_HELPER_NAMES } from '../student/python/lint';
 import { createStudentRuntime, type StudentRuntime } from '../student/runtime';
 import { decodeShare, encodeShare, type StudentLanguage } from './share';
 import { escapeHtml, formatNumber, nextFrame, query } from '../ui/dom';
 import { pythonApiHint, pythonStarterFor } from './python-text';
-import type { StudentExercise, StudentExerciseCard, StudentGame, StudentMetricKind, StudentOutcome, StudentWorkspace, StudentWorkspaceOptions } from './types';
+import { metricExplanation, metricKind } from './metrics';
+import type { StudentExercise, StudentExerciseCard, StudentGame, StudentOutcome, StudentWorkspace, StudentWorkspaceOptions } from './types';
 
 /** The hub page that teaches enough JavaScript to write an adversary. */
 export const STUDENT_PRIMER_URL = 'https://crypto-lab.systemslibrarian.dev/learn/write-an-adversary/';
-
-const METRIC_EXPLANATION: Readonly<Record<StudentMetricKind, string>> = {
-  distinguishing: "Success rate is wins / completed games. This lab reports 2 × success rate − 1, retaining negative sample estimates. An advantage near zero describes this program's performance; it does not prove the construction secure.",
-  forgery: 'Forgery success is wins / completed games: the fraction of independent games in which a fresh submitted message and tag pass the verifier. The Wilson interval describes sampling uncertainty for this program. A sample does not prove that the construction is unforgeable.',
-  'ciphertext-forgery': 'Forgery success is wins / completed games: the fraction of independent games in which a submitted ciphertext that the encryption oracle never returned is accepted by decryption. The Wilson interval describes sampling uncertainty for this program. A sample does not prove that the scheme resists forgery.',
-  collision: 'Collision success is wins / completed games: the fraction of independent games in which two different submitted inputs have the same hash value. The Wilson interval describes sampling uncertainty for this program. A sample does not prove that the hash is collision resistant.',
-};
 
 function exerciseOptions<T>(options: StudentWorkspaceOptions<T>): string {
   const option = (exercise: StudentExercise<T>): string => `<option value="${escapeHtml(exercise.id)}">${escapeHtml(exercise.label)}</option>`;
@@ -72,13 +67,13 @@ const emptyResult = (): StudentResult => ({
 const LANGUAGE_LABEL: Readonly<Record<StudentLanguage, string>> = { python: 'Python', javascript: 'JavaScript' };
 
 /** One-screen Python reference, shown in Python mode next to the editor. */
-const PYTHON_REFERENCE = `<details id="student-python-reference" class="guard-rails student-python-reference">
+const PYTHON_REFERENCE = `<details id="student-python-reference" class="guard-rails student-python-reference" data-language="python">
   <summary>Python quick reference for the oracle</summary>
   <ul>
-    <li>Your program defines <code>async def attack(oracle):</code> and returns its answer.</li>
-    <li>Every oracle call is awaited: <code>c = await oracle.encrypt(m)</code>. Two arguments: <code>await oracle.lr(m0, m1)</code>.</li>
-    <li>Return shapes: a guess <code>return 1</code> (real) or <code>return 0</code>; a forgery <code>return {'message': m, 'tag': t}</code>; a ciphertext forgery <code>return {'ciphertext': c}</code>; a collision <code>return {'x1': a, 'x2': b}</code>.</li>
-    <li>Bytes: <code>bytes(16)</code> is sixteen zero bytes and <code>fill(16, 0xff)</code> repeats 0xff sixteen times; <code>bytes.fromhex('00ff')</code> and <code>c.hex()</code> convert hex, <code>c[16:32]</code> slices, <code>a + b</code> joins.</li>
+    <li>Follow the starter's entry point and return annotation: <code>adversary</code> returns a bit, <code>forge</code> returns the stated forgery, <code>recover</code> returns bytes, <code>predict</code> returns the stated answer, and <code>build_input()</code> returns serialized bytes. Existing collision exercises retain <code>attack</code> returning two named byte strings.</li>
+    <li>Synchronous functions receive the actual answer: <code>c = oracle.encrypt(m)</code>. Two arguments: <code>oracle.lr(m0, m1)</code>. Existing <code>async def attack</code> programs remain supported and must await their oracle calls.</li>
+    <li>Return shapes: a guess <code>return 1</code> or <code>return 0</code> with the selected game's bit meanings; a normal <code>forge</code> returns <code>return m, t</code>; a ciphertext forgery may use <code>return {'ciphertext': c}</code>; a legacy collision uses <code>return {'x1': a, 'x2': b}</code>. Recovery and construction use the exact byte format on the card.</li>
+    <li>Bytes: <code>bytes(16)</code> is sixteen zero bytes and <code>fill(16, 0xff)</code> repeats 0xff sixteen times; <code>hex('00ff')</code> (or <code>bytes.fromhex('00ff')</code>) and <code>c.hex()</code> convert hex, <code>c[16:32]</code> slices, <code>a + b</code> joins.</li>
     <li>Helpers: <code>xor(a, b)</code>, <code>blocks(c)</code> (split into blocks), <code>concat(a, b)</code>, <code>equal(a, b)</code>, <code>complement(a)</code>, <code>fill(n, v)</code>.</li>
     <li>Compare bytes with <code>==</code>, never <code>is</code>. Integers: <code>int.from_bytes(b, 'big')</code> and <code>x.to_bytes(16, 'big')</code>.</li>
     <li><code>print(...)</code> works: what the last game printed appears below the results.</li>
@@ -90,9 +85,10 @@ function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defau
   return `
     <div class="experiment-header">
       <div>
-        <p class="section-index">${escapeHtml(options.kicker ?? "STUDENT ATTACK CHALLENGE")}</p>
-        <h2>${escapeHtml(options.heading ?? "Write your own adversary")}</h2>
-        <p>${escapeHtml(options.intro ?? "Choose the queries, write the test, and commit an answer. The lab supplies the private game and runs your program again from a fresh start for every trial.")}</p>
+        <p class="section-index">${escapeHtml(options.kicker ?? "CHALLENGE")}</p>
+        <div class="challenge-title-row" data-challenge-part="title"><h2>Challenge</h2><span class="challenge-kind">${escapeHtml(options.kind)}</span><span class="challenge-level">${escapeHtml(options.level)}</span></div>
+        <p class="challenge-goal" data-challenge-part="goal">${escapeHtml(options.goal)}</p>
+        <p data-challenge-part="intro">${escapeHtml(options.intro ?? "Choose the queries, write the test, and commit an answer. The lab supplies the private game and runs your program again from a fresh start for every trial.")}</p>
       </div>
       ${options.badge ? `<span class="experiment-number">${escapeHtml(options.badge)}</span>` : ""}
     </div>
@@ -145,7 +141,7 @@ function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defau
       ${options.worksheets ? `<p id="student-worksheets" class="field-hint">Pencil-and-paper first? Printable worksheets: <a href="${escapeHtml(options.worksheets.student)}">student version</a> · <a href="${escapeHtml(options.worksheets.instructor)}">instructor version with solutions</a>.</p>` : ''}
       ${options.primer === false ? '' : `<p id="student-primer" class="field-hint student-primer" data-language="javascript">New to JavaScript? <a href="${escapeHtml((options.primer ?? { href: STUDENT_PRIMER_URL }).href)}">${escapeHtml(options.primer ? options.primer.label : 'Read the primer: write an adversary in JavaScript')}</a>. It covers values, loops, byte arrays, these helpers and the oracle.</p>`}
       <div id="student-lint" class="student-lint" role="status" aria-live="polite"></div>
-      <p id="student-runtime-help" class="field-hint">${escapeHtml(options.runtimeHint ?? "Code runs in a separate, fresh worker for each game. Your program receives the named oracle responses, while the challenger keeps its private state. A time limit stops an unfinished game. Code errors and interrupted games are reported separately.")}</p>
+      <p id="student-runtime-help" class="field-hint">${escapeHtml(options.runtimeHint ?? "Code runs in an isolated worker with a fresh program namespace for each game. Your program receives the named oracle responses, while the challenger keeps its private state. A time limit stops an unfinished game. Code errors and interrupted games are reported separately.")}</p>
       <div class="button-row student-run-buttons">
         <button id="student-step" class="action-btn" type="button"><i data-lucide="step-forward"></i>Step one</button>
         <button id="student-run" class="action-btn primary" type="button"><i data-lucide="play"></i>Run experiment</button>
@@ -158,10 +154,11 @@ function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defau
         <label for="student-share-link" class="field-hint">Link to this program (the code is in the part after #, which is never sent to a server)</label>
         <input id="student-share-link" type="text" readonly />
       </div>`}
-      <p id="student-python-fallback" class="student-python-fallback" role="alert" hidden>Python could not start in this browser. ${options.pythonKit ? `Use the <a href="${escapeHtml(options.pythonKit.href)}">take-home Python kit</a> on your own computer, or switch to JavaScript above.` : 'Switch to JavaScript above, or reload the page and try again.'}</p>
+      <p id="student-python-fallback" class="student-python-fallback" role="alert" hidden>Python could not start in this browser. ${options.pythonKit ? `Use the <a href="${escapeHtml(options.pythonKit.href)}">take-home Python kit</a> on your own computer, or retry Run after checking your connection and browser.` : 'Reload the page and try again, or use the Python kit.'}</p>
     </section>
 
     <div id="student-state" class="verdict" data-verdict="student-state" data-tone="neutral" data-state="ready" role="status" aria-live="polite">
+      <span id="student-state-icon" class="student-result-icon" aria-hidden="true">○</span>
       <div><strong>READY TO WRITE</strong><p>Start with a prediction, then replace the starter with your own test.</p></div>
     </div>
 
@@ -207,8 +204,8 @@ function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defau
           <caption>Completed games in this run, grouped by the hidden bit and the committed guess</caption>
           <thead><tr><th scope="col">Actual world</th><th scope="col">Guess 0</th><th scope="col">Guess 1</th><th scope="col">Denominator</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Bit 1 · Real</th><td id="student-bit1-guess0">0</td><td id="student-bit1-guess1">0</td><td id="student-bit1-total">0</td></tr>
-            <tr><th scope="row">Bit 0 · Random strings</th><td id="student-bit0-guess0">0</td><td id="student-bit0-guess1">0</td><td id="student-bit0-total">0</td></tr>
+            <tr><th scope="row">Bit 1</th><td id="student-bit1-guess0">0</td><td id="student-bit1-guess1">0</td><td id="student-bit1-total">0</td></tr>
+            <tr><th scope="row">Bit 0</th><td id="student-bit0-guess0">0</td><td id="student-bit0-guess1">0</td><td id="student-bit0-total">0</td></tr>
           </tbody>
         </table>
       </div>
@@ -226,7 +223,7 @@ function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defau
     <section class="student-trace-section" aria-labelledby="student-trace-title">
       <h3 id="student-trace-title">Last completed game</h3>
       <p class="field-hint">${escapeHtml(options.traceHint ?? "The result is revealed only after your program has committed its answer. A new game starts from scratch.")}</p>
-      <div id="student-trial" class="verdict" data-verdict="student-trial" data-tone="neutral"><div><strong>NO COMPLETED GAME</strong><p>Step one to inspect a query and response.</p></div></div>
+      <div id="student-trial" class="verdict" data-verdict="student-trial" data-tone="neutral"><span id="student-trial-icon" class="student-result-icon" aria-hidden="true">○</span><div><strong>NO COMPLETED GAME</strong><p>Step one to inspect a query and response.</p></div></div>
       <div id="student-trace" class="student-transcript" data-claim="student-trace"><p>No oracle transcript yet.</p></div>
     </section>
 
@@ -248,6 +245,35 @@ function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defau
   `;
 }
 
+/** Arrange the retained classroom controls into the one shared panel order. */
+function standardLayout(panel: HTMLElement): void {
+  const editor = query<HTMLElement>('.student-editor', panel);
+  const reference = panel.querySelector<HTMLElement>('#student-python-reference');
+  if (reference) reference.dataset.challengePart = 'reference';
+  editor.dataset.challengePart = 'editor';
+  if (reference) panel.insertBefore(reference, editor);
+  const execution = document.createElement('div');
+  execution.className = 'control-deck challenge-execution';
+  execution.dataset.challengePart = 'execution';
+  for (const id of ['student-trials', 'student-prediction']) execution.append(query<HTMLElement>(`#${id}`, panel).closest('.field')!);
+  const buttons = query<HTMLElement>('.student-run-buttons', panel);
+  const share = panel.querySelector<HTMLElement>('#student-share');
+  const sharePanel = panel.querySelector<HTMLElement>('#student-share-panel');
+  execution.append(buttons);
+  editor.after(execution);
+  query<HTMLElement>('#student-state', panel).dataset.challengePart = 'results';
+  const worked = query<HTMLElement>('#student-worked', panel);
+  worked.dataset.challengePart = 'solution';
+  if (share) { share.dataset.challengePart = 'share'; worked.after(share); }
+  if (sharePanel && share) share.after(sharePanel);
+  const kit = panel.querySelector<HTMLElement>('#student-python-kit');
+  if (kit) { kit.dataset.challengePart = 'kit'; (sharePanel ?? share ?? worked).after(kit); }
+  const worksheets = panel.querySelector<HTMLElement>('#student-worksheets');
+  if (worksheets && kit) kit.after(worksheets);
+  const classroom = panel.querySelector<HTMLElement>('.student-classroom');
+  if (classroom) (reference ?? editor).before(classroom);
+}
+
 function transcriptMarkup(trace: StudentOutcome): string {
   if (trace.queries.length === 0) return '<p>Your program made no oracle queries before submitting its answer.</p>';
   return trace.queries.map((entry, index) => `<article class="student-query"><h4>Query ${index + 1}${entry.method ? ` · ${escapeHtml(entry.method)}` : ''}</h4><dl><dt>Input</dt><dd><code>${escapeHtml(entry.input)}</code></dd><dt>Response</dt><dd><code>${escapeHtml(entry.output)}</code></dd></dl></article>`).join('');
@@ -257,13 +283,17 @@ function transcriptMarkup(trace: StudentOutcome): string {
 export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWorkspaceOptions<T>): StudentWorkspace {
   if (options.exercises.length === 0) throw new Error('A student workspace needs at least one exercise.');
   if (new Set(options.exercises.map((exercise) => exercise.id)).size !== options.exercises.length) throw new Error('Exercise IDs must be unique.');
+  if (options.exercises.some((exercise) => exercise.metric.kind === 'distinguishing' && exercise.metric.mode === 'exact')) throw new Error('A distinguishing game requires sampled mode; an exact checker must use its corresponding metric kind.');
   const maxTrials = options.maxTrials ?? 1_000;
   const defaultTrials = options.defaultTrials ?? Math.min(200, maxTrials);
   if (!Number.isInteger(maxTrials) || maxTrials < 10 || maxTrials > 1_000) throw new Error('A workspace supports at most 1,000 trials.');
   if (!Number.isInteger(defaultTrials) || defaultTrials < 10 || defaultTrials > maxTrials) throw new Error('The default trial count must fit the batch limits.');
-  const languages: readonly StudentLanguage[] = options.languages?.length ? options.languages : ['python', 'javascript'];
+  const languages: readonly StudentLanguage[] = options.languages?.length ? options.languages : ['python'];
   panel.classList.add('student-workspace');
   panel.innerHTML = markup(options, maxTrials, defaultTrials, languages);
+  standardLayout(panel);
+  panel.dataset.runnerRelease = CHALLENGE_RELEASE;
+  panel.dataset.pyodideVersion = PYODIDE_VERSION;
   options.onMount?.(panel);
   const lifetime = new AbortController();
   let disposed = false;
@@ -273,6 +303,7 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
 
   const exerciseInput = query<HTMLSelectElement>('#student-exercise', panel);
   const trialsInput = query<HTMLInputElement>('#student-trials', panel);
+  let sampledTrials = trialsInput.value;
   const predictionInput = query<HTMLInputElement>('#student-prediction', panel);
   const codeInput = query<HTMLTextAreaElement>('#student-code', panel);
   const runButton = query<HTMLButtonElement>('#student-run', panel);
@@ -288,6 +319,8 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   let state: RunState = 'ready';
   let controller: AbortController | undefined;
   let runtime: StudentRuntime | PythonRuntime | undefined;
+  let activeRunId: string | undefined;
+  let completedRunId: string | undefined;
   const requested = new URLSearchParams(window.location.search).get('language');
   let language: StudentLanguage = requested === 'python' || requested === 'javascript' ? (languages.includes(requested) ? requested : languages[0]!) : languages[0]!;
   const starterFor = (exercise: StudentExercise<T>, lang: StudentLanguage): string => (lang === 'python' ? pythonStarterFor(exercise as StudentExercise<unknown>) : exercise.starter);
@@ -299,11 +332,15 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   const selectedExercise = (): StudentExercise<T> => options.exercises.find((exercise) => exercise.id === exerciseInput.value)!;
   const versionKey = (): string => JSON.stringify([exerciseInput.value, language, codeInput.value]);
 
+  const inputSnapshot = (): string => JSON.stringify([exerciseInput.value, language, codeInput.value, Number(trialsInput.value), predictionInput.value.trim() === '' ? null : Number(predictionInput.value)]);
+  let observedSnapshot = inputSnapshot();
+
   const setState = (next: RunState, title: string, detail: string): void => {
     if (disposed) return;
     state = next;
     stateElement.dataset.state = next;
     stateElement.dataset.tone = next === 'error' ? 'alarm' : next === 'stopped' || next === 'retired' ? 'warning' : 'neutral';
+    query<HTMLElement>('#student-state-icon', panel).textContent = next === 'error' ? '!' : next === 'stopped' ? '■' : next === 'retired' ? '↻' : next === 'running' ? '…' : next === 'complete' || next === 'step' ? '✓' : '○';
     stateElement.querySelector('strong')!.textContent = title;
     stateElement.querySelector('p')!.textContent = detail;
   };
@@ -317,11 +354,34 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   const updateExercise = (): void => {
     const exercise = selectedExercise();
     const distinguishing = exercise.metric.kind === 'distinguishing';
+    const exact = exercise.metric.mode === 'exact';
     panel.dataset.metric = exercise.metric.kind;
+    panel.dataset.metricMode = exact ? 'exact' : 'sampled';
+    const kind = metricKind(exercise.metric);
+    query<HTMLElement>('.challenge-kind', panel).textContent = kind;
+    query<HTMLElement>('.challenge-goal', panel).textContent = exercise.metric.kind === 'collision'
+      ? 'Build two different inputs with the same output under the specified public compression function.'
+      : options.goal;
+    const worlds = panel.querySelector<HTMLElement>('.student-worlds');
+    if (worlds) worlds.hidden = !distinguishing;
+    if (exact && !trialsInput.readOnly) sampledTrials = trialsInput.value;
+    if (!exact && trialsInput.readOnly) trialsInput.value = sampledTrials;
+    trialsInput.readOnly = exact;
+    trialsInput.min = exact ? '1' : '10';
+    trialsInput.max = exact ? '1' : String(maxTrials);
+    if (exact) trialsInput.value = '1';
+    query<HTMLElement>('label[for="student-trials"]', panel).textContent = exact ? 'Checks' : 'Independent trials';
+    query<HTMLElement>('.field-hint', trialsInput.closest<HTMLElement>('.field')!).textContent = exact
+      ? 'One answer is checked against the stated condition. No sampling is performed.'
+      : `10–${maxTrials.toLocaleString('en-US')} for a batch. Step one runs a single game.`;
+    predictionInput.closest<HTMLElement>('.field')!.hidden = exact;
+    query<HTMLElement>('#student-batches', panel).hidden = exact;
+    stepButton.hidden = exact;
+    panel.dataset.challengeKind = kind;
     query<HTMLElement>('#student-construction-title', panel).textContent = exercise.label;
     query<HTMLElement>('#student-description', panel).textContent = exercise.description;
     query<HTMLElement>('#student-input-hint', panel).textContent = exercise.inputHint;
-    query<HTMLElement>('#student-code-help', panel).textContent = language === 'python' ? (exercise.python?.apiHint ?? pythonApiHint(exercise.apiHint)) : exercise.apiHint;
+    query<HTMLElement>('#student-code-help', panel).textContent = language === 'python' ? (exercise.python?.apiHint ?? pythonApiHint(exercise.apiHint, exercise.metric.kind)) : exercise.apiHint;
     const card = query<HTMLElement>('#student-card', panel);
     card.hidden = !exercise.card;
     card.innerHTML = exercise.card ? cardMarkup(exercise.card) : '';
@@ -339,8 +399,8 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
     query<HTMLElement>('#student-extension-values', panel).textContent = extension?.prediction ?? '';
     query<HTMLElement>('#student-extension-explanation', panel).textContent = extension?.explanation ?? '';
     query<HTMLElement>('#student-extension-code', panel).textContent = (language === 'python' ? extension?.pythonSource : undefined) ?? extension?.source ?? '';
-    query<HTMLElement>('#student-stat-pair', panel).innerHTML = `<div><span>Success rate</span><strong id="student-success">—</strong></div>${distinguishing ? '<div><span>Signed advantage</span><strong id="student-advantage">—</strong></div>' : ''}`;
-    query<HTMLElement>('#student-stat-explanation', panel).textContent = METRIC_EXPLANATION[exercise.metric.kind];
+    query<HTMLElement>('#student-stat-pair', panel).innerHTML = `<div><span>${exact ? 'Check result' : 'Success rate'}</span><strong id="student-success">—</strong></div>${distinguishing ? '<div><span>Signed advantage</span><strong id="student-advantage">—</strong></div>' : ''}`;
+    query<HTMLElement>('#student-stat-explanation', panel).textContent = metricExplanation(exercise.metric);
   };
 
   const applyLanguage = (): void => {
@@ -364,6 +424,7 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   const render = (): void => {
     if (disposed) return;
     const distinguishing = selectedExercise().metric.kind === 'distinguishing';
+    const exact = selectedExercise().metric.mode === 'exact';
     const intervalLabel = distinguishing ? 'Wilson 95% interval for advantage' : 'Wilson 95% interval for success';
     exportButton.disabled = !((state === 'complete' || state === 'step') && result.completed > 0);
     const history = batches.get(versionKey()) ?? emptyHistory();
@@ -385,6 +446,7 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
     const success = query<HTMLElement>('#student-success', panel);
     const advantage = panel.querySelector<HTMLElement>('#student-advantage');
     const interval = query<HTMLElement>('#student-interval', panel);
+    interval.hidden = exact;
     const comparison = query<HTMLElement>('#student-comparison', panel);
     const hasEstimate = state === 'complete' && result.completed >= 10 && result.errors === 0 && result.interrupted === 0;
     if (distinguishing) {
@@ -415,7 +477,18 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
         ? 'Both conditional rates use their own displayed denominator. The signed conditional gap can differ from 2 × measured success − 1 because a finite batch need not contain equal numbers from each world. Neither quantity is made absolute.'
         : 'Counts describe completed games only. No conditional estimate is reported for an incomplete batch; a failed or stopped run cannot discard its missing games. A complete batch also needs a sampled game from each world to define the gap.';
     }
-    if (hasEstimate) {
+    if (exact) {
+      success.textContent = state === 'step' && result.trace ? (result.trace.won ? 'Requirement met' : 'Requirement not met') : '—';
+      delete success.dataset.value;
+      delete interval.dataset.low;
+      delete interval.dataset.high;
+      interval.textContent = '';
+      comparison.textContent = state === 'step'
+        ? 'One answer was checked against the stated condition. No sampling estimate is reported.'
+        : state === 'error' || state === 'stopped'
+          ? 'No completed check: this execution failed or stopped.'
+          : 'Run your program to check one answer against the stated condition.';
+    } else if (hasEstimate) {
       const estimate = estimateAdvantage(result.wins, result.completed);
       const rate = result.wins / result.completed;
       success.textContent = `${formatNumber(100 * rate, 2)}%`;
@@ -454,11 +527,17 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
     if (result.trace) {
       const trace = result.trace;
       trialElement.dataset.tone = 'neutral';
+      const icon = query<HTMLElement>('#student-trial-icon', panel);
+      icon.textContent = trace.won ? '✓' : '×';
+      icon.dataset.result = trace.won ? 'met' : 'missed';
       trialElement.querySelector('strong')!.textContent = trace.title;
       trialElement.querySelector('p')!.textContent = trace.detail;
       query<HTMLElement>('#student-trace', panel).innerHTML = transcriptMarkup(trace);
     } else {
       trialElement.dataset.tone = 'neutral';
+      const icon = query<HTMLElement>('#student-trial-icon', panel);
+      icon.textContent = '○';
+      delete icon.dataset.result;
       trialElement.querySelector('strong')!.textContent = 'NO COMPLETED GAME';
       trialElement.querySelector('p')!.textContent = 'Step one to inspect a query and response.';
       query<HTMLElement>('#student-trace', panel).textContent = 'No oracle transcript yet.';
@@ -466,7 +545,15 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   };
 
   const retire = (): void => {
-    if (controller || disposed) return;
+    if (disposed || inputSnapshot() === observedSnapshot) return;
+    observedSnapshot = inputSnapshot();
+    query<HTMLElement>('#student-output', panel).textContent = '';
+    query<HTMLElement>('#student-output-section', panel).hidden = true;
+    activeRunId = undefined;
+    completedRunId = undefined;
+    controller?.abort();
+    controller = undefined;
+    setBusy(false);
     const hadRun = state !== 'ready';
     result = emptyResult();
     finishedAt = undefined;
@@ -476,6 +563,9 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
 
   const execute = async (single: boolean): Promise<void> => {
     if (controller || disposed) return;
+    const exact = selectedExercise().metric.mode === 'exact';
+    single = single || exact;
+    if (exact) trialsInput.value = '1';
     const trials = single ? 1 : Number(trialsInput.value);
     const predicted = predictionInput.value.trim();
     const refuse = (message: string): void => {
@@ -487,19 +577,27 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
       refuse(`Choose an integer from 10 through ${maxTrials.toLocaleString('en-US')} trials, or use Step one.`);
       return;
     }
-    if (predicted !== '' && (!Number.isFinite(Number(predicted)) || Number(predicted) < 0 || Number(predicted) > 100)) {
+    if (!exact && predicted !== '' && (!Number.isFinite(Number(predicted)) || Number(predicted) < 0 || Number(predicted) > 100)) {
       refuse('The optional predicted success rate must be between 0 and 100 percent.');
       return;
     }
     if (!codeInput.value.trim()) {
       refuse(language === 'python'
-        ? 'Write async def attack(oracle): using the documented return value, or restore the starter.'
+        ? 'Define the entry point and return type shown in the starter, or restore the starter.'
         : 'Write an async function attack(oracle) using the documented return value, or restore the starter.');
       return;
     }
     result = emptyResult();
     controller = new AbortController();
     const signal = controller.signal;
+    const runId = crypto.randomUUID();
+    activeRunId = runId;
+    completedRunId = undefined;
+    stateElement.dataset.runId = runId;
+    const snapshot = Object.freeze({ inputs: inputSnapshot(), source: codeInput.value, language });
+    observedSnapshot = snapshot.inputs;
+    const isCurrent = (): boolean => !disposed && activeRunId === runId && inputSnapshot() === snapshot.inputs;
+    let runRuntime: StudentRuntime | PythonRuntime | undefined;
     const exercise = selectedExercise();
     const batchKey = versionKey();
     const batch = single ? undefined : (batches.get(batchKey) ?? emptyHistory());
@@ -513,26 +611,31 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
     setState('running', 'EXPERIMENT RUNNING', 'Preparing an isolated code runtime. Private challenger state stays outside your program.');
     render();
     let inTrial = false;
-    const runLanguage = language;
+    const runLanguage = snapshot.language;
     query<HTMLElement>('#student-python-fallback', panel).hidden = true;
     query<HTMLElement>('#student-output-section', panel).hidden = true;
     try {
       if (runLanguage === 'python') {
         try {
-          runtime = await createPythonRuntime(codeInput.value, {
+          const { createPythonRuntime } = await import('../student/python/runtime');
+          signal.throwIfAborted();
+          runRuntime = await createPythonRuntime(snapshot.source, {
+            signal,
             ...(options.pyodideUrl ? { pyodideUrl: options.pyodideUrl } : {}),
-            onBoot: () => setState('running', 'STARTING PYTHON', 'Downloading and starting Python in an isolated worker (about 12 MB, first run on this page only).'),
+            onBoot: () => { if (isCurrent()) setState('running', 'STARTING PYTHON', 'Downloading and starting Python in an isolated worker (about 13 MB before transfer compression, first Run only).'); },
           });
         } catch (cause) {
-          if (cause instanceof Error && /^Python (could not|did not)/.test(cause.message)) query<HTMLElement>('#student-python-fallback', panel).hidden = false;
+          if (isCurrent() && cause instanceof Error && /^Python (could not|did not)/.test(cause.message)) query<HTMLElement>('#student-python-fallback', panel).hidden = false;
           throw cause;
         }
-        setState('running', 'EXPERIMENT RUNNING', 'Python is ready. Private challenger state stays outside your program.');
+        if (isCurrent()) setState('running', 'EXPERIMENT RUNNING', 'Python is ready. Private challenger state stays outside your program.');
       } else {
-        runtime = await createStudentRuntime(codeInput.value);
+        runRuntime = await createStudentRuntime(snapshot.source);
       }
+      if (!isCurrent() || signal.aborted) return;
+      runtime = runRuntime;
       for (let index = 0; index < trials; index += 1) {
-        if (signal.aborted) break;
+        if (signal.aborted || !isCurrent()) break;
         inTrial = true;
         result.attempted += 1;
         render();
@@ -540,11 +643,11 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
         let trace: StudentOutcome;
         try {
           game = await exercise.createGame();
-          if (signal.aborted) throw new DOMException('Student trial cancelled.', 'AbortError');
-          const answer = await runtime.runAttack({ oracles: game.oracles, parseResult: game.parseResult }, { signal, resultFormat: exercise.metric.kind === 'distinguishing' ? 'bit' : 'wire' });
-          if (signal.aborted) throw new DOMException('Student trial cancelled.', 'AbortError');
+          if (signal.aborted || !isCurrent()) throw new DOMException('Student trial cancelled.', 'AbortError');
+          const answer = await runRuntime.runAttack({ oracles: game.oracles, parseResult: game.parseResult }, { signal, resultFormat: exercise.metric.kind === 'distinguishing' ? 'bit' : 'wire' });
+          if (signal.aborted || !isCurrent()) throw new DOMException('Student trial cancelled.', 'AbortError');
           trace = await game.finish(answer);
-          if (signal.aborted) throw new DOMException('Student trial cancelled.', 'AbortError');
+          if (signal.aborted || !isCurrent()) throw new DOMException('Student trial cancelled.', 'AbortError');
           if (typeof trace.won !== 'boolean') throw new Error('The classroom challenger returned an invalid outcome.');
         } finally {
           game?.dispose?.();
@@ -554,22 +657,26 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
         result.wins += Number(trace.won);
         if (trace.distinguishing) result.worlds[trace.distinguishing.bit][trace.distinguishing.guess] += 1;
         inTrial = false;
-        setState('running', 'EXPERIMENT RUNNING', `${result.completed} of ${trials} independent games completed. Each game uses a fresh challenger and program state.`);
+        setState('running', 'EXPERIMENT RUNNING', exact ? 'The submitted answer has been checked.' : `${result.completed} of ${trials} independent games completed. Each game uses a fresh challenger and program state.`);
         render();
         await nextFrame();
       }
+      if (!isCurrent()) { if (batch) batch.stopped += 1; return; }
       if (signal.aborted) {
         if (batch) batch.stopped += 1;
         setState('stopped', 'EXPERIMENT STOPPED', 'You stopped this run. The ledger retains the completed and interrupted games.');
       } else if (single) {
         finishedAt = new Date().toISOString();
-        setState('step', 'ONE GAME COMPLETED', 'Read the committed answer and oracle transcript below, then run a batch to estimate the attack’s performance.');
+        completedRunId = runId;
+        setState('step', exact ? 'ANSWER CHECKED' : 'ONE GAME COMPLETED', exact ? 'Read the submitted answer and checker decision below. This exact check does not estimate a probability.' : 'Read the committed answer and oracle transcript below, then run a batch to estimate the attack’s performance.');
       } else {
         if (batch) batch.completed += 1;
         finishedAt = new Date().toISOString();
+        completedRunId = runId;
         setState('complete', 'BATCH COMPLETE', `${result.completed} independent games completed with this construction and this version of your code.`);
       }
     } catch (cause) {
+      if (!isCurrent()) { if (batch) batch.stopped += 1; return; }
       if (signal.aborted) {
         if (batch) batch.stopped += 1;
         if (inTrial) result.interrupted += 1;
@@ -581,16 +688,18 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
         setState('error', 'RUN DID NOT COMPLETE', `${message} ${inTrial ? 'The failed game is recorded as an error.' : 'No game was sampled.'} Correct the code or settings and run a fresh experiment.`);
       }
     } finally {
-      if (runtime && 'lastOutput' in runtime) {
-        const printed = runtime.lastOutput();
+      if (isCurrent() && runRuntime && 'lastOutput' in runRuntime) {
+        const printed = runRuntime.lastOutput();
         query<HTMLElement>('#student-output', panel).textContent = printed;
         query<HTMLElement>('#student-output-section', panel).hidden = printed === '';
       }
-      runtime?.dispose();
-      runtime = undefined;
-      controller = undefined;
-      setBusy(false);
-      render();
+      runRuntime?.dispose();
+      if (isCurrent()) {
+        runtime = undefined;
+        controller = undefined;
+        setBusy(false);
+        render();
+      }
     }
   };
 
@@ -602,12 +711,14 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
     const record = {
       schema: 'crypto-lab-student-experiment/v1',
       completedAt: finishedAt,
+      runId: completedRunId,
+      runnerRelease: CHALLENGE_RELEASE,
       state,
-      exercise: { id: exercise.id, label: exercise.label, metric: exercise.metric.kind },
+      exercise: { id: exercise.id, label: exercise.label, metric: exercise.metric.kind, mode: exercise.metric.mode ?? 'sampled' },
       language,
       configuration: {
         requestedTrials,
-        predictedSuccessRate: predictionInput.value.trim() === '' ? null : Number(predictionInput.value) / 100,
+        predictedSuccessRate: exercise.metric.mode === 'exact' || predictionInput.value.trim() === '' ? null : Number(predictionInput.value) / 100,
       },
       code: codeInput.value,
       counts: { attempted: result.attempted, completed: result.completed, wins: result.wins, losses: result.completed - result.wins, errors: result.errors, interrupted: result.interrupted },
@@ -619,7 +730,7 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
         wilson95: { metric: distinguishing ? 'signedAdvantage' : 'successRate', low: distinguishing ? estimate.low : (estimate.low + 1) / 2, high: distinguishing ? estimate.high : (estimate.high + 1) / 2 },
       } : null,
       lastGame: result.trace,
-      interpretation: 'A sample is not a proof. These results describe the submitted program and the stated game.',
+      interpretation: exercise.metric.mode === 'exact' ? 'One submitted answer was checked against the stated condition; this record contains no probability estimate.' : 'A sample is not a proof. These results describe the submitted program and the stated game.',
     };
     const blob = new Blob([JSON.stringify(record, (_key, value: unknown) => value instanceof Uint8Array ? Array.from(value) : value, 2) + '\n'], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -632,6 +743,7 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
 
   const events = { signal: lifetime.signal };
   exerciseInput.addEventListener('change', () => {
+    if (inputSnapshot() === observedSnapshot) return;
     // An unedited starter follows the selected exercise; edited code is kept.
     if (isStarter(codeInput.value, language)) codeInput.value = starterFor(selectedExercise(), language);
     for (const other of languages) if (other !== language && isStarter(buffers[other], other)) buffers[other] = starterFor(selectedExercise(), other);
@@ -691,6 +803,7 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
+    activeRunId = undefined;
     lifetime.abort();
     controller?.abort();
     runtime?.dispose();
@@ -741,6 +854,7 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
     window.requestAnimationFrame(() => panel.scrollIntoView({ block: 'start' }));
   };
   loadShared();
+  observedSnapshot = inputSnapshot();
 
   updateExercise();
   applyLanguage();

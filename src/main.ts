@@ -54,7 +54,9 @@ function initTabs(): void {
   });
   const activateFromHash = (): void => {
     // A "Share my solution" link (#share=…) opens the adversary panel it was made in.
-    const hash = location.hash.startsWith('#share=') ? 'student-adversary' : location.hash.slice(1);
+    const legacy = ['#student-adversary', '#attack-challenge'].includes(location.hash);
+    if (legacy) history.replaceState(null, '', '#challenge');
+    const hash = location.hash.startsWith('#share=') ? 'challenge' : location.hash.slice(1);
     const tab = tabs.find((candidate) => candidate.id === hash || candidate.getAttribute('aria-controls') === hash);
     if (tab) activate(tab);
   };

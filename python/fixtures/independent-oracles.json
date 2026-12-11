@@ -1,0 +1,332 @@
+{
+  "schema": 1,
+  "prepared": "2026-12-10",
+  "sources": {
+    "sp80038a": {
+      "title": "NIST SP 800-38A (2001), Appendix F",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38a.pdf",
+      "verified": "2026-12-10"
+    },
+    "rfc4493": {
+      "title": "RFC 4493 (2006), section 4",
+      "url": "https://www.rfc-editor.org/rfc/rfc4493.html#section-4",
+      "verified": "2026-12-10"
+    },
+    "rfc4231": {
+      "title": "RFC 4231 (2005), section 4.8, test case 7",
+      "url": "https://www.rfc-editor.org/rfc/rfc4231.html#section-4.8",
+      "verified": "2026-12-10"
+    },
+    "ff1": {
+      "title": "NIST FF1 sample calculations, samples 1 and 2",
+      "url": "https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/FF1samples.pdf",
+      "verified": "2026-12-10"
+    },
+    "dcm": {
+      "title": "Donescu, Gligor, Wagner, A Note on NSA’s Dual Counter Mode of Encryption (2001), sections 2.2–2.3",
+      "url": "https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf",
+      "verified": "2026-12-10",
+      "choices": "AES-128; 16-byte big-endian blocks; p(t)=t^128+t^7+t^2+t+1; four separate big-endian 32-bit additions. These are the lab’s choices, not published NIST DCM vectors."
+    }
+  },
+  "independence": "Literal published expected bytes or this independent reference, never either lab output. Imported lab code is used only by separate verification scripts.",
+  "cases": [
+    {
+      "id": "sp80038a-f1.1-aes128-ecb-64",
+      "op": "aes128_ecb",
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "message": "6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710",
+      "expected": "3ad77bb40d7a3660a89ecaf32466ef97f5d3d58503b9699de785895a96fdbaaf43b1cd7f598ece23881b00e3ed0306887b0c785e27e8ad3f8223207104725dd4",
+      "provenance": {
+        "kind": "published",
+        "source": "sp80038a",
+        "location": "F.1.1, four blocks, printed page 24"
+      }
+    },
+    {
+      "id": "sp80038a-f2.1-aes128-cbc-64",
+      "op": "aes128_cbc",
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "iv": "000102030405060708090a0b0c0d0e0f",
+      "message": "6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710",
+      "expected": "7649abac8119b246cee98e9b12e9197d5086cb9b507219ee95db113a917678b273bed6b8e3c1743b7116e69e222295163ff1caa1681fac09120eca307586e1a7",
+      "provenance": {
+        "kind": "published",
+        "source": "sp80038a",
+        "location": "F.2.1, four blocks, printed page 27",
+        "output": "ciphertext only; no IV prefix or padding block"
+      }
+    },
+    {
+      "id": "raw-cbc-mac-derived-f2.1-64",
+      "op": "raw_cbc_mac",
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "message": "6bc0bce12a459991e134741a7f9e1925ae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710",
+      "expected": "3ff1caa1681fac09120eca307586e1a7",
+      "provenance": {
+        "kind": "algebraic derivation from published vector",
+        "source": "sp80038a",
+        "location": "F.2.1",
+        "derivation": "Replace P1 by P1 XOR IV and use zero IV; all CBC chaining values equal the published ciphertext blocks. Raw CBC-MAC is the last block. This is a derived raw-CBC-MAC check, not a published CBC-MAC vector."
+      }
+    },
+    {
+      "id": "rfc4493-example-1",
+      "op": "cmac",
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "message": "",
+      "expected": "bb1d6929e95937287fa37d129b756746",
+      "provenance": {
+        "kind": "published",
+        "source": "rfc4493",
+        "location": "section 4, example 1"
+      }
+    },
+    {
+      "id": "rfc4493-example-2",
+      "op": "cmac",
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "message": "6bc1bee22e409f96e93d7e117393172a",
+      "expected": "070a16b46b4d4144f79bdd9dd04a287c",
+      "provenance": {
+        "kind": "published",
+        "source": "rfc4493",
+        "location": "section 4, example 2"
+      }
+    },
+    {
+      "id": "rfc4493-example-3",
+      "op": "cmac",
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "message": "6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411",
+      "expected": "dfa66747de9ae63030ca32611497c827",
+      "provenance": {
+        "kind": "published",
+        "source": "rfc4493",
+        "location": "section 4, example 3"
+      }
+    },
+    {
+      "id": "rfc4493-example-4",
+      "op": "cmac",
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "message": "6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710",
+      "expected": "51f0bebf7e3b9d92fc49741779363cfe",
+      "provenance": {
+        "kind": "published",
+        "source": "rfc4493",
+        "location": "section 4, example 4"
+      }
+    },
+    {
+      "id": "rfc4231-case7-hmac-sha256-152",
+      "op": "hmac_sha256",
+      "key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "message": "5468697320697320612074657374207573696e672061206c6172676572207468616e20626c6f636b2d73697a65206b657920616e642061206c6172676572207468616e20626c6f636b2d73697a6520646174612e20546865206b6579206e6565647320746f20626520686173686564206265666f7265206265696e6720757365642062792074686520484d414320616c676f726974686d2e",
+      "expected": "9b09ffa71b942fcb27635fbcd5b0e944bfdc63644f0713938a7f51535c3a35e2",
+      "provenance": {
+        "kind": "published",
+        "source": "rfc4231",
+        "location": "section 4.8, key 131 bytes, message 152 bytes",
+        "scope": "primitive adapter; Hidden Bit H5 currently caps messages at 64 bytes"
+      }
+    },
+    {
+      "id": "xor-mac-derived-f1.1-64",
+      "op": "xor_mac",
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "message": "6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710",
+      "expected": "f7b91b1070a53ce14523633b5bea0e64",
+      "provenance": {
+        "kind": "algebraic derivation from published vector",
+        "source": "sp80038a",
+        "location": "F.1.1",
+        "derivation": "XOR the four published AES ciphertext blocks. This is a lab-construction fixture, not a standardized MAC."
+      }
+    },
+    {
+      "id": "rfc4493-subkey-doubling-1",
+      "op": "mul_t",
+      "input": "7df76b0c1ab899b33e42f047b91b546f",
+      "expected": "fbeed618357133667c85e08f7236a8de",
+      "provenance": {
+        "kind": "published",
+        "source": "rfc4493",
+        "location": "section 4, AES_K(0) -> K1"
+      }
+    },
+    {
+      "id": "rfc4493-subkey-doubling-2",
+      "op": "mul_t",
+      "input": "fbeed618357133667c85e08f7236a8de",
+      "expected": "f7ddac306ae266ccf90bc11ee46d513b",
+      "provenance": {
+        "kind": "published",
+        "source": "rfc4493",
+        "location": "section 4, K1 -> K2; exercises reduction by 0x87"
+      }
+    },
+    {
+      "id": "ff1-sample1",
+      "op": "ff1",
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "radix": 10,
+      "digits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "tweak": "",
+      "expected": [
+        2,
+        4,
+        3,
+        3,
+        4,
+        7,
+        7,
+        4,
+        8,
+        4
+      ],
+      "provenance": {
+        "kind": "published",
+        "source": "ff1",
+        "location": "sample 1",
+        "scope": "primitive adapter; H6 game itself uses six digits"
+      }
+    },
+    {
+      "id": "ff1-sample2",
+      "op": "ff1",
+      "key": "2b7e151628aed2a6abf7158809cf4f3c",
+      "radix": 10,
+      "digits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "tweak": "39383736353433323130",
+      "expected": [
+        6,
+        1,
+        2,
+        4,
+        2,
+        0,
+        0,
+        7,
+        7,
+        3
+      ],
+      "provenance": {
+        "kind": "published",
+        "source": "ff1",
+        "location": "sample 2",
+        "scope": "primitive adapter; H6 game itself uses six digits"
+      }
+    },
+    {
+      "id": "dcm-v1-independent-64",
+      "op": "dcm_v1",
+      "key": "101112131415161718191a1b1c1d1e1f",
+      "x0": "303132333435363738393a3b3c3d3e3f",
+      "message": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f",
+      "expected": "aaa7d30780645db2d5cf53ee4e5f7895f0c5eeb0ade62588d2e039b14e199dbf41fedeb49efb6ad8af05396662ff8f922fa4cff56b505f4b96725d315a8c7f8112c96a4b571cb58c7f86681c31e9fef6",
+      "provenance": {
+        "kind": "independent reference calculation",
+        "source": "dcm",
+        "implementation": "derive-independent-fixtures.mjs; node:crypto/OpenSSL AES-ECB; polynomial long division; independently built header and word additions. No lab implementation imports."
+      }
+    },
+    {
+      "id": "dcm-v2-independent-80000000-64",
+      "op": "dcm_v2",
+      "key": "101112131415161718191a1b1c1d1e1f",
+      "x0": "303132333435363738393a3b3c3d3e3f",
+      "spi": 4097,
+      "seq": 2147483648,
+      "message": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f",
+      "expected": "ff45f7922d48638d07f1ff7872d618a6911a7a1c6e96392fe1f4c55a4f62ec6c092b4ee716efabff9949f48f12824cf09bb7981cbd6be98be5599fe55c90a85e04578f324630f0f3183af036888ffcf3",
+      "intermediate": {
+        "header": "80000000000010017fffffffffffeffe",
+        "origin": "b031323334354638b8393a3a3c3d2e3d",
+        "offsets": [
+          "60626466686a8c7170727474787a5cfd",
+          "c0c4c8ccd0d518e2e0e4e8e8f0f4b9fa",
+          "81899199a1aa31c5c1c9d1d1e1e97373",
+          "031323334354638b8393a3a3c3d2e661",
+          "0626466686a8c7170727474787a5ccc2"
+        ]
+      },
+      "provenance": {
+        "kind": "independent reference calculation",
+        "source": "dcm",
+        "implementation": "derive-independent-fixtures.mjs; node:crypto/OpenSSL AES-ECB; polynomial long division; independently built header and word additions. No lab implementation imports."
+      }
+    },
+    {
+      "id": "dcm-v2-independent-c0000000-64",
+      "op": "dcm_v2",
+      "key": "101112131415161718191a1b1c1d1e1f",
+      "x0": "303132333435363738393a3b3c3d3e3f",
+      "spi": 4097,
+      "seq": 3221225472,
+      "message": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f",
+      "expected": "169e102570aed73193556cdb51385a49a724db97a44174f53d5adf76ab6dfe75525dbe2134b9eb224684ab71f648a1180b1bb074315b70c4b1fc2f70b65637a2366fdc321a7c7fb7111d3f08cba2efa1",
+      "intermediate": {
+        "header": "c0000000000010013fffffffffffeffe",
+        "origin": "f03132333435463878393a3a3c3d2e3d",
+        "offsets": [
+          "e0626466686a8c70f0727474787a5cfd",
+          "c0c4c8ccd0d518e1e0e4e8e8f0f4b97d",
+          "81899199a1aa31c3c1c9d1d1e1e9727d",
+          "03132333435463878393a3a3c3d2e47d",
+          "0626466686a8c70f0727474787a5c8fa"
+        ]
+      },
+      "provenance": {
+        "kind": "independent reference calculation",
+        "source": "dcm",
+        "implementation": "derive-independent-fixtures.mjs; node:crypto/OpenSSL AES-ECB; polynomial long division; independently built header and word additions. No lab implementation imports."
+      }
+    },
+    {
+      "id": "h5-independent-hmac-zero-byte-64",
+      "op": "hmac_zero_byte",
+      "key": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+      "message": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f",
+      "expected": "e526bd014757cbfca3babdfac1fe24c29b559e5361ad366faf1220b8680cad5800",
+      "provenance": {
+        "kind": "independent reference calculation",
+        "implementation": "node:crypto/OpenSSL HMAC-SHA256 plus one literal zero byte",
+        "scope": "H5 construction; input exactly 64 bytes and key exactly 32 bytes"
+      }
+    },
+    {
+      "id": "sha256-independent-129",
+      "op": "sha256",
+      "message": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f80",
+      "expected": "5099c6a56203f9687f7d33f4bfdf576d31dc91f6b695ecea38b2770c87631135",
+      "provenance": {
+        "kind": "independent reference calculation",
+        "implementation": "node:crypto/OpenSSL SHA-256",
+        "input": "the byte sequence 00,01,...,80 (129 bytes)"
+      }
+    }
+  ]
+}

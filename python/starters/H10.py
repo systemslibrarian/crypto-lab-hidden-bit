@@ -1,7 +1,7 @@
 # H10 · Merkle–Damgård with a public permutation
 # Adapted from V. T. Hoang, CIS 5371 lecture notes (FSU).
 # Run: python run_game.py H10 starters/H10.py
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # No secret here: find two DIFFERENT inputs with the same hash.
     # Public tools (no budget, at most 64 calls): oracle.pi(x), oracle.piInverse(y), oracle.hash(X)
     # Helpers in scope: xor, blocks, concat, equal, complement, fill.

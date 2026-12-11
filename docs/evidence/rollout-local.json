@@ -1,0 +1,77 @@
+{
+  "baselineCommit": "ea0a377450152d970bb4e7237d289b0d699e54c2",
+  "componentRelease": "2026.12.10.1",
+  "fullBrowser": {
+    "suite": "unfiltered original Playwright configuration",
+    "uniqueTests": 144,
+    "passed": 141,
+    "failed": 3,
+    "elapsed": "32.6m",
+    "log": "hidden-final-browser.log",
+    "failures": [
+      "380px dark-system horizontal overflow: 513 pixels",
+      "380px light-system horizontal overflow: 513 pixels",
+      "world-count label assertion expected Real; actual shared labels are Bit 1 and Bit 0"
+    ],
+    "frozenFiles": {
+      "src/experiments/style.css": "cb248ce28b4b8b0ccf17637b2b2e9a49496f122587c1e423309a65a121fe347d",
+      "src/experiments/reading.ts": "de57a03bb6510612541aac530efe5212298c9e48cfb3a1b156bd3ec36237e837",
+      "e2e/student-review.spec.ts": "ae27096981769f235064e6a5ffa74d915a557942fd9211b649f8c3c7d9d946d9"
+    }
+  },
+  "affectedBrowser": {
+    "command": "CI=1 npx playwright test e2e/a11y.spec.ts e2e/student-review.spec.ts e2e/reading.spec.ts e2e/canonical-contracts.spec.ts --workers=1",
+    "passed": 22,
+    "failed": 0,
+    "elapsed": "5.6m"
+  },
+  "logs": {
+    "hidden-final-unit.log": {
+      "sha256": "2845cba8849399a8b197cb70423fa03bdb332d72ae845f27fb0506949afc87ea",
+      "bytes": 4192,
+      "counts": [
+        "Test Files  30 passed (30)",
+        "Tests  332 passed (332)",
+        "Duration  123.92s (tests 98%, import 1%, transform 1%, worker 1%)"
+      ]
+    },
+    "hidden-final-python.log": {
+      "sha256": "15780412f4da97306c98b17d27acb88f23a7714c9ea043dcd6bf5b78280288f5",
+      "bytes": 3123,
+      "counts": [
+        "Ran 22 tests in 78.944s",
+        "OK"
+      ]
+    },
+    "hidden-final-browser.log": {
+      "sha256": "f144a636a8808c0063c3155403c60bd6eec6c4a5b053811bf73fd89b497c5c6c",
+      "bytes": 38138,
+      "counts": [
+        "3 failed",
+        "141 passed (32.6m)"
+      ]
+    },
+    "hidden-final-affected-browser.log": {
+      "sha256": "950973f32038f51e71c5a1c71e30575c93acbb9c662395af81379f0969b4cdb7",
+      "bytes": 4529,
+      "counts": [
+        "22 passed (5.6m)"
+      ]
+    },
+    "hidden-reading-marker-unit.log": {
+      "sha256": "fb7bc07c3970d9638b0402dc32b5eb8eaa1c4efd4f10db9a8fdc9e0a800b2753",
+      "bytes": 869,
+      "counts": [
+        "Test Files  1 passed (1)",
+        "Tests  4 passed (4)",
+        "Duration  387ms (transform 49%, import 43%, tests 5%, worker 3%)"
+      ]
+    },
+    "hidden-final-build.log": {
+      "sha256": "359592048967643ffeab501fe44cbd1f120ac4c7c98755749dd67f2825f2e07b",
+      "bytes": 4370,
+      "counts": []
+    }
+  },
+  "limitation": "The first unfiltered run had three failures. The affected rerun passed after responsive layout, world-label assertion and reading release-marker changes. The final hint-only edit was subsequently rebuilt and its actual page states re-observed. Full deployment CI and source mutations remain separate requirements."
+}

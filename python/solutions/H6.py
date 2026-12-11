@@ -10,7 +10,7 @@
 #
 # Stated value: Advantage ≈ 0.865 (exactly 1 − ∏_{i<2000}(1 − i/10⁶)).
 
-async def attack(oracle):
+def adversary(oracle) -> int:
     # a permutation never maps two distinct inputs to one output
-    ys = await oracle.f(list(range(2000)))
+    ys = oracle.f(list(range(2000)))
     return 1 if len(set(ys)) == len(ys) else 0

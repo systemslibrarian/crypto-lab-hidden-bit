@@ -312,28 +312,28 @@ const PY_HELPERS = 'Helpers in scope: xor, blocks, concat, equal, complement, fi
 /** JavaScript comment lines in an `extra` hint, rewritten as Python comments. */
 const pyExtra = (extra: string): string => extra.replace(/\n {2}\/\/ /g, '\n    # ');
 
-const pyPrfStarter = (calls: number, inputComment: string, extra = ''): string => `async def attack(oracle):
+const pyPrfStarter = (calls: number, inputComment: string, extra = ''): string => `def adversary(oracle) -> int:
     # Real world: oracle.f(M) is the construction on the card. Random world: a random function.
     # You may call oracle.f at most ${calls} time${calls === 1 ? '' : 's'}. ${inputComment}${pyExtra(extra)}
     # ${PY_HELPERS}
     M = bytes(16)  # choose your input(s)
-    # Y = await oracle.f(M)
+    # Y = oracle.f(M)
     # TODO: test a property the real construction always has but a random function rarely does.
     return 0  # return 1 for "real", 0 for "random"
 `;
 
-const pyEncStarter = (method: string, calls: number, note: string): string => `async def attack(oracle):
+const pyEncStarter = (method: string, calls: number, note: string): string => `def adversary(oracle) -> int:
     # ${note}
     # You may call oracle.${method} at most ${calls} time${calls === 1 ? '' : 's'}.
     # ${PY_HELPERS}
     M = bytes(32)  # whole 16-byte blocks; choose your message
-    # C = await oracle.${method}(${method === 'lr' ? 'M0, M1' : 'M'})
+    # C = oracle.${method}(${method === 'lr' ? 'M0, M1' : 'M'})
     # c0, c1, c2 = blocks(C)
     # TODO: find a relation between the blocks that only the real scheme produces.
     return 0  # ${method === 'lr' ? 'return 1 if M1 was encrypted, 0 if M0' : 'return 1 for "real", 0 for "random"'}
 `;
 
-const pyCollisionStarter = (tools: string, shape: string): string => `async def attack(oracle):
+const pyCollisionStarter = (tools: string, shape: string): string => `def attack(oracle) -> dict[str, bytes]:
     # No secret here: find two DIFFERENT inputs with the same hash.
     # Public tools (no budget, at most 64 calls): ${tools}
     # ${PY_HELPERS}
@@ -493,7 +493,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
   // TODO: test a property the real construction always has but a random function rarely does.
   return 0;                         // return 1 for "real", 0 for "random"
 }`,
-    pythonStarter: `async def attack(oracle):
+    pythonStarter: `def adversary(oracle) -> int:
     # Real world: oracle.f is FF1 on six-digit numbers. Random world: a random function.
     # oracle.f([x1, x2, ...]) takes a list of whole numbers 0-999999 and returns their images in order.
     # Budget: ${FF1_QUERIES} inputs in total, across as many calls as you like.
@@ -627,7 +627,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     card: card({
       construction: 'H = ⟨SEQ, SPI, padding⟩, padding = the complement of the 64-bit ⟨SEQ, SPI⟩. y0 = x0 + H as four 32-bit additions (big-endian words, carries do not cross words). y_i = f(y_{i−1}); C_i = E_K(P_i ⊕ y_i) ⊕ y_i; C_{j+1} = E_K(H ⊕ P1 ⊕ … ⊕ Pj ⊕ y_{j+1}) ⊕ y0. E = AES-128; x0 secret and fixed per key; f as in H14.',
       diagram: D.dcmDiagram(2), game: rorGameText, budget: '2 calls to oracle.encrypt, with two different sequence numbers. oracle.mulT, oracle.gfMul and oracle.gfInv are public and free (up to 64 calls).',
-      predict: 'Target for the note’s attack: advantage 1/4 − 2⁻¹²⁸ (success probability 5/8 − 2⁻¹²⁹). The note bounds it below by 1/8; derive why the exact value is 1/4, then measure.',
+      predict: 'Target lower bounds for the note’s attack: advantage at least 1/4 − 2⁻¹²⁸ and success probability at least 5/8 − 2⁻¹²⁹. Header alignment occurs with probability exactly 1/4; additional off-alignment successes are not excluded.',
       notes: ['Use the note’s sequence numbers SEQ_P = 100…0 and SEQ_Q = 110…0 (0x80000000 and 0xC0000000). The headers then differ, word by word, by c = ⟨010…0, 0…0, 110…0, 0…0⟩.', 'Source: Donescu, Gligor and Wagner (2001). DCM was designed by M. Boyle and C. Salter (NSA).'],
       links: [{ href: 'https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf', label: 'Donescu, Gligor and Wagner (2001), the note (PDF)' }],
     }),
@@ -641,13 +641,13 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
   // TODO: choose two sequence numbers whose headers differ in a way you can predict.
   return 0;                         // return 1 for "real", 0 for "random"
 }`,
-    pythonStarter: `async def attack(oracle):
+    pythonStarter: `def adversary(oracle) -> int:
     # Real: oracle.encrypt(seq, M) returns C1 ‖ … ‖ C_{j+1} for packet number seq. Random: a random string of the same length.
     # You may call oracle.encrypt at most 2 times, with two different seq values.
-    # Free public tools: await oracle.mulT(x), await oracle.gfMul(a, b), await oracle.gfInv(a).
+    # Free public tools: oracle.mulT(x), oracle.gfMul(a, b), oracle.gfInv(a).
     # ${PY_HELPERS}
     M = bytes(16)
-    # C = await oracle.encrypt(0x80000000, M)
+    # C = oracle.encrypt(0x80000000, M)
     # TODO: choose two sequence numbers whose headers differ in a way you can predict.
     return 0  # return 1 for "real", 0 for "random"
 `,

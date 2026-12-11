@@ -9,8 +9,8 @@
 #
 # Stated value: Success probability 1.
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # (A, B) vs (A', B xor pi(A) xor pi(A'))
     a, b, a2 = bytes(16), fill(16, 1), fill(16, 2)
-    b2 = xor(b, await oracle.pi(a), await oracle.pi(a2))
+    b2 = xor(b, oracle.pi(a), oracle.pi(a2))
     return {"x1": a + b, "x2": a2 + b2}

@@ -9,7 +9,7 @@
 #
 # Stated value: Advantage 1 − 2⁻⁸ (success probability 1 − 2⁻⁹).
 
-async def attack(oracle):
+def adversary(oracle) -> int:
     # the last byte is always zero
-    y = await oracle.f(b"")
+    y = oracle.f(b"")
     return 1 if y[-1] == 0 else 0

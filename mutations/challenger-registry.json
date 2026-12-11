@@ -223,6 +223,134 @@
           "replace": "        if (inTrial) result.errors += 0;"
         }
       ]
+    },
+    {
+      "id": "unchanged-input-retires-result",
+      "description": "Treat unchanged-value events as edits, destroying a still-valid result.",
+      "owner": {
+        "kind": "browser",
+        "file": "e2e/claims.spec.ts",
+        "title": "Challenge standard, old anchors and unchanged-value events preserve a completed result"
+      },
+      "patches": [
+        {
+          "file": "src/experiments/workspace.ts",
+          "find": "    if (disposed || inputSnapshot() === observedSnapshot) return;",
+          "replace": "    if (disposed) return;"
+        }
+      ]
+    },
+    {
+      "id": "active-duplicate-starts-another-run",
+      "description": "Remove the active-run guard so an extra click starts a second experiment.",
+      "owner": {
+        "kind": "browser",
+        "file": "e2e/claims.spec.ts",
+        "title": "Challenge deliberate reruns get new identifiers while concurrent duplicate submissions are ignored"
+      },
+      "patches": [
+        {
+          "file": "src/experiments/workspace.ts",
+          "find": "    if (controller || disposed) return;",
+          "replace": "    if (disposed) return;"
+        }
+      ]
+    },
+    {
+      "id": "superseded-run-can-paint",
+      "description": "Remove run identity and immutable-input checks before asynchronous updates.",
+      "owner": {
+        "kind": "browser",
+        "file": "e2e/claims.spec.ts",
+        "title": "Challenge retired asynchronous work cannot paint over a newer run"
+      },
+      "patches": [
+        {
+          "file": "src/experiments/workspace.ts",
+          "find": "    const isCurrent = (): boolean => !disposed && activeRunId === runId && inputSnapshot() === snapshot.inputs;",
+          "replace": "    const isCurrent = (): boolean => !disposed;"
+        }
+      ]
+    },
+    {
+      "id": "oracle-error-leaves-worker-alive",
+      "description": "Do not terminate the worker on oracle error; caught errors can leave running code.",
+      "owner": {
+        "kind": "browser",
+        "file": "e2e/claims.spec.ts",
+        "title": "FAIL-CLOSED: caught oracle refusal cannot leave an unbounded Python worker alive"
+      },
+      "patches": [
+        {
+          "file": "src/student/python/runtime.ts",
+          "find": "        if (killHost || error) abortAttempt(attempt, error ?? new Error('Python worker terminated.'));",
+          "replace": "        if (killHost) abortAttempt(attempt, error ?? new Error('Python worker terminated.'));"
+        }
+      ]
+    },
+    {
+      "id": "startup-deadline-doubled",
+      "description": "Let a stalled download outlive the advertised externally enforced90-second deadline.",
+      "owner": {
+        "kind": "browser",
+        "file": "e2e/claims.spec.ts",
+        "title": "FAIL-CLOSED: a stalled Python download hits the external startup deadline and retries cleanly"
+      },
+      "patches": [
+        {
+          "file": "src/student/python/runtime.ts",
+          "find": "const BOOT_TIMEOUT_MS = 90_000;",
+          "replace": "const BOOT_TIMEOUT_MS = 180_000;"
+        }
+      ]
+    },
+    {
+      "id": "h15-remove-seed-reuse",
+      "description": "Remove DCM Variant2 seed reuse between queries so the sufficient alignment attack loses its advantage.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/lecture/lecture.test.ts",
+        "title": "the reference attack reaches the stated advantage at least 1/4 − 2^-128"
+      },
+      "patches": [
+        {
+          "file": "src/game/lecture/exercises.ts",
+          "find": "? dcmV2Encrypt({ ...cipher, x0, spi: DCM_SPI }, input.seq, input.m)",
+          "replace": "? dcmV2Encrypt({ ...cipher, x0: xorBytes(x0, randomBytes(N)), spi: DCM_SPI }, input.seq, input.m)"
+        }
+      ]
+    },
+    {
+      "id": "unawaited-python-call-scored",
+      "description": "Reverse the source failure condition so invalid Python execution may be scored.",
+      "owner": {
+        "kind": "browser",
+        "file": "e2e/python-bridge-lifecycle.spec.ts",
+        "title": "FAIL-CLOSED: a legacy Python oracle call without await is rejected even when its value is unused"
+      },
+      "patches": [
+        {
+          "file": "src/student/python/runner.py",
+          "find": "        if pending:\n            raise _StudentError(pending_message)",
+          "replace": "        if not pending:\n            raise _StudentError(pending_message)"
+        }
+      ]
+    },
+    {
+      "id": "caught-python-wire-error-scored",
+      "description": "Reverse the source failure condition so invalid Python execution may be scored.",
+      "owner": {
+        "kind": "browser",
+        "file": "e2e/python-bridge-lifecycle.spec.ts",
+        "title": "FAIL-CLOSED: a caught local Python wire-encoding error cannot become a scored game"
+      },
+      "patches": [
+        {
+          "file": "src/student/python/runner.py",
+          "find": "        if failures:\n            raise failures[0]",
+          "replace": "        if not failures:\n            raise failures[0]"
+        }
+      ]
     }
   ]
 }

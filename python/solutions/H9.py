@@ -10,9 +10,9 @@
 #
 # Stated value: Advantage 1 − 2⁻¹²⁸ (success probability 1 − 2⁻¹²⁹).
 
-async def attack(oracle):
+def adversary(oracle) -> int:
     # next IV is C1, so M2 = M1 xor C0 xor C1 repeats C1
     m1 = bytes(16)
-    c0, c1 = blocks(await oracle.encrypt(m1))
-    second = blocks(await oracle.encrypt(xor(m1, c0, c1)))
+    c0, c1 = blocks(oracle.encrypt(m1))
+    second = blocks(oracle.encrypt(xor(m1, c0, c1)))
     return 1 if second[0] == c1 else 0

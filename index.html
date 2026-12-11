@@ -121,6 +121,8 @@
         </aside>
       </div>
 
+      <p class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></p>
+
       <section class="plain-intro" aria-labelledby="intro-title">
         <div>
           <p class="section-index">THE IDEA</p>
@@ -165,8 +167,8 @@
           <button class="tab-btn" role="tab" id="tab-tcr" aria-selected="false" aria-controls="panel-tcr" data-panel="tcr" tabindex="-1">
             <span>08</span> Target collisions
           </button>
-          <button class="tab-btn" role="tab" id="tab-student" aria-selected="false" aria-controls="student-adversary" data-panel="student" tabindex="-1">
-            <span>09</span> Write an adversary
+          <button class="tab-btn" role="tab" id="tab-student" aria-selected="false" aria-controls="challenge" data-panel="student" tabindex="-1">
+            <span>09</span> Challenge
           </button>
         </div>
       </nav>
@@ -180,7 +182,7 @@
         <section id="panel-multi-key" class="experiment-panel" role="tabpanel" aria-labelledby="tab-multi-key" hidden></section>
         <section id="panel-hybrid-proof" class="experiment-panel" role="tabpanel" aria-labelledby="tab-hybrid-proof" hidden></section>
         <section id="panel-tcr" class="experiment-panel" role="tabpanel" aria-labelledby="tab-tcr" hidden></section>
-        <section id="student-adversary" class="experiment-panel" role="tabpanel" aria-labelledby="tab-student" hidden></section>
+        <section id="challenge" class="experiment-panel" role="tabpanel" aria-labelledby="tab-student" hidden></section>
       </main>
 
       <section id="lecture-reading" class="lecture-reading" aria-labelledby="lecture-reading-title"></section>
@@ -202,7 +204,7 @@
           </div>
           <div>
             <h3>What this is not</h3>
-            <p>No proof assistant or symbolic analysis; see <a href="https://systemslibrarian.github.io/crypto-lab-protocol-checker/">Protocol Checker</a>. No CCA1, NM-CPA, TLS or Signal claims, or deployed-system verdicts. Exhibit 09 supports bounded student-written JavaScript against three defined real-versus-random games; it is a classroom experiment, not an exam security boundary.</p>
+            <p>No proof assistant or symbolic analysis; see <a href="https://systemslibrarian.github.io/crypto-lab-protocol-checker/">Protocol Checker</a>. No CCA1, NM-CPA, TLS or Signal claims, or deployed-system verdicts. Exhibit 09 supports bounded student-written Python against the stated distinguishing and collision games; it is a classroom experiment, not an exam security boundary.</p>
           </div>
           <div>
             <h3>Where KEMs fit</h3>

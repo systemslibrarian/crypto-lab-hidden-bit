@@ -24,6 +24,8 @@ test('the built dist/ ships every worked solution and no source map', () => {
   const bundle = text.map(([, body]) => body).join('\n');
   for (const [id, solution] of Object.entries(LECTURE_SOLUTIONS)) {
     expect(bundle.includes(solution.title), `${id} solution title in dist`).toBe(true);
-    expect(bundle.includes('async def attack(oracle):'), 'Python solutions in dist').toBe(true);
+    const signature = solution.python.split('\n').find((line) => /^(?:async )?def /.test(line));
+    expect(signature, `${id} Python entry point exists`).toBeTruthy();
+    expect(bundle.includes(signature!), `${id} Python entry point in dist`).toBe(true);
   }
 });

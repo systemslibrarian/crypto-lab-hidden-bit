@@ -1,0 +1,107 @@
+{
+  "papers": {
+    "lubyRackoff": {
+      "doi": "10.1137/0217022",
+      "cite": "Michael Luby and Charles Rackoff, “How to Construct Pseudorandom Permutations from Pseudorandom Functions,” SIAM Journal on Computing 17(2), 1988, pp. 373–386",
+      "short": "Luby and Rackoff (SIAM J. Comput. 1988)",
+      "library": "CL19015",
+      "checkedUtc": "2026-12-10T21:40:29.352358+00:00"
+    },
+    "bht": {
+      "doi": "10.1145/2976749.2978390",
+      "cite": "Mihir Bellare, Viet Tung Hoang and Stefano Tessaro, “Message-Recovery Attacks on Feistel-Based Format Preserving Encryption,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 444–455",
+      "short": "Bellare, Hoang and Tessaro (CCS 2016)",
+      "library": "CL394",
+      "checkedUtc": "2026-12-10T21:40:29.743115+00:00"
+    },
+    "bdjr": {
+      "doi": "10.1109/SFCS.1997.646128",
+      "cite": "M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A concrete security treatment of symmetric encryption,” Proceedings 38th Annual Symposium on Foundations of Computer Science, 1997, pp. 394–403",
+      "short": "Bellare, Desai, Jokipii and Rogaway (FOCS 1997)",
+      "library": "CL18215",
+      "checkedUtc": "2026-12-10T21:40:29.392991+00:00",
+      "yearSource": "1997 IEEE copyright on saved article p.394; Crossref record has no year."
+    },
+    "brs": {
+      "doi": "10.1007/3-540-45708-9_21",
+      "cite": "John Black, Phillip Rogaway and Thomas Shrimpton, “Black-Box Analysis of the Block-Cipher-Based Hash-Function Constructions from PGV,” Advances in Cryptology — CRYPTO 2002, 2002, pp. 320–335",
+      "short": "Black, Rogaway and Shrimpton (CRYPTO 2002)",
+      "library": "EP2002-0066",
+      "checkedUtc": "2026-12-10T21:40:29.769325+00:00"
+    },
+    "jutla": {
+      "doi": "10.1007/3-540-44987-6_32",
+      "cite": "Charanjit S. Jutla, “Encryption Modes with Almost Free Message Integrity,” Advances in Cryptology — EUROCRYPT 2001, 2001, pp. 529–544",
+      "short": "Jutla (EUROCRYPT 2001)",
+      "library": "EP2000-0039",
+      "checkedUtc": "2026-12-10T21:40:35.902789+00:00"
+    }
+  },
+  "exhibits": {
+    "prf-feistel-2": [
+      {
+        "paper": "lubyRackoff",
+        "why": "Section 5 gives this two-round distinguisher before proving the three-round result under pseudorandom-function assumptions for the round functions."
+      }
+    ],
+    "prf-ff1-small-domain": [
+      {
+        "paper": "bht",
+        "why": "It goes past distinguishing: on small domains it recovers messages from the FF1 and FF3 standards."
+      }
+    ],
+    "lr-ecb": [
+      {
+        "paper": "bdjr",
+        "why": "Sections two and three define left-or-right security and relate it to encryption of random plaintext. This exercise uses that left-or-right definition."
+      }
+    ],
+    "ror-xor-chain": [
+      {
+        "paper": "bdjr",
+        "why": "The paper compares real encryption with encryption of random plaintext. This exercise instead compares real ciphertext with uniform ciphertext strings; the definitions must be kept distinct."
+      }
+    ],
+    "ror-cbc-chained-iv": [
+      {
+        "paper": "bdjr",
+        "why": "Its CBC analysis gives every message a fresh random IV, which is exactly what chaining the IV gives up."
+      }
+    ],
+    "cr-cipher-as-hash": [
+      {
+        "paper": "brs",
+        "why": "It classifies the sixty-four single-block-length PGV constructions in the ideal-cipher model. Compare the missing feed-forward here with Davies–Meyer in H13."
+      }
+    ],
+    "cr-dm-des": [
+      {
+        "paper": "brs",
+        "why": "It proves Davies–Meyer collision resistant when the block cipher is ideal. DES is not: its complementation property is what this attack uses."
+      }
+    ],
+    "ror-dcm-v1": [
+      {
+        "paper": "jutla",
+        "why": "Compare DCM with the randomized per-message seed variant of IAPM, which encrypts the IV under an independent key. The paper also gives safe sequential-IV variants; a public counter alone is not the flaw."
+      }
+    ],
+    "ror-dcm-v2": [
+      {
+        "paper": "jutla",
+        "why": "Compare DCM with the randomized per-message seed variant of IAPM, which encrypts the IV under an independent key. The paper also gives safe sequential-IV variants; a public counter alone is not the flaw."
+      }
+    ]
+  },
+  "labels": {
+    "prf-feistel-2": "H4",
+    "prf-ff1-small-domain": "H6",
+    "lr-ecb": "H7",
+    "ror-xor-chain": "H8",
+    "ror-cbc-chained-iv": "H9",
+    "cr-cipher-as-hash": "H12",
+    "cr-dm-des": "H13",
+    "ror-dcm-v1": "H14",
+    "ror-dcm-v2": "H15"
+  }
+}
