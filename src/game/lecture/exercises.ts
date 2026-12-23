@@ -377,9 +377,15 @@ interface LectureDefinition {
 
 const card = (fields: Omit<StudentExerciseCard, 'credit'>): StudentExerciseCard => ({ ...fields, credit: LECTURE_CREDIT });
 
+// The menu lists the lecture-note games in H-number order, grouped by topic:
+// PRF games H1–H6, encryption games H7–H9, collision games H10–H13, then the
+// two Dual Counter Mode encryption games H14–H15, the most involved, last.
+// The workspace builds one menu section per group label in order of first
+// appearance, so H14–H15 need their own label to come after H10–H13.
 const PRF_GROUP = 'Lecture notes · PRF games';
 const ENC_GROUP = 'Lecture notes · encryption games';
 const CR_GROUP = 'Lecture notes · collision games';
+const DCM_GROUP = 'Lecture notes · encryption games: Dual Counter Mode';
 
 export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
   {
@@ -587,95 +593,6 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     }, 'ror'),
   },
   {
-    id: 'ror-dcm-v1', ref: 'H14', group: ENC_GROUP, metric: { kind: 'distinguishing' },
-    label: 'H14 · Dual Counter Mode, Variant 1 (real-or-random)',
-    description: 'The NSA’s Dual Counter Mode (Boyle and Salter, 2001) as written in its Variant 1: a fixed secret x0 per key generates the offsets for every message, and a checksum block adds integrity. Is it real-or-random secure?',
-    inputHint: 'oracle.encrypt(M): 16–96 bytes in whole 16-byte blocks. The response is C1 ‖ … ‖ C_{j+1}: one block longer than M (the last block is the checksum block).',
-    apiHint: 'async function attack(oracle) returns 0 or 1. Call await oracle.encrypt(M) at most twice; split answers with blocks(C).',
-    card: card({
-      construction: 'Key (K, x0). x_i = f(x_{i−1}); C_i = E_K(P_i ⊕ x_i) ⊕ x_i for i = 1..j; C_{j+1} = E_K(P1 ⊕ … ⊕ Pj ⊕ x_{j+1}) ⊕ x0. E = AES-128. The same x0 is used for every message under the key. This lab’s f is multiplication by t in GF(2¹²⁸) mod t¹²⁸ + t⁷ + t² + t + 1 (the note does not fix the polynomial); the attack does not depend on f.',
-      diagram: D.dcmDiagram(1), game: rorGameText, budget: '2 calls to oracle.encrypt.', predict: advLine('1 − 2⁻¹²⁸', '1 − 2⁻¹²⁹'),
-      notes: ['Source: P. Donescu, V. D. Gligor and D. Wagner, “A Note on NSA’s Dual Counter Mode of Encryption” (2001). DCM was designed by M. Boyle and C. Salter (NSA) and submitted to NIST in August 2001; the attacks are from Donescu, Gligor and Wagner.', 'MAC Race has the same mode’s integrity attacks (splicing and x0 recovery).'],
-      links: [
-        { href: 'https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf', label: 'Donescu, Gligor and Wagner (2001), the note (PDF)' },
-        { href: 'https://systemslibrarian.github.io/crypto-lab-mac-race/', label: 'MAC Race: forge DCM ciphertexts' },
-      ],
-    }),
-    starter: encStarter('encrypt', 2, 'Real: oracle.encrypt(M) returns C1 ‖ … ‖ C_{j+1}. Random: a random string of the same length.'),
-    pythonStarter: pyEncStarter('encrypt', 2, 'Real: oracle.encrypt(M) returns C1 ‖ … ‖ C_{j+1}. Random: a random string of the same length.'),
-    create: (variant) => distinguishingGame(2, () => {
-      const key = randomBytes(N);
-      const originKey = randomBytes(N);
-      const cipher = { encryptBlock: (b: Uint8Array) => aesEncrypt(key, b), decryptBlock: (b: Uint8Array) => aesDecrypt(key, b) };
-      const x0 = randomBytes(N);
-      return {
-        method: 'encrypt',
-        parse: (argument) => readBytes(argument, 'oracle.encrypt(M)', dcmRule),
-        real: ((m: Uint8Array) => (variant === 'weak'
-          ? dcmV1Encrypt({ ...cipher, x0 }, m)
-          : dcmFreshEncrypt({ ...cipher, originCipher: (b) => aesEncrypt(originKey, b), nonce: () => randomBytes(N) }, m))) as never,
-        random: ((_m: Uint8Array, length: number) => randomBytes(length)) as never,
-      };
-    }, 'ror'),
-  },
-  {
-    id: 'ror-dcm-v2', ref: 'H15', group: ENC_GROUP, metric: { kind: 'distinguishing' },
-    label: 'H15 · Dual Counter Mode, Variant 2 (IPsec headers)',
-    description: 'DCM’s IPsec-oriented Variant 2 mixes each packet’s 32-bit sequence number SEQ into the offsets: y0 = x0 + ⟨SEQ, SPI, padding⟩. Does a different starting point per packet fix Variant 1?',
-    inputHint: `oracle.encrypt(seq, M): seq is a 32-bit sequence number (0 to 4,294,967,295), each used at most once; M is 16–96 bytes in whole blocks. SPI is fixed and public: 0x${DCM_SPI.toString(16).padStart(8, '0')}. Free public tools: oracle.mulT(x) = f(x), oracle.gfMul(a, b), oracle.gfInv(a).`,
-    apiHint: 'async function attack(oracle) returns 0 or 1. Call await oracle.encrypt(seq, M) at most twice (each seq once); oracle.mulT, oracle.gfMul and oracle.gfInv are free public tools.',
-    card: card({
-      construction: 'H = ⟨SEQ, SPI, padding⟩, padding = the complement of the 64-bit ⟨SEQ, SPI⟩. y0 = x0 + H as four 32-bit additions (big-endian words, carries do not cross words). y_i = f(y_{i−1}); C_i = E_K(P_i ⊕ y_i) ⊕ y_i; C_{j+1} = E_K(H ⊕ P1 ⊕ … ⊕ Pj ⊕ y_{j+1}) ⊕ y0. E = AES-128; x0 secret and fixed per key; f as in H14.',
-      diagram: D.dcmDiagram(2), game: rorGameText, budget: '2 calls to oracle.encrypt, with two different sequence numbers. oracle.mulT, oracle.gfMul and oracle.gfInv are public and free (up to 64 calls).',
-      predict: 'Target lower bounds for the note’s attack: advantage at least 1/4 − 2⁻¹²⁸ and success probability at least 5/8 − 2⁻¹²⁹. Header alignment occurs with probability exactly 1/4; additional off-alignment successes are not excluded.',
-      notes: ['Use the note’s sequence numbers SEQ_P = 100…0 and SEQ_Q = 110…0 (0x80000000 and 0xC0000000). The headers then differ, word by word, by c = ⟨010…0, 0…0, 110…0, 0…0⟩.', 'Source: Donescu, Gligor and Wagner (2001). DCM was designed by M. Boyle and C. Salter (NSA).'],
-      links: [{ href: 'https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf', label: 'Donescu, Gligor and Wagner (2001), the note (PDF)' }],
-    }),
-    starter: `async function attack(oracle) {
-  // Real: oracle.encrypt(seq, M) returns C1 ‖ … ‖ C_{j+1} for packet number seq. Random: a random string of the same length.
-  // You may call oracle.encrypt at most 2 times, with two different seq values.
-  // Free public tools: await oracle.mulT(x), await oracle.gfMul(a, b), await oracle.gfInv(a).
-  // ${HELPERS}
-  const M = bytes(16);
-  // const C = await oracle.encrypt(0x80000000, M);
-  // TODO: choose two sequence numbers whose headers differ in a way you can predict.
-  return 0;                         // return 1 for "real", 0 for "random"
-}`,
-    pythonStarter: `def adversary(oracle) -> int:
-    # Real: oracle.encrypt(seq, M) returns C1 ‖ … ‖ C_{j+1} for packet number seq. Random: a random string of the same length.
-    # You may call oracle.encrypt at most 2 times, with two different seq values.
-    # Free public tools: oracle.mulT(x), oracle.gfMul(a, b), oracle.gfInv(a).
-    # ${PY_HELPERS}
-    M = bytes(16)
-    # C = oracle.encrypt(0x80000000, M)
-    # TODO: choose two sequence numbers whose headers differ in a way you can predict.
-    return 0  # return 1 for "real", 0 for "random"
-`,
-    create: (variant) => distinguishingGame(2, () => {
-      const key = randomBytes(N);
-      const originKey = randomBytes(N);
-      const cipher = { encryptBlock: (b: Uint8Array) => aesEncrypt(key, b), decryptBlock: (b: Uint8Array) => aesDecrypt(key, b) };
-      const x0 = randomBytes(N);
-      const used = new Set<number>();
-      return {
-        method: 'encrypt',
-        parse: (argument) => {
-          if (!Array.isArray(argument) || argument.length !== 2) throw new Error('oracle.encrypt needs a sequence number and a message: call oracle.encrypt(seq, M).');
-          const seq = argument[0];
-          if (typeof seq !== 'number' || !Number.isInteger(seq) || seq < 0 || seq > 0xffffffff) throw new Error('seq must be a whole number from 0 to 4,294,967,295 (a 32-bit sequence number).');
-          if (used.has(seq)) throw new Error(`Rejected: sequence number ${seq} was already used. A sender never reuses SEQ within a key.`);
-          used.add(seq);
-          return { seq, m: readBytes(argument[1], 'M', dcmRule) } as never;
-        },
-        real: ((input: { seq: number; m: Uint8Array }) => (variant === 'weak'
-          ? dcmV2Encrypt({ ...cipher, x0, spi: DCM_SPI }, input.seq, input.m)
-          : dcmFreshEncrypt({ ...cipher, originCipher: (b) => aesEncrypt(originKey, b), nonce: () => randomBytes(N) }, input.m))) as never,
-        random: ((_input: unknown, length: number) => randomBytes(length)) as never,
-        extra: gfTools,
-      };
-    }, 'ror'),
-  },
-  {
     id: 'cr-md-public-perm', ref: 'H10', group: CR_GROUP, metric: { kind: 'collision' },
     label: 'H10 · Merkle–Damgård with a public permutation',
     description: 'A hash built by chaining a public permutation: v0 = 0ⁿ, v_i = π(v_{i−1} ⊕ M_i), H(M) = v_m.',
@@ -768,6 +685,95 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
         },
       });
     },
+  },
+  {
+    id: 'ror-dcm-v1', ref: 'H14', group: DCM_GROUP, metric: { kind: 'distinguishing' },
+    label: 'H14 · Dual Counter Mode, Variant 1 (real-or-random)',
+    description: 'The NSA’s Dual Counter Mode (Boyle and Salter, 2001) as written in its Variant 1: a fixed secret x0 per key generates the offsets for every message, and a checksum block adds integrity. Is it real-or-random secure?',
+    inputHint: 'oracle.encrypt(M): 16–96 bytes in whole 16-byte blocks. The response is C1 ‖ … ‖ C_{j+1}: one block longer than M (the last block is the checksum block).',
+    apiHint: 'async function attack(oracle) returns 0 or 1. Call await oracle.encrypt(M) at most twice; split answers with blocks(C).',
+    card: card({
+      construction: 'Key (K, x0). x_i = f(x_{i−1}); C_i = E_K(P_i ⊕ x_i) ⊕ x_i for i = 1..j; C_{j+1} = E_K(P1 ⊕ … ⊕ Pj ⊕ x_{j+1}) ⊕ x0. E = AES-128. The same x0 is used for every message under the key. This lab’s f is multiplication by t in GF(2¹²⁸) mod t¹²⁸ + t⁷ + t² + t + 1 (the note does not fix the polynomial); the attack does not depend on f.',
+      diagram: D.dcmDiagram(1), game: rorGameText, budget: '2 calls to oracle.encrypt.', predict: advLine('1 − 2⁻¹²⁸', '1 − 2⁻¹²⁹'),
+      notes: ['Source: P. Donescu, V. D. Gligor and D. Wagner, “A Note on NSA’s Dual Counter Mode of Encryption” (2001). DCM was designed by M. Boyle and C. Salter (NSA) and submitted to NIST in August 2001; the attacks are from Donescu, Gligor and Wagner.', 'MAC Race has the same mode’s integrity attacks (splicing and x0 recovery).'],
+      links: [
+        { href: 'https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf', label: 'Donescu, Gligor and Wagner (2001), the note (PDF)' },
+        { href: 'https://systemslibrarian.github.io/crypto-lab-mac-race/', label: 'MAC Race: forge DCM ciphertexts' },
+      ],
+    }),
+    starter: encStarter('encrypt', 2, 'Real: oracle.encrypt(M) returns C1 ‖ … ‖ C_{j+1}. Random: a random string of the same length.'),
+    pythonStarter: pyEncStarter('encrypt', 2, 'Real: oracle.encrypt(M) returns C1 ‖ … ‖ C_{j+1}. Random: a random string of the same length.'),
+    create: (variant) => distinguishingGame(2, () => {
+      const key = randomBytes(N);
+      const originKey = randomBytes(N);
+      const cipher = { encryptBlock: (b: Uint8Array) => aesEncrypt(key, b), decryptBlock: (b: Uint8Array) => aesDecrypt(key, b) };
+      const x0 = randomBytes(N);
+      return {
+        method: 'encrypt',
+        parse: (argument) => readBytes(argument, 'oracle.encrypt(M)', dcmRule),
+        real: ((m: Uint8Array) => (variant === 'weak'
+          ? dcmV1Encrypt({ ...cipher, x0 }, m)
+          : dcmFreshEncrypt({ ...cipher, originCipher: (b) => aesEncrypt(originKey, b), nonce: () => randomBytes(N) }, m))) as never,
+        random: ((_m: Uint8Array, length: number) => randomBytes(length)) as never,
+      };
+    }, 'ror'),
+  },
+  {
+    id: 'ror-dcm-v2', ref: 'H15', group: DCM_GROUP, metric: { kind: 'distinguishing' },
+    label: 'H15 · Dual Counter Mode, Variant 2 (IPsec headers)',
+    description: 'DCM’s IPsec-oriented Variant 2 mixes each packet’s 32-bit sequence number SEQ into the offsets: y0 = x0 + ⟨SEQ, SPI, padding⟩. Does a different starting point per packet fix Variant 1?',
+    inputHint: `oracle.encrypt(seq, M): seq is a 32-bit sequence number (0 to 4,294,967,295), each used at most once; M is 16–96 bytes in whole blocks. SPI is fixed and public: 0x${DCM_SPI.toString(16).padStart(8, '0')}. Free public tools: oracle.mulT(x) = f(x), oracle.gfMul(a, b), oracle.gfInv(a).`,
+    apiHint: 'async function attack(oracle) returns 0 or 1. Call await oracle.encrypt(seq, M) at most twice (each seq once); oracle.mulT, oracle.gfMul and oracle.gfInv are free public tools.',
+    card: card({
+      construction: 'H = ⟨SEQ, SPI, padding⟩, padding = the complement of the 64-bit ⟨SEQ, SPI⟩. y0 = x0 + H as four 32-bit additions (big-endian words, carries do not cross words). y_i = f(y_{i−1}); C_i = E_K(P_i ⊕ y_i) ⊕ y_i; C_{j+1} = E_K(H ⊕ P1 ⊕ … ⊕ Pj ⊕ y_{j+1}) ⊕ y0. E = AES-128; x0 secret and fixed per key; f as in H14.',
+      diagram: D.dcmDiagram(2), game: rorGameText, budget: '2 calls to oracle.encrypt, with two different sequence numbers. oracle.mulT, oracle.gfMul and oracle.gfInv are public and free (up to 64 calls).',
+      predict: 'Target lower bounds for the note’s attack: advantage at least 1/4 − 2⁻¹²⁸ and success probability at least 5/8 − 2⁻¹²⁹. Header alignment occurs with probability exactly 1/4; additional off-alignment successes are not excluded.',
+      notes: ['Use the note’s sequence numbers SEQ_P = 100…0 and SEQ_Q = 110…0 (0x80000000 and 0xC0000000). The headers then differ, word by word, by c = ⟨010…0, 0…0, 110…0, 0…0⟩.', 'Source: Donescu, Gligor and Wagner (2001). DCM was designed by M. Boyle and C. Salter (NSA).'],
+      links: [{ href: 'https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf', label: 'Donescu, Gligor and Wagner (2001), the note (PDF)' }],
+    }),
+    starter: `async function attack(oracle) {
+  // Real: oracle.encrypt(seq, M) returns C1 ‖ … ‖ C_{j+1} for packet number seq. Random: a random string of the same length.
+  // You may call oracle.encrypt at most 2 times, with two different seq values.
+  // Free public tools: await oracle.mulT(x), await oracle.gfMul(a, b), await oracle.gfInv(a).
+  // ${HELPERS}
+  const M = bytes(16);
+  // const C = await oracle.encrypt(0x80000000, M);
+  // TODO: choose two sequence numbers whose headers differ in a way you can predict.
+  return 0;                         // return 1 for "real", 0 for "random"
+}`,
+    pythonStarter: `def adversary(oracle) -> int:
+    # Real: oracle.encrypt(seq, M) returns C1 ‖ … ‖ C_{j+1} for packet number seq. Random: a random string of the same length.
+    # You may call oracle.encrypt at most 2 times, with two different seq values.
+    # Free public tools: oracle.mulT(x), oracle.gfMul(a, b), oracle.gfInv(a).
+    # ${PY_HELPERS}
+    M = bytes(16)
+    # C = oracle.encrypt(0x80000000, M)
+    # TODO: choose two sequence numbers whose headers differ in a way you can predict.
+    return 0  # return 1 for "real", 0 for "random"
+`,
+    create: (variant) => distinguishingGame(2, () => {
+      const key = randomBytes(N);
+      const originKey = randomBytes(N);
+      const cipher = { encryptBlock: (b: Uint8Array) => aesEncrypt(key, b), decryptBlock: (b: Uint8Array) => aesDecrypt(key, b) };
+      const x0 = randomBytes(N);
+      const used = new Set<number>();
+      return {
+        method: 'encrypt',
+        parse: (argument) => {
+          if (!Array.isArray(argument) || argument.length !== 2) throw new Error('oracle.encrypt needs a sequence number and a message: call oracle.encrypt(seq, M).');
+          const seq = argument[0];
+          if (typeof seq !== 'number' || !Number.isInteger(seq) || seq < 0 || seq > 0xffffffff) throw new Error('seq must be a whole number from 0 to 4,294,967,295 (a 32-bit sequence number).');
+          if (used.has(seq)) throw new Error(`Rejected: sequence number ${seq} was already used. A sender never reuses SEQ within a key.`);
+          used.add(seq);
+          return { seq, m: readBytes(argument[1], 'M', dcmRule) } as never;
+        },
+        real: ((input: { seq: number; m: Uint8Array }) => (variant === 'weak'
+          ? dcmV2Encrypt({ ...cipher, x0, spi: DCM_SPI }, input.seq, input.m)
+          : dcmFreshEncrypt({ ...cipher, originCipher: (b) => aesEncrypt(originKey, b), nonce: () => randomBytes(N) }, input.m))) as never,
+        random: ((_input: unknown, length: number) => randomBytes(length)) as never,
+        extra: gfTools,
+      };
+    }, 'ror'),
   },
 ];
 

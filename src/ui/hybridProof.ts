@@ -44,7 +44,7 @@ function markup(): string {
         <h2>Move one game at a time</h2>
         <p>Walk from real AES-128 to an ideal random function through adjacent games, then see why one-wayness alone can expose an input bit and why Goldreich–Levin identifies the different predicate ⟨x,r⟩ as hard-core under its theorem assumptions. The theorem does not make r₀ hidden.</p>
       </div>
-      <span class="experiment-number">EXHIBIT 07</span>
+      <span class="experiment-number">EXHIBIT 07 <span class="level-tag">Advanced</span></span>
     </div>
 
     <section class="proof-act" aria-labelledby="hybrid-act-title">

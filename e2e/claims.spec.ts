@@ -309,17 +309,101 @@ test('GGM tree follows independent AES branches and exposes the repeated-seed fa
   await expect(page.locator('#ggm-repeat-result')).toContainText(`state 0x${newHex}`);
 });
 
-test('DDH wrapper reports the stated factor within its displayed interval', async ({ page }) => {
-  await openTab(page, 'DDH reduction');
-  await page.locator('#reduction-trials').fill('200');
+/**
+ * Wilson 95% bounds for a proportion and the page's number format, written out
+ * here rather than imported from src/, so the DDH checks below recompute the
+ * page's numbers instead of reading them back.
+ */
+function wilsonAdvantage(successes: number, trials: number): { low: number; high: number } {
+  const z = 1.959963984540054;
+  const p = successes / trials;
+  const denominator = 1 + (z * z) / trials;
+  const center = (p + (z * z) / (2 * trials)) / denominator;
+  const radius = (z / denominator) * Math.sqrt((p * (1 - p)) / trials + (z * z) / (4 * trials * trials));
+  return { low: Math.max(-1, 2 * (center - radius) - 1), high: Math.min(1, 2 * (center + radius) - 1) };
+}
+/** The same interval on the probability scale, mapped back the way the page displays rates. */
+function wilsonRate(successes: number, trials: number): { low: number; high: number } {
+  const advantage = wilsonAdvantage(successes, trials);
+  return { low: (advantage.low + 1) / 2, high: (advantage.high + 1) / 2 };
+}
+const three = (value: number): string =>
+  new Intl.NumberFormat('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(value);
+const span = (low: number, high: number): string => `[${three(low)}, ${three(high)}]`;
+
+async function runReduction(page: Page, trials: string): Promise<void> {
+  await page.locator('#reduction-trials').fill(trials);
+  await page.locator('#reduction-trials').blur();
   await page.locator('#reduction-run').click();
   await expect(page.locator('#reduction-status')).toContainText('Fresh reduction run', { timeout: 90_000 });
-  const a = Number(await page.locator('#reduction-a').textContent());
-  const b = Number(await page.locator('#reduction-b').textContent());
-  const expected = Number(await page.locator('#reduction-expected').textContent());
-  const tolerance = Number((await page.locator('#reduction-tolerance').textContent())?.replace('±', '').trim());
-  expect(expected).toBeCloseTo(a / 2, 2);
-  expect(Math.abs(b - expected)).toBeLessThanOrEqual(tolerance + 0.002);
+}
+
+test('DDH wrapper reports the stated factor within its displayed interval', async ({ page }) => {
+  await openTab(page, 'DDH reduction');
+  await runReduction(page, '200');
+  // Recompute every signed estimate and interval from the displayed counts.
+  const aCount = ((await page.locator('#reduction-a-count').textContent()) ?? '').match(/^(\d+) of (\d+) guesses right$/);
+  const bCount = ((await page.locator('#reduction-b-count').textContent()) ?? '')
+    .match(/^said DDH on (\d+) of (\d+) DH tuples and (\d+) of (\d+) random tuples$/);
+  expect(aCount, 'A row does not state its wins and trials').not.toBeNull();
+  expect(bCount, 'B row does not state its per-world counts').not.toBeNull();
+  const [wins, trials] = [Number(aCount![1]), Number(aCount![2])];
+  const [onDh, dhTuples, onRandom, randomTuples] = [1, 2, 3, 4].map((index) => Number(bCount![index]));
+  expect([trials, dhTuples, randomTuples]).toEqual([200, 100, 100]);
+
+  const aBounds = wilsonAdvantage(wins, trials);
+  const dhRate = wilsonRate(onDh!, dhTuples!);
+  const randomRate = wilsonRate(onRandom!, randomTuples!);
+  const a = 2 * (wins / trials) - 1;
+  const [aLow, aHigh] = [aBounds.low, aBounds.high];
+  const b = onDh! / dhTuples! - onRandom! / randomTuples!;
+  const [bLow, bHigh] = [dhRate.low - randomRate.high, dhRate.high - randomRate.low];
+  const [gapLow, gapHigh] = [bLow - aHigh / 2, bHigh - aLow / 2];
+
+  await expect(page.locator('#reduction-a')).toHaveText(three(a));
+  await expect(page.locator('#reduction-a-row')).toHaveText(three(a));
+  await expect(page.locator('#reduction-a-interval')).toHaveText(span(aLow, aHigh));
+  await expect(page.locator('#reduction-b')).toHaveText(three(b));
+  await expect(page.locator('#reduction-b-row')).toHaveText(three(b));
+  await expect(page.locator('#reduction-b-interval')).toHaveText(span(bLow, bHigh));
+  await expect(page.locator('#reduction-expected')).toHaveText(three(a / 2));
+  await expect(page.locator('#reduction-expected-interval')).toHaveText(span(aLow / 2, aHigh / 2));
+  await expect(page.locator('#reduction-gap')).toHaveText(three(b - a / 2));
+  await expect(page.locator('#reduction-gap-interval')).toHaveText(span(gapLow, gapHigh));
+  // The identity holds for the true values, so the cautious gap interval contains 0.
+  expect(gapLow, 'the gap interval should contain 0').toBeLessThanOrEqual(0);
+  expect(gapHigh, 'the gap interval should contain 0').toBeGreaterThanOrEqual(0);
+});
+
+test('DDH null control is labelled, and a run too small to tell gets no verdict', async ({ page }) => {
+  await openTab(page, 'DDH reduction');
+  await expect(page.locator('#reduction-adversary')).toHaveValue('random');
+  await expect(page.locator('#reduction-adversary option[value="random"]')).toHaveText('Random guess (null control)');
+  await expect(page.locator('#reduction-null-note')).toBeVisible();
+  await expect(page.locator('#reduction-null-note')).toContainText('its true edge is 0');
+  await runReduction(page, '200');
+  // 200 trials leave the gap interval about ±0.26 wide: never a pass, and too
+  // small to tell unless the interval happens to leave out 0.
+  const gap = ((await page.locator('#reduction-gap-interval').textContent()) ?? '').match(/^\[(-?[\d.]+), (-?[\d.]+)\]$/);
+  expect(gap, 'the gap interval is not rendered as [low, high]').not.toBeNull();
+  const [low, high] = [Number(gap![1]), Number(gap![2])];
+  expect((high - low) / 2).toBeGreaterThan(0.1);
+  const verdict = page.locator('#reduction-verdict');
+  await expect(verdict).not.toHaveAttribute('data-tone', 'pass');
+  await expect(verdict).not.toContainText('AGREES');
+  if (low <= 0 && high >= 0) {
+    await expect(verdict).toHaveAttribute('data-tone', 'neutral');
+    await expect(verdict).toContainText('THIS RUN IS TOO SMALL TO TELL');
+    await expect(verdict).toContainText(/Try about [\d,]+ trials or more\./);
+  }
+  await expect(verdict).toContainText('Null control');
+
+  // The re-encrypting adversary is not the null control, and is not labelled as one.
+  await page.locator('#reduction-adversary').selectOption('reencrypt');
+  await expect(page.locator('#reduction-null-note')).toBeHidden();
+  await runReduction(page, '200');
+  await expect(verdict).not.toContainText('Null control');
+  await expect(verdict).not.toHaveAttribute('data-tone', 'pass');
 });
 
 test('adjacent AES hybrids and executable oracle boundaries are independently checkable', async ({ page }) => {

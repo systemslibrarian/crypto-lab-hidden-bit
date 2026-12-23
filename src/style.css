@@ -140,6 +140,40 @@ body {
 
 .plain-intro > p { margin: 0; color: var(--text-dim); font-size: 1rem; line-height: 1.7; }
 
+/* A compact recommended path for newcomers, between the idea and the exhibits. */
+.beginner-route {
+  display: grid;
+  grid-template-columns: minmax(10rem, .5fr) minmax(0, 2fr);
+  gap: .5rem 1.5rem;
+  align-items: start;
+  margin: 0 0 1.25rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background-color: var(--bg-raised);
+}
+.beginner-route h2 { margin: 0; font-family: var(--display); font-size: 1.2rem; line-height: 1.2; }
+.route-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.route-steps li { min-width: 0; padding-left: .6rem; border-left: 2px solid var(--accent); color: var(--text-dim); font-size: .7rem; line-height: 1.5; }
+.route-steps a { font-weight: 600; }
+.route-steps li > span { display: block; margin-top: .15rem; }
+.route-note { grid-column: 2; margin: 0; color: var(--text-muted); font-size: .68rem; line-height: 1.5; }
+
+/* "Advanced" marks the exhibits to try after the beginner path. */
+.level-tag {
+  display: inline-block;
+  margin-left: .4rem;
+  padding: 0 .3rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: .58rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  vertical-align: .1em;
+}
+
 .kat-strip {
   display: flex;
   gap: .85rem;
@@ -168,6 +202,7 @@ body {
   margin: 0 -1px;
   background-color: color-mix(in srgb, var(--bg) 94%, transparent);
   backdrop-filter: blur(10px);
+  scroll-margin-top: 64px;
 }
 .tab-list {
   display: grid;
@@ -197,6 +232,7 @@ body {
   .tab-btn { min-width: 142px; padding: .7rem .8rem; }
 }
 .tab-btn span { display: block; margin-bottom: .2rem; color: var(--text-muted); font-size: .62rem; }
+.tab-btn .level-tag { display: inline-block; margin: 0 0 0 .35rem; font-size: .56rem; }
 .tab-btn:hover { background-color: var(--surface-2); color: var(--text); }
 .tab-btn[aria-selected='true'] { border-bottom-color: var(--accent); background-color: var(--surface); color: var(--text); }
 .tab-btn[aria-selected='true'] span { color: var(--accent-hover); }
@@ -229,6 +265,8 @@ body {
 .experiment-header h2 { margin: .15rem 0 .4rem; font-family: var(--display); font-size: 1.65rem; line-height: 1.1; }
 .experiment-header p { max-width: 70ch; margin: 0; color: var(--text-dim); font-size: .85rem; line-height: 1.55; }
 .experiment-number { flex: 0 0 auto; color: var(--accent-hover); font-size: .75rem; font-weight: 600; letter-spacing: .12em; }
+/* Under the exhibit number, so the heading beside it keeps its width on a phone. */
+.experiment-number .level-tag { display: block; width: max-content; margin: .35rem 0 0 auto; }
 
 .control-deck {
   display: grid;
@@ -497,6 +535,13 @@ td { color: var(--text-dim); }
 .reduction-node h3 { margin: .35rem 0; font-family: var(--display); font-size: 1.1rem; }
 .reduction-node p { margin: 0; color: var(--text-dim); font-size: .68rem; line-height: 1.5; }
 .pipeline-arrow { display: grid; place-items: center; color: var(--border-strong); font-size: 1.3rem; }
+.reduction-compare { margin-top: 1rem; }
+.reduction-compare .table-scroll { margin-top: .75rem; }
+.reduction-table th, .reduction-table td { padding: .45rem .6rem; font-variant-numeric: tabular-nums; }
+.reduction-table tbody th { font-weight: 600; }
+.reduction-table tbody th small { display: block; margin-top: .15rem; color: var(--text-muted); font-size: .6rem; font-weight: 400; }
+.reduction-table td { color: var(--text); white-space: nowrap; }
+.null-note { padding-left: .6rem; border-left: 2px solid var(--warning); }
 
 .guard-rails { margin-top: 1rem; border-top: 1px solid var(--border); }
 .guard-rails summary,
@@ -528,6 +573,7 @@ td { color: var(--text-dim); }
 .scripture-footer p { margin: .4rem 0; font-size: .68rem; line-height: 1.55; }
 
 @media (max-width: 900px) {
+  .route-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .control-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .game-stage { grid-template-columns: minmax(0, 1fr) 70px minmax(0, 1fr); }
   .metrics-grid { grid-template-columns: 1fr; }
@@ -544,10 +590,13 @@ td { color: var(--text-dim); }
   .cl-hero-why { flex-basis: auto; width: 100%; }
   .plain-intro,
   .scope-heading { grid-template-columns: 1fr; gap: .7rem; }
+  .beginner-route { grid-template-columns: 1fr; }
+  .route-note { grid-column: 1; }
   .scope-heading .section-index,
   .scope-heading h2,
   .scope-heading > p:last-child { grid-column: 1; grid-row: auto; }
-  .exhibit-nav { top: 62px; }
+  .exhibit-nav { top: 62px; scroll-margin-top: 62px; }
+  .route-steps { grid-template-columns: 1fr; }
   .tab-list { grid-template-columns: repeat(9, minmax(142px, 1fr)); }
   .experiment-panel { min-height: 640px; padding: 1rem; }
   .control-deck { grid-template-columns: 1fr; }

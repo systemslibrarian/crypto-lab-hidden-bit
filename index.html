@@ -133,6 +133,20 @@
         </p>
       </section>
 
+      <nav class="beginner-route" aria-labelledby="route-title">
+        <div>
+          <p class="section-index">NEW HERE?</p>
+          <h2 id="route-title">A beginner’s path</h2>
+        </div>
+        <ol class="route-steps">
+          <li><a href="#panel-cpa" data-route-tab="tab-cpa">01 Hidden-bit game</a><span>Learn the game: a hidden bit, a guess, and the advantage.</span></li>
+          <li><a href="#panel-cca" data-route-tab="tab-cca">02 CCA2 oracle</a><span>Change a ciphertext, then ask the oracle to decrypt it.</span></li>
+          <li><a href="#panel-forgery" data-route-tab="tab-forgery">03 Signature oracle</a><span>Ask for signatures, then try to make a new one.</span></li>
+          <li><a href="#challenge" data-route-tab="tab-student" data-route-exercise="prf-xor-key">Challenge H1</a> and <a href="#challenge" data-route-tab="tab-student" data-route-exercise="prf-feistel-2">Challenge H4</a><span>Write your own attack in Python and measure it.</span></li>
+        </ol>
+        <p class="route-note">Exhibits 05, 07 and 08 are marked Advanced. They cover the DDH reduction, hybrid proofs, Goldreich–Levin and target collisions. Try them after this path.</p>
+      </nav>
+
       <section id="kat-strip" class="kat-strip" data-verdict="kat" role="status" aria-live="polite" aria-label="Known-answer test status">
         <span class="kat-mark" aria-hidden="true"><i data-lucide="loader-circle"></i></span>
         <div>
@@ -156,16 +170,16 @@
             <span>04</span> PRP / PRF
           </button>
           <button class="tab-btn" role="tab" id="tab-reduction" aria-selected="false" aria-controls="panel-reduction" data-panel="reduction" tabindex="-1">
-            <span>05</span> DDH reduction
+            <span>05 <span class="level-tag">Advanced</span></span> DDH reduction
           </button>
           <button class="tab-btn" role="tab" id="tab-multi-key" aria-selected="false" aria-controls="panel-multi-key" data-panel="multi-key" tabindex="-1">
             <span>06</span> Multi-key toy
           </button>
           <button class="tab-btn" role="tab" id="tab-hybrid-proof" aria-selected="false" aria-controls="panel-hybrid-proof" data-panel="hybrid-proof" tabindex="-1">
-            <span>07</span> Hybrid proof
+            <span>07 <span class="level-tag">Advanced</span></span> Hybrid proof
           </button>
           <button class="tab-btn" role="tab" id="tab-tcr" aria-selected="false" aria-controls="panel-tcr" data-panel="tcr" tabindex="-1">
-            <span>08</span> Target collisions
+            <span>08 <span class="level-tag">Advanced</span></span> Target collisions
           </button>
           <button class="tab-btn" role="tab" id="tab-student" aria-selected="false" aria-controls="challenge" data-panel="student" tabindex="-1">
             <span>09</span> Challenge

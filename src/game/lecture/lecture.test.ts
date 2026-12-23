@@ -131,6 +131,16 @@ describe('starters lose', () => {
   it('the list includes H6', () => {
     expect(LECTURE_DEFINITIONS.map((entry) => entry.ref)).toContain('H6');
   });
+
+  it('the menu runs H1 to H15 in number order, each topic group in one unbroken run', () => {
+    const exercises = lectureExercises();
+    expect(LECTURE_DEFINITIONS.map((entry) => entry.ref)).toEqual(Array.from({ length: 15 }, (_, index) => `H${index + 1}`));
+    expect(exercises.map((exercise) => exercise.id)).toEqual(LECTURE_DEFINITIONS.map((entry) => entry.id));
+    // The workspace makes one menu section per group label, in order of first
+    // appearance: a label that came back later would pull its exercises up.
+    const runs = exercises.map((exercise) => exercise.group).filter((group, index, all) => index === 0 || group !== all[index - 1]);
+    expect(new Set(runs).size, `groups are split: ${runs.join(' | ')}`).toBe(runs.length);
+  });
 });
 
 describe('H6: FF1 on six digits', () => {

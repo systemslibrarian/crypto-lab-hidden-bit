@@ -67,7 +67,7 @@ export function initTcr(): void {
         <h2>The same family, two orders of play</h2>
         <p>A keyed family H<sub>s</sub>(x) = h(x ⊕ s) is played as two different games. Target-first, the adversary commits x before the key exists; key-first, it sees s and then picks both inputs. The machines enforce each order and record every accepted or refused move that the selected strategy actually attempts.</p>
       </div>
-      <span class="experiment-number">EXHIBIT 08</span>
+      <span class="experiment-number">EXHIBIT 08 <span class="level-tag">Advanced</span></span>
     </div>
 
     <section class="proof-act" aria-labelledby="tcr-order-title">

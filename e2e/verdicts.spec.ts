@@ -767,19 +767,30 @@ test('switching verdict follows the measured rows', async ({ page }) => {
 test('reduction verdict follows the measured factor', async ({ page }) => {
   // marker: reduction
   await openTab(page, 'DDH reduction');
-  await setNumber(page, '#reduction-trials', '200');
-  await page.locator('#reduction-run').click();
-  await expect(page.locator('#reduction-status')).toContainText('Fresh reduction run', { timeout: 90_000 });
-
-  const b = Number(await page.locator('#reduction-b').getAttribute('data-value'));
-  const expected = Number(await page.locator('#reduction-expected').textContent());
-  const tolerance = Number((await page.locator('#reduction-tolerance').textContent())?.replace('±', '').trim());
-  const holds = Math.abs(b - expected) <= tolerance;
-
-  await expectVerdict(page, 'reduction', {
-    text: holds ? 'PRESERVES THE EXPECTED FACTOR' : 'RELATION OUTSIDE THE DISPLAYED INTERVAL',
-    state: holds ? 'pass' : 'alarm',
-  });
+  // Two runs of the null control. Wilson intervals are widest at a rate of one
+  // half, so the gap interval reaches about ±0.26 at 200 trials, always too
+  // wide for a verdict, and at most about ±0.084 at 2,000, always narrow
+  // enough. The expected verdict is recomputed from the displayed gap interval.
+  for (const trials of [200, 2_000]) {
+    await setNumber(page, '#reduction-trials', String(trials));
+    await page.locator('#reduction-run').click();
+    await expect(page.locator('#reduction-status')).toContainText(
+      new RegExp(`Fresh reduction run: ${trials.toLocaleString('en-US').replace(',', ',?')} IND-CPA`),
+      { timeout: 110_000 },
+    );
+    const gap = (await page.locator('#reduction-gap-interval').textContent()) ?? '';
+    const match = gap.match(/^\[(-?[\d.]+), (-?[\d.]+)\]$/);
+    expect(match, `the gap interval is not rendered as [low, high]: ${gap}`).not.toBeNull();
+    const low = Number(match![1]);
+    const high = Number(match![2]);
+    const expected = low > 0 || high < 0
+      ? { text: 'RELATION OUTSIDE THE DISPLAYED INTERVAL', state: 'alarm' }
+      : (high - low) / 2 > 0.1
+        ? { text: 'THIS RUN IS TOO SMALL TO TELL', state: 'neutral' }
+        : { text: 'B AGREES WITH A / 2 IN THIS RUN', state: 'pass' };
+    await expectVerdict(page, 'reduction', expected);
+    await expect(page.locator('#reduction-verdict')).toContainText('Null control');
+  }
 });
 
 // ── per-claim assertions: each one is the kill for its own mutation ─────────
@@ -1085,8 +1096,8 @@ test('the reduction A claim renders one measurement two ways', async ({ page }) 
   await expect(page.locator('#reduction-status')).toContainText('Fresh reduction run', { timeout: 90_000 });
 
   const a = await readClaim(page, 'reduction-a');
-  expect(Number(a.value), "A's advantage is an absolute value in [0, 1]").toBeGreaterThanOrEqual(0);
-  expect(Number(a.value), "A's advantage is an absolute value in [0, 1]").toBeLessThanOrEqual(1);
+  expect(Number(a.value), "A's advantage is a signed estimate in [-1, 1]").toBeGreaterThanOrEqual(-1);
+  expect(Number(a.value), "A's advantage is a signed estimate in [-1, 1]").toBeLessThanOrEqual(1);
   expect(a.text, 'the readable A advantage and the machine-readable one disagree').toBe(
     formatted(Number(a.value)),
   );
@@ -1100,8 +1111,8 @@ test('the reduction B claim renders one measurement two ways', async ({ page }) 
   await expect(page.locator('#reduction-status')).toContainText('Fresh reduction run', { timeout: 90_000 });
 
   const b = await readClaim(page, 'reduction-b');
-  expect(Number(b.value), "B's advantage is an absolute value in [0, 1]").toBeGreaterThanOrEqual(0);
-  expect(Number(b.value), "B's advantage is an absolute value in [0, 1]").toBeLessThanOrEqual(1);
+  expect(Number(b.value), "B's advantage is a signed estimate in [-1, 1]").toBeGreaterThanOrEqual(-1);
+  expect(Number(b.value), "B's advantage is a signed estimate in [-1, 1]").toBeLessThanOrEqual(1);
   expect(b.text, 'the readable B advantage and the machine-readable one disagree').toBe(
     formatted(Number(b.value)),
   );
@@ -1122,9 +1133,13 @@ test('the reduction relation claim is half the measured A advantage', async ({ p
   expect(claimField(relation, 'A / 2'), 'the displayed factor is not half the displayed A advantage').toBe(
     formatted(Number(a.value) / 2),
   );
-  const tolerance = claimField(relation, 'Displayed tolerance');
-  expect(tolerance, 'the tolerance is not rendered as a ± width').toMatch(/^± [\d.]+$/);
-  expect(Number(tolerance.replace('±', '').trim()), 'a tolerance must be a non-negative width').toBeGreaterThanOrEqual(0);
+  // The gap row carries the signed comparison: its label, its estimate, then its interval.
+  const gapAt = relation.leaves.indexOf('Gap B − A / 2');
+  expect(gapAt, `the relation claim has no gap row; leaves were ${JSON.stringify(relation.leaves)}`).toBeGreaterThanOrEqual(0);
+  const gapInterval = relation.leaves[gapAt + 2] ?? '';
+  const bounds = gapInterval.match(/^\[(-?[\d.]+), (-?[\d.]+)\]$/);
+  expect(bounds, `the gap interval is not rendered as [low, high]: ${gapInterval}`).not.toBeNull();
+  expect(Number(bounds![1]), 'a gap interval runs from low to high').toBeLessThanOrEqual(Number(bounds![2]));
 });
 
 test('multi-key budget claim matches the independent Q epsilon ceiling', async ({ page }) => {

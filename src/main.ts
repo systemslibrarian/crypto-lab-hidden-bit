@@ -68,6 +68,33 @@ function initTabs(): void {
   activateFromHash();
 }
 
+/**
+ * The beginner path links to exhibits. A link opens its tab through the tab's
+ * own click handler, so the URL hash and the selected tab stay in step, then
+ * brings the exhibit strip into view and focuses the tab. A Challenge link also
+ * selects its exercise, unless a run is in progress. Without this script each
+ * link still works as a plain #panel or #challenge anchor.
+ */
+function initBeginnerRoute(): void {
+  const route = document.querySelector<HTMLElement>('.beginner-route');
+  if (!route) return;
+  route.addEventListener('click', (event) => {
+    const link = (event.target as Element | null)?.closest<HTMLAnchorElement>('a[data-route-tab]');
+    const tab = link ? document.getElementById(link.dataset.routeTab ?? '') : null;
+    if (!link || !(tab instanceof HTMLButtonElement)) return;
+    event.preventDefault();
+    const exercise = link.dataset.routeExercise;
+    const select = document.querySelector<HTMLSelectElement>('#student-exercise');
+    if (exercise && select && !select.disabled && select.value !== exercise) {
+      select.value = exercise;
+      select.dispatchEvent(new Event('change'));
+    }
+    tab.click();
+    document.querySelector<HTMLElement>('.exhibit-nav')?.scrollIntoView({ block: 'start' });
+    tab.focus({ preventScroll: true });
+  });
+}
+
 function renderKatStatus(): void {
   const strip = query<HTMLElement>('#kat-strip');
   const summary = query<HTMLElement>('#kat-summary');
@@ -80,6 +107,7 @@ function renderKatStatus(): void {
 }
 
 initTabs();
+initBeginnerRoute();
 renderKatStatus();
 hydrateIcons();
 void initCpa();

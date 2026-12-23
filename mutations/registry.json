@@ -355,21 +355,25 @@
       "why": "Severs the sampler verdict from the measured rows, so the banner cries SAMPLER CHECK FAILED while every displayed row sits inside bound + tolerance."
     },
     {
-      "id": "reduction-relation-pinned",
+      "id": "reduction-verdict-ignores-width",
       "marker": "reduction",
       "family": "verdict",
       "asserts": [
         {
-          "text": "PRESERVES THE EXPECTED FACTOR",
+          "text": "THIS RUN IS TOO SMALL TO TELL",
+          "state": "neutral"
+        },
+        {
+          "text": "B AGREES WITH A / 2 IN THIS RUN",
           "state": "pass"
         }
       ],
       "file": "src/reduction/ddh.ts",
-      "find": "    relationHolds: Math.abs(bAdvantage - expectedB) <= relationTolerance,",
-      "replace": "    relationHolds: false,",
+      "find": "  if (halfWidth > maxHalfWidth) return 'too-small';",
+      "replace": "  if (halfWidth > maxHalfWidth * Number.POSITIVE_INFINITY) return 'too-small';",
       "spec": "e2e/verdicts.spec.ts",
       "grep": "reduction verdict follows the measured factor",
-      "why": "Severs the reduction verdict from the measured Adv(B) vs Adv(A)/2 comparison, so it reports RELATION OUTSIDE while the displayed numbers agree."
+      "why": "Severs the reduction verdict from the width of the displayed gap interval, so a 200-trial run whose interval is far too wide to separate a match from a mismatch is announced as agreeing with A / 2: the defect the December 2026 review found."
     },
     {
       "id": "coin-shows-the-complement",

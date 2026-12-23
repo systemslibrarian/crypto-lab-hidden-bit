@@ -32,8 +32,8 @@ test('the worksheet prints each DOI and closes with the further-reading list', a
     'doi:10.1137/0217022',
     'doi:10.1145/2976749.2978390',
     'doi:10.1109/SFCS.1997.646128',
-    'doi:10.1007/3-540-44987-6_32',
     'doi:10.1007/3-540-45708-9_21',
+    'doi:10.1007/3-540-44987-6_32',
   ]);
   expect(await reading.evaluate((section) => section.parentElement?.lastElementChild === section)).toBe(true);
   }

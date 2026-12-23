@@ -34,6 +34,7 @@ test('the menu opens on the lecture-note games, with the two toy exercises last 
   })));
   expect(groups.map((group) => group.label)).toEqual([
     'Lecture notes · PRF games', 'Lecture notes · encryption games', 'Lecture notes · collision games',
+    'Lecture notes · encryption games: Dual Counter Mode',
     'Real vs random strings (original exercises)', 'Warm-up · toy parameters',
   ]);
   expect(groups.at(-2)!.ids).toEqual(['aes-ecb']);
