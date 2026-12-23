@@ -4,7 +4,7 @@
 def adversary(oracle) -> int:
     # Real world: oracle.f(M) is the construction on the card. Random world: a random function.
     # You may call oracle.f at most 2 times. M must be exactly 16 bytes.
-    # Public and free: await oracle.pi(x), await oracle.piInverse(y).
+    # Public and free: oracle.pi(x), oracle.piInverse(y).
     # Helpers in scope: xor, blocks, concat, equal, complement, fill.
     M = bytes(16)  # choose your input(s)
     # Y = oracle.f(M)

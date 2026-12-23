@@ -4,8 +4,10 @@ Adapted from V. T. Hoang, CIS 5371 lecture notes (FSU).
 The exercises build on Mihir Bellare's public lecture notes and videos
 (UCSD CSE 207; <https://cseweb.ucsd.edu/~mihir/teaching.html>).
 
-The same fifteen games as the lab's **Challenge** panel (H1–H15), run on
-your own computer. Your program is the same in both places:
+The fifteen lecture-note games of the lab's **Challenge** panel (H1–H15),
+run on your own computer. (The panel's three original exercises, AES-ECB and
+the two warm-up toys, are on the page only.) Your program is the same in both
+places:
 
 ```python
 def adversary(oracle) -> int:
@@ -61,6 +63,28 @@ is multiplication by t in GF(2¹²⁸) modulo t¹²⁸ + t⁷ + t² + t + 1.
 The kit is generated from the lab's own sources; `src/python-kit.test.ts` fails
 if the starters, solutions or fixture vectors drift from what the page runs.
 
-The four existing collision exercises retain `def attack(oracle) -> dict[str, bytes]:`, returning exactly `x1` and `x2`. Synchronous oracle calls return real answers immediately to your Python code; the browser waits for its JavaScript oracle internally. Existing asynchronous `attack` programs remain supported with `await`. `hex("00ff")` parses hexadecimal text; `data.hex()` formats bytes.
+## Rules, as on the page
 
-The kit permanently invalidates a game after a refused oracle call, even if student code catches the error. Legacy asynchronous programs must await every oracle call. A file loaded by the CLI is captured once per run and executed in a fresh helper namespace for every game, resetting its globals and default arguments. Imported modules can remain cached; this is local code execution, not a browser sandbox. The independent adapter fixtures also check H4, both H7 worlds, H8 framing and H9 state across calls. The test suite uses the predefined acceptance plan in `../docs/statistical-acceptance.md`; errors in reference or control programs cannot count as passing tests.
+- Distinguishing games (H1–H9, H14, H15): write `def adversary(oracle) -> int:` and
+  return 1 for real or 0 for random. In H7 (left-or-right), return 1 if M1 was
+  encrypted and 0 if M0 was. `True` and `False` count as 1 and 0.
+- Collision games (H10–H13): write `def attack(oracle) -> dict[str, bytes]:` and
+  return `{"x1": x1, "x2": x2}` with two different inputs.
+- Call the oracle directly: `y = oracle.f(m)`. (An `async def` program also works;
+  then write `y = await oracle.f(m)`.)
+- Each card's budget holds here too. H6 allows 2,000 inputs in total, in at most
+  1,000 calls: one call can carry a list, `oracle.f([x1, x2, ...])`.
+- Values travel as on the page: a tuple is sent as a list, and a whole number
+  written as `3.0` is sent as `3`. Numbers larger than 2^53 - 1 cannot be sent;
+  send bytes instead.
+- Your program runs in a separate Python process. It gets an `oracle` with the
+  game's methods and nothing else; the key and the hidden bit stay in the
+  `run_game.py` process. Each game may take at most 4 seconds of your program's time.
+- The first broken rule (an over-budget call, a wrong input, a wrong answer, an
+  error in your code) ends the game and the whole run, even if your program
+  catches the error. Such a game is never counted as a win or a loss.
+- Every game runs your file again from the start, with fresh variables.
+- `hex("00ff")` turns hexadecimal text into bytes; `data.hex()` does the reverse.
+
+The tests use the fixed sample sizes and limits in `../docs/statistical-acceptance.md`.
+The fixtures also check H4, both H7 worlds, the H8 layout and the H9 chain across calls.

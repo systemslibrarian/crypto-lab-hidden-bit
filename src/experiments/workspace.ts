@@ -70,9 +70,9 @@ const LANGUAGE_LABEL: Readonly<Record<StudentLanguage, string>> = { python: 'Pyt
 const PYTHON_REFERENCE = `<details id="student-python-reference" class="guard-rails student-python-reference" data-language="python">
   <summary>Python quick reference for the oracle</summary>
   <ul>
-    <li>Follow the starter's entry point and return annotation: <code>adversary</code> returns a bit, <code>forge</code> returns the stated forgery, <code>recover</code> returns bytes, <code>predict</code> returns the stated answer, and <code>build_input()</code> returns serialized bytes. Existing collision exercises retain <code>attack</code> returning two named byte strings.</li>
-    <li>Synchronous functions receive the actual answer: <code>c = oracle.encrypt(m)</code>. Two arguments: <code>oracle.lr(m0, m1)</code>. Existing <code>async def attack</code> programs remain supported and must await their oracle calls.</li>
-    <li>Return shapes: a guess <code>return 1</code> or <code>return 0</code> with the selected game's bit meanings; a normal <code>forge</code> returns <code>return m, t</code>; a ciphertext forgery may use <code>return {'ciphertext': c}</code>; a legacy collision uses <code>return {'x1': a, 'x2': b}</code>. Recovery and construction use the exact byte format on the card.</li>
+    <li>Follow the starter's entry point and return annotation: <code>adversary</code> returns a bit, <code>forge</code> returns the stated forgery, <code>recover</code> returns bytes, <code>predict</code> returns the stated answer, and <code>build_input()</code> returns serialized bytes. Collision exercises use <code>attack</code>, which returns two named byte strings.</li>
+    <li>Synchronous functions receive the actual answer: <code>c = oracle.encrypt(m)</code>. Two arguments: <code>oracle.lr(m0, m1)</code>. An <code>async def</code> program also works, but it must <code>await</code> every oracle call.</li>
+    <li>Return shapes: a guess <code>return 1</code> or <code>return 0</code> with the selected game's bit meanings; a normal <code>forge</code> returns <code>return m, t</code>; a ciphertext forgery may use <code>return {'ciphertext': c}</code>; a collision uses <code>return {'x1': a, 'x2': b}</code>. Recovery and construction use the exact byte format on the card.</li>
     <li>Bytes: <code>bytes(16)</code> is sixteen zero bytes and <code>fill(16, 0xff)</code> repeats 0xff sixteen times; <code>hex('00ff')</code> (or <code>bytes.fromhex('00ff')</code>) and <code>c.hex()</code> convert hex, <code>c[16:32]</code> slices, <code>a + b</code> joins.</li>
     <li>Helpers: <code>xor(a, b)</code>, <code>blocks(c)</code> (split into blocks), <code>concat(a, b)</code>, <code>equal(a, b)</code>, <code>complement(a)</code>, <code>fill(n, v)</code>.</li>
     <li>Compare bytes with <code>==</code>, never <code>is</code>. Integers: <code>int.from_bytes(b, 'big')</code> and <code>x.to_bytes(16, 'big')</code>.</li>
@@ -360,7 +360,7 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
     const kind = metricKind(exercise.metric);
     query<HTMLElement>('.challenge-kind', panel).textContent = kind;
     query<HTMLElement>('.challenge-goal', panel).textContent = exercise.metric.kind === 'collision'
-      ? 'Build two different inputs with the same output under the specified public compression function.'
+      ? 'Build two different inputs that give the same output under the stated public function.'
       : options.goal;
     const worlds = panel.querySelector<HTMLElement>('.student-worlds');
     if (worlds) worlds.hidden = !distinguishing;

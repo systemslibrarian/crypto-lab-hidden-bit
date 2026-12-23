@@ -5,7 +5,9 @@
 #
 # DES has the complementation property DES_{x̄}(v̄) = complement(DES_x(v)). In Davies–Meyer,
 # h(x̄ ‖ v̄) = DES_{x̄}(v̄) ⊕ v̄ = complement(DES_x(v)) ⊕ complement(v) = DES_x(v) ⊕ v = h(x ‖
-# v). Any input and its bitwise complement collide.
+# v). Any input and its bitwise complement collide. A second, simpler collision also exists:
+# DES ignores the lowest bit of each key byte (the parity bits), so changing only those bits
+# of x gives the same h. The game counts both, because both are collisions.
 #
 # Stated value: Success probability 1.
 

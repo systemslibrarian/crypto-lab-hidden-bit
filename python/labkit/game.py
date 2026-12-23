@@ -1,14 +1,15 @@
 """The game harness, mirroring the browser lab's (src/experiments/game-kit.ts).
 
 A game holds the secret key and the hidden bit. Your program receives only an
-`oracle` object whose methods are awaitable and counted against the budget,
-exactly as in the browser. `run_trials` plays many independent games and
+`oracle` object with the game's methods, counted against the budget, exactly
+as in the browser (an `async def` program awaits them). `run_trials` plays many independent games and
 reports the same statistics the page shows: success rate, normalized
 advantage 2p - 1 for distinguishing games, and a Wilson 95% interval.
 """
 
 import asyncio
 import inspect
+import json
 import math
 
 Z_95 = 1.959963984540054
@@ -38,37 +39,94 @@ class Method:
         self.run, self.counted, self.cost = run, counted, cost
 
 
-class Oracle:
-    """Your program's view of one game: named async methods and nothing else."""
+# --- values as the page sends them ----------------------------------------------
+# The page turns every argument and answer into JSON before the game sees it
+# (python/run_game.py does the same between its two processes). JavaScript has
+# one number type, so 3.0 arrives as 3; tuples arrive as lists; bytes, bytearray
+# and memoryview arrive as bytes.
 
-    def __init__(self, game):
-        object.__setattr__(self, "_game", game)
+SAFE_INT = 2**53 - 1
+BYTES_TAG = "__bytes__"
+REQUEST_LIMIT = 1024  # the page's Python runner stops a game at its 1,025th oracle call
 
-    def __getattr__(self, name):
-        game = object.__getattribute__(self, "_game")
-        if name not in game.methods:
-            raise AttributeError(f"The oracle has no method {name!r}. This game offers: {', '.join(game.methods)}.")
 
+def encode(value, depth=0):
+    """Python value -> JSON-safe tree, with the page's rules and messages."""
+    if depth > 8:
+        raise GameError("Your result is nested too deeply (more than 8 levels).")
+    if value is None or isinstance(value, (bool, str)):
+        return value
+    if isinstance(value, int):
+        if abs(value) > SAFE_INT:
+            raise GameError(f"The number {value} is too large to send; send bytes instead, e.g. value.to_bytes(16, 'big').")
+        return int(value)
+    if isinstance(value, float):
+        if value != value or value in (float("inf"), float("-inf")):
+            raise GameError("Numbers sent to the lab must be finite.")
+        return float(value)
+    if isinstance(value, (bytes, bytearray, memoryview)):
+        return {BYTES_TAG: bytes(value).hex()}
+    if isinstance(value, (list, tuple)):
+        return [encode(item, depth + 1) for item in value]
+    if isinstance(value, dict):
+        out = {}
+        for key, item in value.items():
+            if not isinstance(key, str) or key == BYTES_TAG:
+                raise GameError(f"Dictionary keys must be plain strings, such as 'message' and 'tag'; got {key!r}.")
+            out[str(key)] = encode(item, depth + 1)
+        return out
+    if inspect.isawaitable(value):
+        if inspect.iscoroutine(value):
+            value.close()
+        raise GameError("You passed or returned a coroutine. Oracle calls must be awaited: y = await oracle.f(m).")
+    raise GameError(f"The lab cannot send a value of type {type(value).__name__}. Use bytes, int, str, list or dict.")
+
+
+def decode(value):
+    """JSON tree -> the plain Python value the game receives (JavaScript number rules)."""
+    if isinstance(value, list):
+        return [decode(item) for item in value]
+    if isinstance(value, dict):
+        if set(value) == {BYTES_TAG} and isinstance(value[BYTES_TAG], str):
+            return bytes.fromhex(value[BYTES_TAG])
+        return {key: decode(item) for key, item in value.items()}
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    return value
+
+
+def as_sent(value):
+    """The value a game receives after the page's JSON trip: plain types only."""
+    return decode(json.loads(json.dumps(encode(value))))
+
+
+def open_oracle(game, asynchronous=False):
+    """The oracle a program receives in this process: the game's method names and nothing else.
+
+    No attribute of the oracle names the game, and arguments are copied as the
+    page sends them. The first refused call ends the game, even if the program
+    catches the error. run_game.py goes further: it runs your program in a
+    separate Python process, so the game is not in your program's memory at all.
+    """
+    names = tuple(game.methods)
+
+    def make(name):
         def call(*args):
             argument = args[0] if len(args) == 1 else list(args)
-            return game.awaitable_call(name, argument)
+            return game.awaitable_call(name, argument) if asynchronous else game.call(name, argument)
+        call.__name__ = name
+        return staticmethod(call)
 
-        return call
+    def missing(self, name):
+        raise AttributeError(f"The oracle has no method {name!r}. This game offers: {', '.join(names)}.")
 
-    def __setattr__(self, name, value):
+    def read_only(self, name, value):
         raise AttributeError("The oracle is read-only.")
 
-
-class SyncOracle(Oracle):
-    """Synchronous view over exactly the same counted game methods."""
-
-    def __getattr__(self, name):
-        game = object.__getattribute__(self, "_game")
-        if name not in game.methods:
-            raise AttributeError(f"The oracle has no method {name!r}.")
-        def call(*args):
-            return game.call(name, args[0] if len(args) == 1 else list(args))
-        return call
+    members = {name: make(name) for name in names}
+    members.update(__slots__=(), __getattr__=missing, __setattr__=read_only,
+                   __dir__=lambda self: list(names), __repr__=lambda self: f"<oracle: {', '.join(names)}>")
+    return type("Oracle", (), members)()
 
 
 class Game:
@@ -79,7 +137,7 @@ class Game:
         self.log = []
         self.failed = self.closed = False
         self.pending = set()
-        self.oracle = Oracle(self)
+        self.requests = 0
 
     def _assert_open(self):
         if self.closed or self.failed:
@@ -101,6 +159,10 @@ class Game:
     def call(self, name, argument):
         self._assert_open()
         try:
+            self.requests += 1
+            if self.requests > REQUEST_LIMIT:
+                raise GameError("The Python runner sent an invalid oracle request.")
+            argument = as_sent(argument)
             method = self.methods[name]
             if method.counted:
                 self.counted += method.cost(argument) if method.cost else 1
@@ -125,6 +187,13 @@ class Game:
             if self.pending:
                 self.failed = True
                 raise GameError("Await every oracle call before returning your answer.")
+            if self.parse is not read_guess:
+                # Structured answers make the page's JSON trip; a guess is checked as returned.
+                try:
+                    raw = as_sent(raw)
+                except GameError:
+                    self.failed = True
+                    raise
             self.closed = True
             return self.judge(self.parse(raw), self.log)
         finally:
@@ -181,11 +250,16 @@ def wilson(wins, trials):
 def play(make_game, attack):
     """One independent game. Returns the outcome dict (won, ...)."""
     game = make_game()
+    if hasattr(attack, "play_game"):  # run_game.py's separate-process runner
+        return attack.play_game(game)
     if isinstance(attack, ProgramSource):
         attack = attack.instantiate()
-    result = attack(game.oracle if inspect.iscoroutinefunction(attack) else SyncOracle(game))
-    if inspect.isawaitable(result):
-        result = asyncio.run(result) if not _in_loop() else result
+    try:
+        result = attack(open_oracle(game, inspect.iscoroutinefunction(attack)))
+        if inspect.isawaitable(result):
+            result = asyncio.run(result) if not _in_loop() else result
+    except (SystemExit, KeyboardInterrupt):
+        raise GameError("Your program called exit() or was interrupted. Return an answer instead.") from None
     return game.finish(result)
 
 

@@ -351,6 +351,54 @@
           "replace": "        if not failures:\n            raise failures[0]"
         }
       ]
+    },
+    {
+      "id": "ff1-random-world-skips-cipher",
+      "description": "H6: compute FF1 only in the real world, so a timed batch tells the worlds apart.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/lecture/ff1-equal-work.test.ts",
+        "title": "a batch of 2,000 equal inputs costs the same FF1 work in both worlds"
+      },
+      "patches": [
+        {
+          "file": "src/game/lecture/exercises.ts",
+          "find": "            const fromCipher = real(x);\n            const fromTable = random(x);\n            return bit === 1 ? fromCipher : fromTable;",
+          "replace": "            return bit === 1 ? real(x) : random(x);"
+        }
+      ]
+    },
+    {
+      "id": "ff1-answer-ignores-bit",
+      "description": "H6: answer from FF1 in both worlds.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/lecture/ff1-equal-work.test.ts",
+        "title": "the answer still comes from the world of the hidden bit"
+      },
+      "patches": [
+        {
+          "file": "src/game/lecture/exercises.ts",
+          "find": "            return bit === 1 ? fromCipher : fromTable;",
+          "replace": "            return bit === 1 ? fromCipher : fromCipher + 0 * fromTable;"
+        }
+      ]
+    },
+    {
+      "id": "ff1-call-limit-doubled",
+      "description": "H6: allow 2,000 calls, past the shared runner's 1,024, so the student sees the runner's unclear message.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/game/lecture/ff1-equal-work.test.ts",
+        "title": "allows 1,000 calls and refuses the next one with a plain message that ends the game"
+      },
+      "patches": [
+        {
+          "file": "src/game/lecture/exercises.ts",
+          "find": "          if (calls > FF1_CALLS) throw",
+          "replace": "          if (calls > 2 * FF1_CALLS) throw"
+        }
+      ]
     }
   ]
 }

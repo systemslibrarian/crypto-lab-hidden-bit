@@ -19,7 +19,7 @@ export const REAL_RANDOM_EXERCISES: readonly RealRandomExerciseInfo[] = [
     id: 'aes-ecb',
     label: 'AES-ECB · 128-bit blocks',
     description: 'Real: AES-128-ECB with one secret key and no padding. Random: fresh uniform bytes of the same length on every query.',
-    inputHint: 'Send 16–128 bytes, in multiples of 16. Each array value is an integer from 0 to 255.',
+    inputHint: 'Send 16–128 bytes, in multiples of 16. Each value is a whole number from 0 to 255.',
     referenceSuccess: '1 − 2⁻¹²⁹',
     referenceAdvantage: '1 − 2⁻¹²⁸',
   },
@@ -27,7 +27,7 @@ export const REAL_RANDOM_EXERCISES: readonly RealRandomExerciseInfo[] = [
     id: 'toy-ecb',
     label: 'Toy ECB · 4-bit blocks',
     description: 'Real: apply one uniformly sampled secret permutation of 0–15 to each block. Random: fresh independent uniform 4-bit blocks on every query. This is a toy permutation, not reduced AES.',
-    inputHint: 'Send 1–16 block values, each an integer from 0 to 15. Each array element encodes one 4-bit block, so [3, 12] is an 8-bit message.',
+    inputHint: 'Send 1–16 block values, each an integer from 0 to 15. Each list element is one 4-bit block, so [3, 12] is an 8-bit message.',
     referenceSuccess: '31/32 = 0.96875',
     referenceAdvantage: '15/16 = 0.9375',
   },
@@ -120,7 +120,7 @@ function toyPermutation(random: EntropySource): Uint8Array {
 
 function validateMessage(exercise: RealRandomExercise, message: unknown): Uint8Array {
   if (!Array.isArray(message) && !(message instanceof Uint8Array)) {
-    throw new Error('oracle.encrypt expects an array of integers or a Uint8Array.');
+    throw new Error('oracle.encrypt needs bytes or a list of whole numbers.');
   }
   const maxValue = exercise === 'toy-ecb' ? 15 : 255;
   const maxLength = exercise === 'aes-ecb' ? 128 : exercise === 'toy-ecb' ? 16 : 1;

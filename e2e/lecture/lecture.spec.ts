@@ -91,7 +91,9 @@ test.describe('lecture exercises on the production page and shared JavaScript co
 
 test.describe('the same reference attacks against the sound constructions (mutation controls)', () => {
   test('every reference attack measures about zero when the weak construction is swapped for a sound one', async ({ page }) => {
-    test.setTimeout(1_800_000);
+    // 60 minutes: since H6 runs FF1 in both worlds (so timing cannot reveal the bit),
+    // its 1,000 sound games do twice the FF1 work, and a busy machine needed more than 30.
+    test.setTimeout(3_600_000);
     await mountCompatibilityWorkspace(page, 'sound');
     for (const entry of REF_CASES) {
       const batch = await runPlan(page, entry, 'sound', entry.attack, 'javascript');
@@ -189,6 +191,31 @@ test.describe('fail-closed behaviour on a lecture exercise', () => {
     await page.goto('./#challenge');
     await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    a = oracle.f(bytes(16))\n    b = oracle.f(bytes(16))\n    return 1 if a is b else 0\n');
     await expect(page.locator('#student-lint')).toContainText('Compare bytes with ==');
+  });
+});
+
+test.describe('H6 cannot be won by timing the oracle', () => {
+  test('a program that only times one batch of equal inputs wins about half its games', async ({ page }) => {
+    test.setTimeout(600_000);
+    // The outputs of 2,000 equal inputs carry no information in either world.
+    // Before both worlds did the same work, the real world (FF1) took far longer,
+    // and this program won 98 of 100 games. Now both worlds take as long, it
+    // always answers 1, and its wins count the real-world games: Binomial(40, 1/2),
+    // so 33 or more wins happens with probability below 3e-5.
+    const source = [
+      'import time',
+      '',
+      'def adversary(oracle) -> int:',
+      '    start = time.perf_counter()',
+      '    oracle.f([0] * 2000)',
+      '    return 1 if time.perf_counter() - start > 0.03 else 0',
+      '',
+    ].join('\n');
+    await page.goto('./#challenge');
+    const batch = await runBatch(page, 'prf-ff1-small-domain', source, 40);
+    expect(batch.completed).toBe(40);
+    expect(batch.errors).toBe(0);
+    expect(batch.wins).toBeLessThanOrEqual(32);
   });
 });
 

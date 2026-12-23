@@ -102,6 +102,17 @@ right shape and no attack logic.
   numbers fits within the wire limits.
 - **Repeats count.** A repeated input counts again each time it appears, including
   twice in one list. The card states this rule.
+- **At most 1,000 calls.** The shared Python runner stops a game at its 1,025th oracle
+  call with a message about an invalid request, so H6 has its own lower limit of
+  1,000 calls with a plain message, on the page and in the kit. The card, hints and
+  starters state it.
+- **Both worlds do the same work.** Each input goes through FF1 and through the
+  random-function table in both worlds; only the returned value depends on the bit.
+  Before this, only the real world ran FF1, and a program that timed one batch of
+  2,000 equal inputs (outputs that carry no information) won 98 of 100 games without
+  the birthday idea. `src/game/lecture/ff1-equal-work.test.ts`, the kit test
+  `tests/test_isolation_and_rules.py` and a browser test in `e2e/lecture/lecture.spec.ts`
+  check this.
 - **The random world keeps its table.** Values are drawn as inputs arrive (rejection
   sampling, so they are uniform) and kept for the whole game. A repeated input gets
   the same output in one batch and across batches. A unit test fixes the bit to the
@@ -144,7 +155,9 @@ decimal fraction as a measurement, and every DOI contains one.
   file, [`python/labkit/helpers.py`](../python/labkit/helpers.py), that both the browser and the kit load.
   `print` output from the last game is shown under the results.
 - **Take-home kit.** [`python/`](../python/) plays the same games locally with the `cryptography`
-  package: `python run_game.py H14 solutions/H14.py`. Its starters, solutions and fixture vectors are
+  package: `python run_game.py H14 solutions/H14.py`. As on the page, `run_game.py` runs the
+  program in a separate Python process that sees only the oracle's methods, and values
+  travel as JSON in both directions, so the page and the kit accept and refuse the same inputs. Its starters, solutions and fixture vectors are
   generated from this lab's sources, and [`src/python-kit.test.ts`](../src/python-kit.test.ts) fails when
   they drift. `python -m unittest discover -s tests` checks the primitives against FIPS 197, NIST SP 800-38G
   and RFC 4493, reproduces every fixture byte for byte, and runs every solution, starter and sound control.

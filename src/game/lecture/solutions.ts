@@ -231,7 +231,7 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   'cr-dm-des': {
     title: 'H13 · DES COMPLEMENTATION',
     prediction: 'Success probability 1.',
-    explanation: 'DES has the complementation property DES_{x̄}(v̄) = complement(DES_x(v)). In Davies–Meyer, h(x̄ ‖ v̄) = DES_{x̄}(v̄) ⊕ v̄ = complement(DES_x(v)) ⊕ complement(v) = DES_x(v) ⊕ v = h(x ‖ v). Any input and its bitwise complement collide.',
+    explanation: 'DES has the complementation property DES_{x̄}(v̄) = complement(DES_x(v)). In Davies–Meyer, h(x̄ ‖ v̄) = DES_{x̄}(v̄) ⊕ v̄ = complement(DES_x(v)) ⊕ complement(v) = DES_x(v) ⊕ v = h(x ‖ v). Any input and its bitwise complement collide. A second, simpler collision also exists: DES ignores the lowest bit of each key byte (the parity bits), so changing only those bits of x gives the same h. The game counts both, because both are collisions.',
     js: `async function attack(oracle) {
   // complementation, (x, v) vs (complement x, complement v)
   const xv = hex('0123456789abcdeffedcba9876543210');

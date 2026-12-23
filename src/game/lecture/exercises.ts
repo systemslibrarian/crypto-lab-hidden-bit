@@ -125,6 +125,12 @@ export const FF1_DIGITS = 6;
 export const FF1_DOMAIN = 10 ** FF1_DIGITS;
 /** H6 query budget, counted per input across batched calls. */
 export const FF1_QUERIES = 2000;
+/**
+ * H6 call limit. The shared Python runner stops a game at its 1,025th oracle
+ * call with a message about an invalid request, so this game sets its own,
+ * lower limit with a plain message. The kit (python/labkit/hidden_bit.py) has the same.
+ */
+export const FF1_CALLS = 1000;
 /** The sound control keeps the same inputs and maps them through FF1 on 15 digits. */
 const FF1_SOUND_DIGITS = 15;
 
@@ -161,7 +167,7 @@ function uniformBelow(range: number): number {
 
 function readDigitList(argument: unknown): number[] {
   if (!Array.isArray(argument)) {
-    throw new Error('oracle.f(list) needs an array of whole numbers, for example await oracle.f([0, 1, 2]). A single number must be wrapped: oracle.f([x]).');
+    throw new Error('oracle.f(list) needs an array of whole numbers, for example oracle.f([0, 1, 2]). A single number must be wrapped: oracle.f([x]).');
   }
   if (argument.length === 0) throw new Error('oracle.f(list): the list is empty. Send at least one number.');
   argument.forEach((item: unknown, index) => {
@@ -177,6 +183,9 @@ function readDigitList(argument: unknown): number[] {
  * the exercise itself always draws the bit here, inside the host.
  * The random world's table is filled as inputs arrive and kept for the whole
  * game, so a repeated input (in one batch or across batches) gets the same output.
+ * Both worlds compute FF1 and the table value for every input and only then
+ * pick one: if only the real world ran FF1, a program could tell the worlds
+ * apart by how long a batch of 2,000 inputs takes, without the birthday idea.
  */
 export function ff1BirthdayGame(variant: LectureVariant, forcedBit?: 0 | 1): StudentGame<0 | 1> {
   const bit = forcedBit ?? ((randomBytes(1)[0]! & 1) as 0 | 1);
@@ -184,6 +193,7 @@ export function ff1BirthdayGame(variant: LectureVariant, forcedBit?: 0 | 1): Stu
   const range = 10 ** digits;
   const cipher = FF1(10, randomBytes(16));
   const table = new Map<number, number>();
+  let calls = 0;
   const real = (x: number): number => fromDigits(cipher.encrypt(toDigits(x, digits)));
   const random = (x: number): number => {
     if (!table.has(x)) table.set(x, uniformBelow(range));
@@ -194,7 +204,16 @@ export function ff1BirthdayGame(variant: LectureVariant, forcedBit?: 0 | 1): Stu
       f: {
         counted: true,
         cost: (argument) => (Array.isArray(argument) ? argument.length : 1),
-        run: (argument) => readDigitList(argument).map(bit === 1 ? real : random),
+        run: (argument) => {
+          calls += 1;
+          if (calls > FF1_CALLS) throw new Error(`Too many calls: this game allows at most ${FF1_CALLS} calls to oracle.f. Put many inputs in one call, for example oracle.f([x1, x2, x3]).`);
+          return readDigitList(argument).map((x) => {
+            // The same work in both worlds; only the returned value depends on the bit.
+            const fromCipher = real(x);
+            const fromTable = random(x);
+            return bit === 1 ? fromCipher : fromTable;
+          });
+        },
       },
     },
     budget: FF1_QUERIES,
@@ -357,7 +376,7 @@ const collisionStarter = (tools: string, shape: string): string => `async functi
 
 const prfGameText = 'PRF game. A fresh key and a fair hidden bit start each game. Real (bit 1): oracle.f returns F_K(M). Random (bit 0): a lazily sampled random function with the same output length: a new uniform value for a new M, the same value if M is repeated. Return 1 for real, 0 for random.';
 const rorGameText = 'Real-or-random encryption game. A fresh key and a fair hidden bit start each game. Real (bit 1): the oracle returns the scheme’s ciphertext. Random (bit 0): a fresh uniform string of exactly the real ciphertext’s length, on every call. Return 1 for real, 0 for random.';
-const collisionGameText = 'Collision game. There is no secret and no hidden bit. Return { x1, x2 } with x1 ≠ x2. You win if H(x1) = H(x2). An identical pair is rejected as a loss.';
+const collisionGameText = 'Collision game. There is no secret and no hidden bit. Return two inputs x1 and x2 with x1 ≠ x2. You win if H(x1) = H(x2). An identical pair is rejected as a loss.';
 const advLine = (adv: string, success: string): string => `Target for a correct attack within the budget: advantage ${adv} (success probability ${success}). Derive your own program's value before running; the lab reports advantage = 2 · success − 1.`;
 
 interface LectureDefinition {
@@ -407,10 +426,10 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     label: 'H2 · F_K(M) = π(M ⊕ K), π public',
     description: `Whitening a public permutation with a secret key. π is AES-128 under the PUBLIC key ${PUBLIC_PI_KEY_HEX}; oracle.pi and oracle.piInverse compute it for anyone and do not count toward the budget.`,
     inputHint: 'oracle.f(M), oracle.pi(x) and oracle.piInverse(y) each take exactly 16 bytes and return 16 bytes.',
-    apiHint: 'async function attack(oracle) returns 0 or 1. Call await oracle.f(M) (budget 2), and freely await oracle.pi(x) or oracle.piInverse(y).',
+    apiHint: 'async function attack(oracle) returns 0 or 1. Call await oracle.f(M) at most twice. The public tools await oracle.pi(x) and await oracle.piInverse(y) are free.',
     card: card({ construction: `F_K(M) = π(M ⊕ K), where π = AES-128 under the public key ${PUBLIC_PI_KEY_HEX}. π and π⁻¹ are public; K is a fresh secret 128-bit key.`, diagram: D.publicPermDiagram, game: prfGameText, budget: '2 calls to oracle.f. oracle.pi and oracle.piInverse are public tools (up to 256 calls) and do not count.', predict: advLine('1 − 2⁻¹²⁸', '1 − 2⁻¹²⁹') }),
     starter: prfStarter(2, 'M must be exactly 16 bytes.', '\n  // Public and free: await oracle.pi(x), await oracle.piInverse(y).'),
-    pythonStarter: pyPrfStarter(2, 'M must be exactly 16 bytes.', '\n  // Public and free: await oracle.pi(x), await oracle.piInverse(y).'),
+    pythonStarter: pyPrfStarter(2, 'M must be exactly 16 bytes.', '\n  // Public and free: oracle.pi(x), oracle.piInverse(y).'),
     create: (variant) => prfGame(2, () => {
       const key = randomBytes(N);
       return { inputRule: { exact: N }, extra: publicPermutationOracles, f: (m) => (variant === 'weak' ? pi(xorBytes(m, key)) : aesEncrypt(key, m)) };
@@ -436,7 +455,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     label: 'H4 · Two-round Feistel network',
     description: 'A Feistel network with only two rounds, on a 128-bit block split into 64-bit halves (L, R).',
     inputHint: 'oracle.f(M): M is exactly 16 bytes, read as L = M[0..7], R = M[8..15]. Responses are 16 bytes, left half first.',
-    apiHint: 'async function attack(oracle) returns 0 or 1. Call await oracle.f(M) with a 16-byte M. Use M.slice(0, 8) for L and M.slice(8) for R.',
+    apiHint: 'async function attack(oracle) returns 0 or 1. Call await oracle.f(M) with a 16-byte M. L is the first half of M, and R is the second half.',
     card: card({
       construction: '(L, R) → (R, L ⊕ F1(R)) → (L ⊕ F1(R), R ⊕ F2(L ⊕ F1(R))). Round functions Fi(x) = the first 8 bytes of AES-128_Ki(x ‖ 0⁶⁴), with K1 and K2 independent fresh keys. This lab chose independent keys; the attack does not depend on that choice.',
       diagram: D.feistelDiagram(2), game: prfGameText, budget: '2 calls to oracle.f.', predict: advLine('1 − 2⁻⁶⁴', '1 − 2⁻⁶⁵'),
@@ -471,13 +490,13 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     id: 'prf-ff1-small-domain', ref: 'H6', group: PRF_GROUP, metric: { kind: 'distinguishing' },
     label: 'H6 · FF1 on six digits, used as a PRF',
     description: 'FF1 is the NIST format-preserving cipher: it encrypts a six-digit number to a six-digit number. Is it a PRF on this domain? This exercise allows many queries, so one call can carry a whole list of inputs.',
-    inputHint: `oracle.f(list): an array of whole numbers from 0 to ${FF1_DOMAIN - 1}; it returns their images in the same order. ${FF1_QUERIES.toLocaleString('en-US')} inputs in total across all calls.`,
-    apiHint: `async function attack(oracle) returns 0 or 1. Call await oracle.f([x1, x2, …]); each number in the list counts as one query, ${FF1_QUERIES.toLocaleString('en-US')} in total.`,
+    inputHint: `oracle.f(list): an array of whole numbers from 0 to ${FF1_DOMAIN - 1}; it returns their images in the same order. ${FF1_QUERIES.toLocaleString('en-US')} inputs in total, in at most ${FF1_CALLS.toLocaleString('en-US')} calls.`,
+    apiHint: `async function attack(oracle) returns 0 or 1. Call await oracle.f([x1, x2, …]); each number in the list counts as one query, ${FF1_QUERIES.toLocaleString('en-US')} in total, in at most ${FF1_CALLS.toLocaleString('en-US')} calls.`,
     card: card({
       construction: 'F_K(x) = FF1-AES-128_K(x) on 6-digit decimal strings (radix 10, no tweak), read as whole numbers 0–999,999. K is a fresh 128-bit key per game. FF1 is specified in NIST SP 800-38G.',
       diagram: D.ff1SmallDomainDiagram,
       game: 'PRF game. A fresh key and a fair hidden bit start each game. Real (bit 1): oracle.f returns FF1_K of each input. Random (bit 0): a lazily sampled random function from {0, …, 999,999} to itself: a new uniform value for a new input, the same value if an input repeats. Return 1 for real, 0 for random.',
-      budget: `${FF1_QUERIES.toLocaleString('en-US')} queries in total. One call can carry a list: await oracle.f([x1, x2, …]) returns [y1, y2, …], and each input counts as one query. A repeated input counts again each time it appears, including twice in the same list; it returns the same output each time in both worlds.`,
+      budget: `${FF1_QUERIES.toLocaleString('en-US')} queries in total, in at most ${FF1_CALLS.toLocaleString('en-US')} calls. One call can carry a list: oracle.f([x1, x2, …]) returns [y1, y2, …], and each input counts as one query. A repeated input counts again each time it appears, including twice in the same list; it returns the same output each time in both worlds.`,
       predict: advLine(`≈ ${FF1_ADVANTAGE.toFixed(3)}`, `≈ ${((1 + FF1_ADVANTAGE) / 2).toFixed(3)}`),
       notes: [
         'Six decimal digits (N = 10^6) is exactly the minimum FF1 domain in NIST SP 800-38G Rev. 1 (draft): radix^minlen ≥ 1,000,000.',
@@ -492,7 +511,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     starter: `async function attack(oracle) {
   // Real world: oracle.f is FF1 on six-digit numbers. Random world: a random function.
   // oracle.f([x1, x2, ...]) takes an array of whole numbers 0-999999 and returns their images in order.
-  // Budget: ${FF1_QUERIES} inputs in total, across as many calls as you like.
+  // Budget: ${FF1_QUERIES} inputs in total, in at most ${FF1_CALLS} calls. One call can carry many inputs.
   // ${HELPERS}
   const xs = [0, 1, 2];             // choose your inputs
   // const outputs = await oracle.f(xs);
@@ -502,10 +521,10 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     pythonStarter: `def adversary(oracle) -> int:
     # Real world: oracle.f is FF1 on six-digit numbers. Random world: a random function.
     # oracle.f([x1, x2, ...]) takes a list of whole numbers 0-999999 and returns their images in order.
-    # Budget: ${FF1_QUERIES} inputs in total, across as many calls as you like.
+    # Budget: ${FF1_QUERIES} inputs in total, in at most ${FF1_CALLS} calls. One call can carry many inputs.
     # ${PY_HELPERS}
     xs = [0, 1, 2]  # choose your inputs
-    # outputs = await oracle.f(xs)
+    # outputs = oracle.f(xs)
     # TODO: test a property the real construction always has but a random function rarely does.
     return 0  # return 1 for "real", 0 for "random"
 `,

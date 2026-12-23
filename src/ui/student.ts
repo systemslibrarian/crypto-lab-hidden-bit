@@ -107,8 +107,8 @@ export function initStudent(): void {
       { label: 'WORLD 1 · REAL', title: 'The construction answers', description: 'Your queries go to the construction under one secret key. That key stays fixed throughout this game.' },
       { label: 'WORLD 0', title: 'The comparison world answers', description: 'In the PRF games, a random function answers: a repeated input gets the same answer. In the real-vs-random-string games, each response is a fresh uniform string. In the left-or-right game, the oracle really encrypts your first submitted message. Each card states its game.' },
     ],
-    rules: `A fresh key and fair hidden bit start each independent distinguishing game: return 1 for real or 0 for random (in the left-or-right game, 1 means M1 was encrypted). A collision game has no secret: return { x1, x2 }. In the three original exercises the oracle accepts at most ${MAX_STUDENT_QUERIES} queries in a real-vs-random-string (IND$-CPA) game; each lecture-note exercise states its own game, query budget and target on its card, and its collision games have no hidden bit. A new game resets the key, bit, query count, and your program's state. Exhibit 01 also uses a left-or-right game: one bit selects between two submitted plaintexts; its ciphertext is real in both worlds. These are different security definitions.`,
-    runtimeHint: 'Code runs in an isolated frame and worker, with a fresh Python namespace for each game. Your program receives oracle responses, never the key or hidden bit. A time limit stops an unfinished game. Code errors and interrupted games are reported separately.',
+    rules: `Distinguishing games: each game starts with a fresh key and a fair hidden bit. Return 1 for real or 0 for random; in the left-or-right game H7, return 1 if M1 was encrypted and 0 if M0 was. Collision games H10–H13 have no secret and no hidden bit: return {"x1": x1, "x2": x2}. The three original exercises allow at most ${MAX_STUDENT_QUERIES} queries per game. Each lecture-note exercise states its own game, query budget and target on its card. Every game runs your program again from the start, with fresh variables. The three original exercises compare real ciphertexts with random strings (real-vs-random-string, IND$-CPA). Exhibit 01 uses a left-or-right game instead: one bit chooses between two plaintexts, and the ciphertext is real in both worlds. These are different security definitions.`,
+    runtimeHint: 'Code runs in an isolated frame and worker, with a fresh Python namespace for each game. Your program receives oracle responses, never the key or hidden bit. A game that runs longer than 4 seconds is stopped. Code errors and interrupted games are reported separately.',
     traceHint: 'The world is revealed only after your program has committed its guess. A new game starts from scratch.',
     classroom: {
       steps: [
@@ -123,7 +123,7 @@ export function initStudent(): void {
       link: { href: 'https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/main/docs/student-adversaries.md', label: 'Open the complete worksheet and instructor notes' },
     },
     maxTrials: MAX_STUDENT_TRIALS,
-    pythonKit: { href: 'hidden-bit-python-kit.zip', label: 'Download the Python kit' },
+    pythonKit: { href: 'hidden-bit-python-kit.zip', label: 'Download the Python kit (H1–H15)' },
     worksheets: { student: 'worksheets/', instructor: 'worksheets/instructor.html' },
     onMount: hydrateIcons,
   });

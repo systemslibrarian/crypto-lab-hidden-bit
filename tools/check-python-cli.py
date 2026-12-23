@@ -33,7 +33,7 @@ def main():
                    f"solutions/{ref}.py", "--trials", str(n)]
         started = time.monotonic()
         process = subprocess.run(command, cwd=ROOT / "python", text=True,
-                                 capture_output=True, timeout=240)
+                                 capture_output=True, timeout=900)
         if process.returncode:
             raise AssertionError(f"{ref}: CLI failed\n{process.stdout}\n{process.stderr}")
         summary = re.search(rf"^{ref} .+ \(weak\): (\d+) wins in (\d+) games$", process.stdout, re.M)

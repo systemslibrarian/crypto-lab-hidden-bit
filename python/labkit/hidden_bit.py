@@ -19,6 +19,7 @@ from .primitives import (
 PUBLIC_PI_KEY = bytes.fromhex("000102030405060708090a0b0c0d0e0f")
 DCM_SPI = 0x00001001
 FF1_QUERIES = 2000
+FF1_CALLS = 1000  # H6's own call limit, as on the page (its Python runner stops at 1,024 calls)
 
 
 def pi(x):
@@ -166,12 +167,24 @@ def h6(variant="weak"):
             table[x] = secrets.randbelow(domain)
         return table[x]
 
+    calls = [0]
+
     def run(argument):
+        calls[0] += 1
+        if calls[0] > FF1_CALLS:
+            raise GameError(f"Too many calls: this game allows at most {FF1_CALLS} calls to oracle.f. "
+                            "Put many inputs in one call, for example oracle.f([x1, x2, x3]).")
         if not isinstance(argument, list) or not argument:
-            raise GameError("oracle.f(list) needs a non-empty list of whole numbers, e.g. await oracle.f([0, 1, 2]).")
+            raise GameError("oracle.f(list) needs a non-empty list of whole numbers, e.g. oracle.f([0, 1, 2]).")
         if any(not isinstance(x, int) or isinstance(x, bool) or not 0 <= x < 10 ** 6 for x in argument):
             raise GameError("Every input to oracle.f must be a whole number from 0 to 999999.")
-        return [real(x) if bit == 1 else random_value(x) for x in argument]
+        # Both worlds compute FF1 and the table value for every input, so the
+        # time a call takes does not tell the worlds apart.
+        answers = []
+        for x in argument:
+            from_cipher, from_table = real(x), random_value(x)
+            answers.append(from_cipher if bit == 1 else from_table)
+        return answers
 
     methods = {"f": Method(run, cost=lambda a: len(a) if isinstance(a, list) else 1)}
     return Game(methods, FF1_QUERIES, _judge_bit(bit, {1: "real construction", 0: "random function"}), read_guess)
