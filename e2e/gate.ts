@@ -95,7 +95,25 @@ export async function boot(page: Page): Promise<void> {
   const tabTracks = await tabList.evaluate((element) =>
     getComputedStyle(element).gridTemplateColumns.split(/\s+/).filter(Boolean).length,
   );
-  expect(tabTracks, 'the tab grid must allocate one track for each of the nine exhibits').toBe(9);
+  // The shared exhibit strip: one row of nine on a desktop, three rows of three at 1040px and below.
+  const width = page.viewportSize()!.width;
+  expect(tabTracks, 'the exhibit strip must fill its rows with the nine exhibits').toBe(width > 1040 ? 9 : 3);
+  // Every cell is on the page at once: nothing to scroll sideways for, at either width.
+  const cells = await tabList.evaluate((element) => ({
+    scrolls: element.scrollWidth > element.clientWidth + 1,
+    tabs: Array.from(element.querySelectorAll<HTMLElement>('[role="tab"]')).map((tab) => {
+      const box = tab.getBoundingClientRect();
+      return { id: tab.id, left: Math.round(box.left), top: Math.round(box.top), inside: box.width > 0 && box.left >= -1 && box.right <= document.documentElement.clientWidth + 1, clipped: tab.scrollWidth > tab.clientWidth + 1 };
+    }),
+  }));
+  // Every track is used and every row is full: no wrapped orphan, no empty cell, no two tabs in one cell.
+  expect({
+    columns: new Set(cells.tabs.map((tab) => tab.left)).size,
+    rows: new Set(cells.tabs.map((tab) => tab.top)).size,
+    places: new Set(cells.tabs.map((tab) => `${tab.left},${tab.top}`)).size,
+  }, 'the nine exhibits must fill the strip, one to a cell').toEqual({ columns: tabTracks, rows: 9 / tabTracks, places: 9 });
+  expect(cells.scrolls, 'the exhibit strip must not scroll sideways').toBe(false);
+  expect(cells.tabs.filter((tab) => !tab.inside || tab.clipped), 'exhibit strip cells outside the page or cutting their text').toEqual([]);
 }
 
 export async function scan(page: Page, label: string): Promise<void> {
@@ -188,7 +206,7 @@ export async function driveAllStates(page: Page, viewport: string): Promise<void
   await scan(page, `${viewport} / live DDH wrapper`);
 
   await page.locator('.definition-table > summary').click();
-  await page.locator('#app > .sources > summary').click();
+  await page.locator('main > .lab-scope > .sources > summary').click();
   await page.locator('#reduction-run').focus();
   await scan(page, `${viewport} / disclosures open and action focused`);
   await openTab(page, 'Multi-key toy');

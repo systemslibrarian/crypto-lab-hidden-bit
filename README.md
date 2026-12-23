@@ -139,13 +139,6 @@ npm run dev
 
 Vite prints the local development URL. The production preview used by Playwright runs on the repository-specific port `4667`.
 
-## Related Demos
-
-- [RSA Forge](https://systemslibrarian.github.io/crypto-lab-rsa-forge/) focuses on RSA failure modes.
-- [ECDSA Forge](https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/) focuses on signature misuse and recovery.
-- [Protocol Checker](https://systemslibrarian.github.io/crypto-lab-protocol-checker/) covers protocol reasoning outside this lab's scope.
-- [KEM Trap](https://systemslibrarian.github.io/crypto-lab-kem-trap/) covers ML-KEM security boundaries.
-
 ## Build & Verify
 
 ```bash
@@ -159,7 +152,7 @@ python -m unittest discover -s python/tests -v
 python tools/check-python-cli.py
 ```
 
-The December 10 Challenge revision contains **332 unit tests in 30 files**, **144 browser tests**, **22 Python test groups**, **82 registered source mutations** (62 rendered-verdict and 20 challenger/lifecycle cases), and **23 failure-classification fixtures**. The December 23 review added a timing check and a 1,000-call limit for H6 and a separate-process runner for the Python kit; the suites now count **350 unit tests in 31 files**, **146 browser tests**, **36 Python tests** and **85 registered source mutations** (three new challenger cases for H6). These are suite counts, not a substitute for observed results. The [rollout verification record](docs/rollout-verification.md) distinguishes the full browser run, the repaired affected tests, all 82 independently post-validated local mutation cases, and the still-required CI and live-deployment gates. Existing cryptographic known-answer vectors and coverage thresholds are preserved.
+The December 10 Challenge revision contains **332 unit tests in 30 files**, **144 browser tests**, **22 Python test groups**, **82 registered source mutations** (62 rendered-verdict and 20 challenger/lifecycle cases), and **23 failure-classification fixtures**. The December 23 review added a timing check and a 1,000-call limit for H6 and a separate-process runner for the Python kit; the suites now count **350 unit tests in 31 files**, **146 browser tests**, **36 Python tests** and **85 registered source mutations** (three new challenger cases for H6). The shared page layout then brought them to **351 unit tests in 31 files**, **154 browser tests** and **87 registered source mutations** (two for the package versions in the scope note). These are suite counts, not a substitute for observed results. The [rollout verification record](docs/rollout-verification.md) distinguishes the full browser run, the repaired affected tests, all 82 independently post-validated local mutation cases, and the still-required CI and live-deployment gates. Existing cryptographic known-answer vectors and coverage thresholds are preserved.
 
 The unit gate checks the cryptographic and game logic, including published known-answer cases for FIPS 197 AES-128, RFC 6979 P-256 ECDSA, and RFC 8032 Ed25519. Coverage is measured over `src/game/`, `src/schemes/`, `src/adversaries/`, `src/prf/`, `src/proofs/`, `src/reduction/`, and `src/kats.ts`. The enforced baseline is 90% statements, 80% branches, 90% functions, and 90% lines. The editor and presentation code are outside that coverage scope; browser tests exercise their behavior, and separate wire-format unit tests exercise the runtime's accepted values.
 
@@ -290,12 +283,34 @@ The default 200-trial built-in games are intended to complete interactively on a
 - Oded Goldreich and Leonid Levin, [“A Hard-Core Predicate for all One-Way Functions”](https://www.wisdom.weizmann.ac.il/~/oded/gl.html), STOC 1989.
 - [FIPS 197: Advanced Encryption Standard](https://csrc.nist.gov/pubs/fips/197/final), [RFC 6979](https://www.rfc-editor.org/rfc/rfc6979), and [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032).
 
+## Further Reading
+
 <!-- BEGIN GENERATED FURTHER READING -->
 
-- **H4.** Michael Luby and Charles Rackoff, “How to Construct Pseudorandom Permutations from Pseudorandom Functions,” SIAM Journal on Computing 17(2), 1988, pp. 373–386. [doi:10.1137/0217022](https://doi.org/10.1137/0217022) — H4: Section 5 gives this two-round distinguisher before proving the three-round result under pseudorandom-function assumptions for the round functions. (Catalog CL19015; Crossref checked 2026-12-10.)
-- **H6.** Mihir Bellare, Viet Tung Hoang and Stefano Tessaro, “Message-Recovery Attacks on Feistel-Based Format Preserving Encryption,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 444–455. [doi:10.1145/2976749.2978390](https://doi.org/10.1145/2976749.2978390) — H6: It goes past distinguishing: on small domains it recovers messages from the FF1 and FF3 standards. (Catalog CL394; Crossref checked 2026-12-10.)
-- **H7, H8, H9.** M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A concrete security treatment of symmetric encryption,” Proceedings 38th Annual Symposium on Foundations of Computer Science, 1997, pp. 394–403. [doi:10.1109/SFCS.1997.646128](https://doi.org/10.1109/SFCS.1997.646128) — H7: Sections two and three define left-or-right security and relate it to encryption of random plaintext. This exercise uses that left-or-right definition. H8: The paper compares real encryption with encryption of random plaintext. This exercise instead compares real ciphertext with uniform ciphertext strings; the definitions must be kept distinct. H9: Its CBC analysis gives every message a fresh random IV, which is exactly what chaining the IV gives up. (Catalog CL18215; Crossref checked 2026-12-10.)
-- **H12, H13.** John Black, Phillip Rogaway and Thomas Shrimpton, “Black-Box Analysis of the Block-Cipher-Based Hash-Function Constructions from PGV,” Advances in Cryptology — CRYPTO 2002, 2002, pp. 320–335. [doi:10.1007/3-540-45708-9_21](https://doi.org/10.1007/3-540-45708-9_21) — H12: It classifies the sixty-four single-block-length PGV constructions in the ideal-cipher model. Compare the missing feed-forward here with Davies–Meyer in H13. H13: It proves Davies–Meyer collision resistant when the block cipher is ideal. DES is not: its complementation property is what this attack uses. (Catalog EP2002-0066; Crossref checked 2026-12-10.)
-- **H14, H15.** Charanjit S. Jutla, “Encryption Modes with Almost Free Message Integrity,” Advances in Cryptology — EUROCRYPT 2001, 2001, pp. 529–544. [doi:10.1007/3-540-44987-6_32](https://doi.org/10.1007/3-540-44987-6_32) — H14: Compare DCM with the randomized per-message seed variant of IAPM, which encrypts the IV under an independent key. The paper also gives safe sequential-IV variants; a public counter alone is not the flaw. H15: Compare DCM with the randomized per-message seed variant of IAPM, which encrypts the IV under an independent key. The paper also gives safe sequential-IV variants; a public counter alone is not the flaw. (Catalog EP2000-0039; Crossref checked 2026-12-10.)
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Challenge H4.** Michael Luby and Charles Rackoff, “How to Construct Pseudorandom Permutations from Pseudorandom Functions,” SIAM Journal on Computing 17(2), 1988, pp. 373–386. [doi:10.1137/0217022](https://doi.org/10.1137/0217022). H4: Section 5 gives this two-round distinguisher before proving the three-round result under pseudorandom-function assumptions for the round functions.
+- **Challenge H6.** Mihir Bellare, Viet Tung Hoang and Stefano Tessaro, “Message-Recovery Attacks on Feistel-Based Format Preserving Encryption,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 444–455. [doi:10.1145/2976749.2978390](https://doi.org/10.1145/2976749.2978390). H6: It goes past distinguishing: on small domains it recovers messages from the FF1 and FF3 standards.
+- **Challenge H7, H8, H9.** M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A concrete security treatment of symmetric encryption,” Proceedings 38th Annual Symposium on Foundations of Computer Science, 1997, pp. 394–403. [doi:10.1109/SFCS.1997.646128](https://doi.org/10.1109/SFCS.1997.646128). H7: Sections two and three define left-or-right security and relate it to encryption of random plaintext. This exercise uses that left-or-right definition. H8: The paper compares real encryption with encryption of random plaintext. This exercise instead compares real ciphertext with uniform ciphertext strings; the definitions must be kept distinct. H9: Its CBC analysis gives every message a fresh random IV, which is exactly what chaining the IV gives up.
+- **Challenge H12, H13.** John Black, Phillip Rogaway and Thomas Shrimpton, “Black-Box Analysis of the Block-Cipher-Based Hash-Function Constructions from PGV,” Advances in Cryptology — CRYPTO 2002, 2002, pp. 320–335. [doi:10.1007/3-540-45708-9_21](https://doi.org/10.1007/3-540-45708-9_21). H12: It classifies the sixty-four single-block-length PGV constructions in the ideal-cipher model. Compare the missing feed-forward here with Davies–Meyer in H13. H13: It proves Davies–Meyer collision resistant when the block cipher is ideal. DES is not: its complementation property is what this attack uses.
+- **Challenge H14, H15.** Charanjit S. Jutla, “Encryption Modes with Almost Free Message Integrity,” Advances in Cryptology — EUROCRYPT 2001, 2001, pp. 529–544. [doi:10.1007/3-540-44987-6_32](https://doi.org/10.1007/3-540-44987-6_32). H14: Compare DCM with the randomized per-message seed variant of IAPM, which encrypts the IV under an independent key. The paper also gives safe sequential-IV variants; a public counter alone is not the flaw. H15: Compare DCM with the randomized per-message seed variant of IAPM, which encrypts the IV under an independent key. The paper also gives safe sequential-IV variants; a public counter alone is not the flaw.
 
 <!-- END GENERATED FURTHER READING -->
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [RSA Forge](https://systemslibrarian.github.io/crypto-lab-rsa-forge/)
+- [ECDSA Forge](https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/)
+- [KEM Trap](https://systemslibrarian.github.io/crypto-lab-kem-trap/)
+- [Protocol Checker](https://systemslibrarian.github.io/crypto-lab-protocol-checker/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+### How the related labs connect to this one
+
+- [RSA Forge](https://systemslibrarian.github.io/crypto-lab-rsa-forge/) focuses on RSA failure modes.
+- [ECDSA Forge](https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/) focuses on signature misuse and recovery.
+- [Protocol Checker](https://systemslibrarian.github.io/crypto-lab-protocol-checker/) covers protocol reasoning outside this lab's scope.
+- [KEM Trap](https://systemslibrarian.github.io/crypto-lab-kem-trap/) covers ML-KEM security boundaries.

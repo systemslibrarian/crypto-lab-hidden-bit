@@ -36,9 +36,11 @@ const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 const cleanCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
 
 function bundleHashes() {
-  const files = readdirSync(join(ROOT, 'dist/assets')).filter((file) => file.endsWith('.js')).sort();
-  if (!files.some((file) => /^index-[^.]+\.js$/.test(file))) throw new Error('Expected index-<hash>.js production entry.');
-  const hashes = Object.fromEntries(files.map((file) => [file, sha256(readFileSync(join(ROOT, 'dist/assets', file)))]));
+  const scripts = readdirSync(join(ROOT, 'dist/assets')).filter((file) => file.endsWith('.js'));
+  if (!scripts.some((file) => /^index-[^.]+\.js$/.test(file))) throw new Error('Expected index-<hash>.js production entry.');
+  // The built page is part of the bundle too: a claim written in index.html changes no script.
+  const paths = Object.fromEntries([...scripts.map((file) => [file, join(ROOT, 'dist/assets', file)]), ['index.html', join(ROOT, 'dist/index.html')]]);
+  const hashes = Object.fromEntries(Object.keys(paths).sort().map((file) => [file, sha256(readFileSync(paths[file]))]));
   return { digest: sha256(JSON.stringify(hashes)), files: hashes };
 }
 

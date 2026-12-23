@@ -31,16 +31,18 @@ function initTabs(): void {
       const panelId = tab.getAttribute('aria-controls');
       if (panelId) history.replaceState(null, '', `#${panelId}`);
     }
-    const list = tab.closest<HTMLElement>('.tab-list');
-    if (list) {
-      const offset = tab.getBoundingClientRect().left - list.getBoundingClientRect().left;
-      if (offset < 0) list.scrollLeft += offset;
-      else if (offset + tab.offsetWidth > list.clientWidth) list.scrollLeft += offset + tab.offsetWidth - list.clientWidth;
-    }
     if (focus) tab.focus();
   };
+  /** Brings the opened panel's top to just under the sticky top bar (its scroll-margin-top). */
+  const showPanel = (tab: HTMLButtonElement): void => {
+    document.getElementById(tab.getAttribute('aria-controls') ?? '')?.scrollIntoView({ block: 'start' });
+  };
   tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => activate(tab, false, true));
+    tab.addEventListener('click', (event) => {
+      activate(tab, false, true);
+      // Pointer clicks only: from the keyboard, and from the beginner path, the strip stays in view.
+      if (event.detail > 0) showPanel(tab);
+    });
     tab.addEventListener('keydown', (event) => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
@@ -58,13 +60,12 @@ function initTabs(): void {
     if (legacy) history.replaceState(null, '', '#challenge');
     const hash = location.hash.startsWith('#share=') ? 'challenge' : location.hash.slice(1);
     const tab = tabs.find((candidate) => candidate.id === hash || candidate.getAttribute('aria-controls') === hash);
-    if (tab) activate(tab);
+    if (!tab) return;
+    activate(tab);
+    // The panel was still hidden when the browser looked for the fragment, so bring it into view here.
+    showPanel(tab);
   };
   window.addEventListener('hashchange', activateFromHash);
-  window.addEventListener('resize', () => {
-    const active = tabs.find((candidate) => candidate.getAttribute('aria-selected') === 'true');
-    if (active) activate(active);
-  });
   activateFromHash();
 }
 
@@ -95,6 +96,12 @@ function initBeginnerRoute(): void {
   });
 }
 
+/** Lands a link to Further reading, and to #lecture-reading, the address the section had before. */
+function landOnFurtherReading(): void {
+  if (location.hash === '#lecture-reading') history.replaceState(null, '', '#further-reading');
+  if (location.hash === '#further-reading') query<HTMLElement>('#further-reading').scrollIntoView({ block: 'start' });
+}
+
 function renderKatStatus(): void {
   const strip = query<HTMLElement>('#kat-strip');
   const summary = query<HTMLElement>('#kat-summary');
@@ -110,7 +117,8 @@ initTabs();
 initBeginnerRoute();
 renderKatStatus();
 hydrateIcons();
-void initCpa();
+// Exhibit 01 draws itself once its RSA key exists, which can move everything below it: land again then.
+void initCpa().then(landOnFurtherReading);
 initCca();
 initForgery();
 initSwitching();
@@ -120,3 +128,5 @@ initMultiKey();
 void initHybridProof();
 initTcr();
 initStudent();
+window.addEventListener('hashchange', landOnFurtherReading);
+landOnFurtherReading();

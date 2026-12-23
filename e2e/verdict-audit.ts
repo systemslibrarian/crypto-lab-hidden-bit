@@ -104,9 +104,11 @@ const DIGIT_PLUS_UNIT = /\d[\d,.]*(?:\s*(?:KB|MB|bits?|bytes?|ops?|operations?|m
 
 /**
  * Where the measurement rule applies: everything inside <main>, which is every
- * exhibit panel and nothing else. The exhibit index chips in the tab bar
- * (`<span>01</span>`) and the footer's scripture citation are numbers that are
- * not measurements and do not live in a result region.
+ * exhibit panel and the scope note that closes the exhibits. No block is exempt:
+ * the note's package versions are a marker like any other (package-versions).
+ * The exhibit index chips in the exhibit strip (`<span>01</span>`) and the
+ * footer's scripture citation are numbers that are not measurements and do not
+ * live in a result region.
  */
 const RESULT_REGION = 'main';
 

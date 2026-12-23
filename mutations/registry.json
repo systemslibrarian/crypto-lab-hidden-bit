@@ -894,6 +894,28 @@
       "grep": "sample claim brackets deterministic and sampled orders",
       "why": "Counts every sampled game as a win, so the fold family's plant-shift key-first sample, pinned at exactly 0 of 64 because the planted pair is not a fold collision, reports 64 of 64 and the deterministic-zero branch fails.",
       "scope": "The 64-of-64 branches cannot distinguish this mutation; the zero branch is the kill, recorded from this marker's own test."
+    },
+    {
+      "id": "package-pin-drifts-from-the-manifest",
+      "marker": "package-versions",
+      "family": "claim",
+      "file": "index.html",
+      "find": "pinned at <code>^2.4.0</code>",
+      "replace": "pinned at <code>^2.3.0</code>",
+      "spec": "e2e/claims.spec.ts",
+      "grep": "package versions claim names the pinned range and the audited versions",
+      "why": "States the last audited curves version as the shipped pin, so the page would claim audit coverage it does not have; the expected range is read from package.json."
+    },
+    {
+      "id": "curves-audit-moved-to-the-shipped-version",
+      "marker": "package-versions",
+      "family": "claim",
+      "file": "index.html",
+      "find": "latest independent audit at version 2.3.0",
+      "replace": "latest independent audit at version 2.4.0",
+      "spec": "e2e/claims.spec.ts",
+      "grep": "package versions claim names the pinned range and the audited versions",
+      "why": "Moves the recorded curves audit onto the shipped version; the audited version is pinned here and, in src/noble-audit.test.ts, read from the library's own README."
     }
   ]
 }

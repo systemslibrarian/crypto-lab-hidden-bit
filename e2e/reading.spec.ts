@@ -3,7 +3,8 @@ import { boot } from './gate';
 import { formatUnmarked, unmarkedVerdicts } from './verdict-audit';
 
 /**
- * Further reading on the lecture-note cards (src/game/lecture/reading.ts).
+ * Further reading on the lecture-note cards (src/game/lecture/reading.ts, with
+ * each citation and DOI from src/reading.json).
  * The card prints the citation and links the DOI; the DOI itself stays out of
  * the card's text, because the card is inside the audited result region.
  */
@@ -43,9 +44,11 @@ test('the page has a visible further-reading section listing every paper with it
   for (const preference of ['light', 'dark'] as const) {
   await page.emulateMedia({ colorScheme: preference });
   await boot(page);
-  const section = page.locator('#lecture-reading');
+  // Generated from src/reading.json by scripts/reading-sync.mjs.
+  const section = page.locator('#further-reading');
   expect(await section.evaluate((element) => element.closest('main') === null)).toBe(true);
-  await expect(section.locator('ul.reading-list')).toHaveAttribute('data-component-release', '2026.12.10.1');
+  // The generated list carries no component release; the Challenge that the list serves does.
+  await expect(page.locator('#challenge')).toHaveAttribute('data-runner-release', '2026.12.10.1');
   await expect(section.getByRole('heading', { name: 'Further reading', exact: true })).toBeVisible();
   await expect(section.locator('a[href^="https://doi.org/"]')).toHaveText([
     'doi:10.1137/0217022',
@@ -64,5 +67,44 @@ test('the page has a visible further-reading section listing every paper with it
   await expect(section).toBeVisible();
   const findings = await unmarkedVerdicts(page);
   expect(findings, formatUnmarked(findings)).toEqual([]);
+  }
+});
+
+test('the page ends with Further reading, Related demos and the verse, in the exhibits column', async ({ page }) => {
+  for (const width of [1280, 380]) {
+    await page.setViewportSize({ width, height: 800 });
+    await boot(page);
+    await expect(page.locator('.related-demos a')).toHaveText(['RSA Forge', 'ECDSA Forge', 'KEM Trap', 'Protocol Checker']);
+    const end = await page.evaluate(() => {
+      const edges = (selector: string): number[] => {
+        const box = document.querySelector(selector)!.getBoundingClientRect();
+        return [Math.round(box.left), Math.round(box.right)];
+      };
+      return {
+        last: Array.from(document.querySelector('#app')!.children).slice(-4).map((element) => element.id || element.className || element.tagName),
+        column: edges('#panel-cpa'),
+        blocks: ['.exhibit-strip', '#further-reading', '.related-demos', '.scripture-footer'].map(edges),
+      };
+    });
+    expect(end.last).toEqual(['MAIN', 'further-reading', 'related-demos', 'scripture-footer']);
+    for (const block of end.blocks) expect(block).toEqual(end.column);
+    await expect(page.locator('.scripture-footer')).toHaveText('So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31');
+  }
+});
+
+test('a link to Further reading, at its present and its old address, lands on it just under the top bar', async ({ page }) => {
+  for (const width of [1280, 380]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const address of ['./#further-reading', './#lecture-reading']) {
+      await page.goto('about:blank');
+      await page.goto(address);
+      await expect(page).toHaveURL(/#further-reading$/);
+      // Exhibit 01 draws itself late and moves the section; the landing must hold after that.
+      await expect(page.locator('#cpa-scheme')).toBeEnabled({ timeout: 30_000 });
+      const gap = (): Promise<number> => page.evaluate(() =>
+        document.querySelector('#further-reading')!.getBoundingClientRect().top - document.querySelector('.cl-topbar')!.getBoundingClientRect().bottom);
+      await expect.poll(gap, { message: `${address} at ${width}px` }).toBeGreaterThanOrEqual(0);
+      await expect.poll(gap, { message: `${address} at ${width}px` }).toBeLessThanOrEqual(40);
+    }
   }
 });

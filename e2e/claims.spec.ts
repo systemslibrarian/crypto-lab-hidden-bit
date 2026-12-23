@@ -1,4 +1,5 @@
 import { createCipheriv, createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { claimField, expectVerdict, readClaim } from './verdict-audit';
 import { SWITCHING_BITS, SWITCHING_QUERIES, SWITCHING_TRIALS } from './switching-params';
@@ -601,6 +602,30 @@ test('all vulnerable choices are labelled and never selected by default', async 
   await expect(page.locator('#cca-scheme')).toHaveValue('rsa-oaep-cca');
   await openTab(page, 'Signature oracle');
   await expect(page.locator('#forgery-scheme')).toHaveValue('rsa-pss');
+});
+
+test('the package versions claim names the pinned range and the audited versions', async ({ page }) => {
+  await boot(page);
+  // The shipped range comes from package.json, and the versions installed from it from the lockfile, never from the page.
+  const read = (file: string) => JSON.parse(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'));
+  const { dependencies } = read('package.json') as { dependencies: Record<string, string> };
+  const { packages } = read('package-lock.json') as { packages: Record<string, { version: string }> };
+  const pin = dependencies['@noble/curves']!;
+  expect(dependencies['@noble/ciphers'], 'one range is named for both packages').toBe(pin);
+
+  const claim = await readClaim(page, 'package-versions');
+  expect(claim.text).toContain(`use Noble packages, pinned at ${pin}.`);
+  // src/noble-audit.test.ts checks these two records against each library's own README.
+  const audits = { curves: '2.3.0', ciphers: '1.0.0' } as const;
+  expect(claim.text).toContain(`@noble/curves records its latest independent audit at version ${audits.curves} (Trail of Bits, August 2026)`);
+  expect(claim.text).toContain(`@noble/ciphers at version ${audits.ciphers} (cure53, September 2024)`);
+  expect(claim.text).toContain('neither audit covers the version shipped here');
+  for (const [name, audited] of Object.entries(audits)) {
+    const shipped = packages[`node_modules/@noble/${name}`]!.version;
+    expect(shipped.localeCompare(audited, 'en', { numeric: true }), `${name} ${shipped} is later than its audit`).toBeGreaterThan(0);
+  }
+  // No other version number stands in the marker, where the outside-marker rule would not see it.
+  expect(claim.text.match(/\d+\.\d+(?:\.\d+)?/g)).toEqual([pin.replace('^', ''), audits.curves, audits.ciphers]);
 });
 
 /* ── Exhibit 08: target collision resistance (S09) ────────────────────── */

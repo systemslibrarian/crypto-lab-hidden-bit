@@ -195,55 +195,65 @@ body {
 .kat-strip strong { display: block; font-size: .84rem; }
 .kat-strip span:not(.kat-mark) { display: block; margin-top: .18rem; color: var(--text-dim); font-size: .75rem; line-height: 1.45; }
 
-.exhibit-nav {
-  position: sticky;
-  top: 64px;
-  z-index: 20;
-  margin: 0 -1px;
-  background-color: color-mix(in srgb, var(--bg) 94%, transparent);
-  backdrop-filter: blur(10px);
-  scroll-margin-top: 64px;
-}
-.tab-list {
+/* The exhibit strip: the nine tabs (role="tablist"), numbered, Challenge last. It scrolls with the page.
+   --strip-line is the cell boundary: 5.03:1 on the page, 4.39:1 on a cell and 4.02:1 on a hovered cell.
+   Each cell draws its own top and left line as a real border, the edge e2e/nontext.ts measures (it does
+   not read box-shadow); the list draws the right and bottom edge. */
+.exhibit-nav { scroll-margin-top: 5rem; }
+.exhibit-strip { --strip-line: var(--border-strong); margin: 1.25rem 0; }
+.exhibit-strip[role="tablist"] {
   display: grid;
-  /* All nine exhibits fit the 1180px column without scrolling; labels wrap to two lines.
-     Below 980px the strip keeps a 142px minimum per tab and scrolls (rule further down). */
   grid-template-columns: repeat(9, minmax(0, 1fr));
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: 6px 6px 0 0;
+  gap: 0;
+  padding: 0;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
 }
-.tab-btn {
+.exhibit-strip-item {
+  position: relative;
+  display: flex;
   min-width: 0;
-  min-height: 54px;
-  padding: .7rem .65rem;
+  min-height: 3.25rem;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  margin: 0;
+  padding: .65rem .6rem;
   border: 0;
-  border-right: 1px solid var(--border-strong);
-  border-bottom: 3px solid var(--border-strong);
-  background-color: var(--bg-raised);
-  color: var(--text-dim);
-  font: 500 .75rem/1.25 var(--mono);
+  border-top: 1px solid var(--strip-line);
+  border-left: 1px solid var(--strip-line);
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background-color: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.25;
   text-align: left;
   cursor: pointer;
 }
-.tab-btn:last-child { border-right: 0; }
-@media (max-width: 980px) {
-  .tab-list { grid-template-columns: repeat(9, minmax(142px, 1fr)); }
-  .tab-btn { min-width: 142px; padding: .7rem .8rem; }
+.exhibit-strip-num { display: block; margin-bottom: .2rem; color: var(--text-dim); font-size: .68rem; letter-spacing: .08em; }
+/* "Advanced" follows the title in the tab's name and is drawn beside the number. */
+.exhibit-strip-item .level-tag { position: absolute; top: .6rem; right: .4rem; margin: 0; color: var(--text-dim); font-size: .56rem; }
+.exhibit-strip-item:hover { background-color: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+/* Inside the cell, because the strip clips its rounded corners. */
+#app .exhibit-strip-item:focus-visible { outline-offset: -3px; }
+.exhibit-strip-item[aria-selected="true"] { border-bottom-color: var(--accent); }
+.exhibit-strip-item[aria-selected="true"] .exhibit-strip-num { color: var(--accent-hover); }
+/* Nine cells fill three rows of three in a narrower window and on a phone: no sideways scrolling. */
+@media (max-width: 1040px) {
+  .exhibit-strip[role="tablist"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-.tab-btn span { display: block; margin-bottom: .2rem; color: var(--text-muted); font-size: .62rem; }
-.tab-btn .level-tag { display: inline-block; margin: 0 0 0 .35rem; font-size: .56rem; }
-.tab-btn:hover { background-color: var(--surface-2); color: var(--text); }
-.tab-btn[aria-selected='true'] { border-bottom-color: var(--accent); background-color: var(--surface); color: var(--text); }
-.tab-btn[aria-selected='true'] span { color: var(--accent-hover); }
 
 .experiment-panel {
   min-height: 720px;
   padding: 1.5rem;
   border: 1px solid var(--border);
-  border-top: 0;
-  border-radius: 0 0 6px 6px;
+  border-radius: 6px;
   background-color: color-mix(in srgb, var(--surface) 94%, transparent);
+  scroll-margin-top: 5rem; /* clears the sticky top bar */
 }
 
 .panel-loading {
@@ -550,12 +560,6 @@ td { color: var(--text-dim); }
 .guard-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; padding-bottom: .5rem; }
 .guard-grid p { margin: 0; padding-left: .65rem; border-left: 2px solid var(--border-strong); color: var(--text-dim); font-size: .65rem; line-height: 1.5; }
 
-.lecture-reading { margin-top: 2rem; padding: 1.5rem 1.25rem; border: 1px solid var(--border); background-color: var(--bg-raised); }
-.lecture-reading h2 { margin: .2rem 0 .6rem; }
-.lecture-reading p { margin: 0 0 .8rem; color: var(--text-dim); }
-.reading-list { margin: 0; padding-left: 1.2rem; line-height: 1.6; }
-.reading-list li { margin-bottom: .6rem; }
-.reading-refs { margin-right: .4rem; color: var(--text); font-weight: 600; }
 .scope-band { margin-top: 2rem; padding: 2rem 0; border-block: 1px solid var(--border); }
 .scope-heading { display: grid; grid-template-columns: minmax(12rem, .7fr) minmax(18rem, 1.3fr); column-gap: 2rem; align-items: end; }
 .scope-heading .section-index { grid-column: 1; }
@@ -569,8 +573,42 @@ td { color: var(--text-dim); }
 .sources { margin: 1rem 0; padding: 0 1rem; border: 1px solid var(--border); background-color: var(--bg-raised); }
 .sources p { margin: 0 0 1rem; color: var(--text-dim); font-size: .7rem; line-height: 1.6; }
 
-.scripture-footer { margin-top: 2rem; padding: 1.4rem 0 2.2rem; border-top: 1px solid var(--border); color: var(--text-muted); text-align: center; }
-.scripture-footer p { margin: .4rem 0; font-size: .68rem; line-height: 1.55; }
+/* The end of the page, in the exhibits' column (#app): Further reading and Related demos, generated from
+   src/reading.json and src/related.json by scripts/reading-sync.mjs, then the scripture footer. The #app
+   prefix on the pills outranks "#app a". */
+#further-reading,
+.related-demos,
+.scripture-footer { box-sizing: border-box; }
+#further-reading {
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--surface);
+  scroll-margin-top: 5rem; /* clears the sticky top bar */
+}
+#further-reading h2,
+.related-demos h2 { margin: 0 0 .5rem; font-family: var(--display); font-size: 1.3rem; line-height: 1.3; }
+#further-reading > p { margin: 0 0 .85rem; color: var(--text-dim); line-height: 1.55; }
+#further-reading ul { display: grid; gap: .65rem; margin: 0; padding-left: 1.25rem; }
+#further-reading li { line-height: 1.55; overflow-wrap: anywhere; }
+.related-demos { margin: 0 0 1.5rem; }
+.related-demos ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+#app .related-demos a {
+  display: inline-block;
+  padding: .4rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--accent-hover);
+  text-decoration: none;
+}
+#app .related-demos a:hover,
+#app .related-demos a:focus-visible { border-color: var(--accent-hover); text-decoration: underline; }
+.scripture-footer { margin: 0; padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--border); color: var(--text-dim); text-align: center; }
+.scripture-footer p { margin: .35rem 0; line-height: 1.55; }
+@media (max-width: 480px) {
+  #further-reading { padding: 1rem .9rem .85rem; }
+}
 
 @media (max-width: 900px) {
   .route-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -595,9 +633,7 @@ td { color: var(--text-dim); }
   .scope-heading .section-index,
   .scope-heading h2,
   .scope-heading > p:last-child { grid-column: 1; grid-row: auto; }
-  .exhibit-nav { top: 62px; scroll-margin-top: 62px; }
   .route-steps { grid-template-columns: 1fr; }
-  .tab-list { grid-template-columns: repeat(9, minmax(142px, 1fr)); }
   .experiment-panel { min-height: 640px; padding: 1rem; }
   .control-deck { grid-template-columns: 1fr; }
   .proof-controls .button-row { justify-content: flex-start; }

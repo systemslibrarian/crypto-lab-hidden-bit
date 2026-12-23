@@ -2,39 +2,23 @@
   "papers": {
     "lubyRackoff": {
       "doi": "10.1137/0217022",
-      "cite": "Michael Luby and Charles Rackoff, “How to Construct Pseudorandom Permutations from Pseudorandom Functions,” SIAM Journal on Computing 17(2), 1988, pp. 373–386",
-      "short": "Luby and Rackoff (SIAM J. Comput. 1988)",
-      "library": "CL19015",
-      "checkedUtc": "2026-12-10T21:40:29.352358+00:00"
+      "short": "Luby and Rackoff (SIAM J. Comput. 1988)"
     },
     "bht": {
       "doi": "10.1145/2976749.2978390",
-      "cite": "Mihir Bellare, Viet Tung Hoang and Stefano Tessaro, “Message-Recovery Attacks on Feistel-Based Format Preserving Encryption,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 444–455",
-      "short": "Bellare, Hoang and Tessaro (CCS 2016)",
-      "library": "CL394",
-      "checkedUtc": "2026-12-10T21:40:29.743115+00:00"
+      "short": "Bellare, Hoang and Tessaro (CCS 2016)"
     },
     "bdjr": {
       "doi": "10.1109/SFCS.1997.646128",
-      "cite": "M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A concrete security treatment of symmetric encryption,” Proceedings 38th Annual Symposium on Foundations of Computer Science, 1997, pp. 394–403",
-      "short": "Bellare, Desai, Jokipii and Rogaway (FOCS 1997)",
-      "library": "CL18215",
-      "checkedUtc": "2026-12-10T21:40:29.392991+00:00",
-      "yearSource": "1997 IEEE copyright on saved article p.394; Crossref record has no year."
+      "short": "Bellare, Desai, Jokipii and Rogaway (FOCS 1997)"
     },
     "brs": {
       "doi": "10.1007/3-540-45708-9_21",
-      "cite": "John Black, Phillip Rogaway and Thomas Shrimpton, “Black-Box Analysis of the Block-Cipher-Based Hash-Function Constructions from PGV,” Advances in Cryptology — CRYPTO 2002, 2002, pp. 320–335",
-      "short": "Black, Rogaway and Shrimpton (CRYPTO 2002)",
-      "library": "EP2002-0066",
-      "checkedUtc": "2026-12-10T21:40:29.769325+00:00"
+      "short": "Black, Rogaway and Shrimpton (CRYPTO 2002)"
     },
     "jutla": {
       "doi": "10.1007/3-540-44987-6_32",
-      "cite": "Charanjit S. Jutla, “Encryption Modes with Almost Free Message Integrity,” Advances in Cryptology — EUROCRYPT 2001, 2001, pp. 529–544",
-      "short": "Jutla (EUROCRYPT 2001)",
-      "library": "EP2000-0039",
-      "checkedUtc": "2026-12-10T21:40:35.902789+00:00"
+      "short": "Jutla (EUROCRYPT 2001)"
     }
   },
   "exhibits": {

@@ -1,0 +1,92 @@
+{
+  "checkedUtc": "2026-12-10",
+  "scope": "One record per DOI entry in src/reading.json, moved from src/game/lecture/reading-data.json when the list took the shared format. Every DOI was checked against Crossref on 2026-12-10 (crossrefCheckedAt is that lookup's own time). Titles, authors, years, venues and pages are the parts of the citation recorded with that check; no bibliographic host was queried again for this file.",
+  "records": [
+    {
+      "doi": "10.1137/0217022",
+      "title": "How to Construct Pseudorandom Permutations from Pseudorandom Functions",
+      "authors": [
+        "Michael Luby",
+        "Charles Rackoff"
+      ],
+      "year": 1988,
+      "venue": "SIAM Journal on Computing",
+      "volume": "17",
+      "issue": "2",
+      "pages": "373–386",
+      "catalogId": "CL19015",
+      "citation": "Michael Luby and Charles Rackoff, “How to Construct Pseudorandom Permutations from Pseudorandom Functions,” SIAM Journal on Computing 17(2), 1988, pp. 373–386.",
+      "checkedUtc": "2026-12-10",
+      "crossrefCheckedAt": "2026-12-10T21:40:29.352358+00:00",
+      "metadataSource": "Crossref"
+    },
+    {
+      "doi": "10.1145/2976749.2978390",
+      "title": "Message-Recovery Attacks on Feistel-Based Format Preserving Encryption",
+      "authors": [
+        "Mihir Bellare",
+        "Viet Tung Hoang",
+        "Stefano Tessaro"
+      ],
+      "year": 2016,
+      "venue": "Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security",
+      "pages": "444–455",
+      "catalogId": "CL394",
+      "citation": "Mihir Bellare, Viet Tung Hoang and Stefano Tessaro, “Message-Recovery Attacks on Feistel-Based Format Preserving Encryption,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 444–455.",
+      "checkedUtc": "2026-12-10",
+      "crossrefCheckedAt": "2026-12-10T21:40:29.743115+00:00",
+      "metadataSource": "Crossref"
+    },
+    {
+      "doi": "10.1109/SFCS.1997.646128",
+      "title": "A concrete security treatment of symmetric encryption",
+      "authors": [
+        "M. Bellare",
+        "A. Desai",
+        "E. Jokipii",
+        "P. Rogaway"
+      ],
+      "year": 1997,
+      "venue": "Proceedings 38th Annual Symposium on Foundations of Computer Science",
+      "pages": "394–403",
+      "catalogId": "CL18215",
+      "citation": "M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A concrete security treatment of symmetric encryption,” Proceedings 38th Annual Symposium on Foundations of Computer Science, 1997, pp. 394–403.",
+      "checkedUtc": "2026-12-10",
+      "crossrefCheckedAt": "2026-12-10T21:40:29.392991+00:00",
+      "metadataSource": "Crossref",
+      "yearSource": "1997 IEEE copyright on saved article p.394; Crossref record has no year."
+    },
+    {
+      "doi": "10.1007/3-540-45708-9_21",
+      "title": "Black-Box Analysis of the Block-Cipher-Based Hash-Function Constructions from PGV",
+      "authors": [
+        "John Black",
+        "Phillip Rogaway",
+        "Thomas Shrimpton"
+      ],
+      "year": 2002,
+      "venue": "Advances in Cryptology — CRYPTO 2002",
+      "pages": "320–335",
+      "catalogId": "EP2002-0066",
+      "citation": "John Black, Phillip Rogaway and Thomas Shrimpton, “Black-Box Analysis of the Block-Cipher-Based Hash-Function Constructions from PGV,” Advances in Cryptology — CRYPTO 2002, 2002, pp. 320–335.",
+      "checkedUtc": "2026-12-10",
+      "crossrefCheckedAt": "2026-12-10T21:40:29.769325+00:00",
+      "metadataSource": "Crossref"
+    },
+    {
+      "doi": "10.1007/3-540-44987-6_32",
+      "title": "Encryption Modes with Almost Free Message Integrity",
+      "authors": [
+        "Charanjit S. Jutla"
+      ],
+      "year": 2001,
+      "venue": "Advances in Cryptology — EUROCRYPT 2001",
+      "pages": "529–544",
+      "catalogId": "EP2000-0039",
+      "citation": "Charanjit S. Jutla, “Encryption Modes with Almost Free Message Integrity,” Advances in Cryptology — EUROCRYPT 2001, 2001, pp. 529–544.",
+      "checkedUtc": "2026-12-10",
+      "crossrefCheckedAt": "2026-12-10T21:40:35.902789+00:00",
+      "metadataSource": "Crossref"
+    }
+  ]
+}

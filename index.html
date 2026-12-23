@@ -156,33 +156,33 @@
       </section>
 
       <nav class="exhibit-nav" aria-label="Security game exhibits">
-        <div class="tab-list" role="tablist" aria-label="Hidden Bit exhibits">
-          <button class="tab-btn" role="tab" id="tab-cpa" aria-selected="true" aria-controls="panel-cpa" data-panel="cpa">
-            <span>01</span> Hidden-bit game
+        <div class="tab-list exhibit-strip" role="tablist" aria-label="Hidden Bit exhibits">
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-cpa" aria-selected="true" aria-controls="panel-cpa" data-panel="cpa">
+            <span class="exhibit-strip-num" aria-hidden="true">01</span> Hidden-bit game
           </button>
-          <button class="tab-btn" role="tab" id="tab-cca" aria-selected="false" aria-controls="panel-cca" data-panel="cca" tabindex="-1">
-            <span>02</span> CCA2 oracle
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-cca" aria-selected="false" aria-controls="panel-cca" data-panel="cca" tabindex="-1">
+            <span class="exhibit-strip-num" aria-hidden="true">02</span> CCA2 oracle
           </button>
-          <button class="tab-btn" role="tab" id="tab-forgery" aria-selected="false" aria-controls="panel-forgery" data-panel="forgery" tabindex="-1">
-            <span>03</span> Signature oracle
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-forgery" aria-selected="false" aria-controls="panel-forgery" data-panel="forgery" tabindex="-1">
+            <span class="exhibit-strip-num" aria-hidden="true">03</span> Signature oracle
           </button>
-          <button class="tab-btn" role="tab" id="tab-switching" aria-selected="false" aria-controls="panel-switching" data-panel="switching" tabindex="-1">
-            <span>04</span> PRP / PRF
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-switching" aria-selected="false" aria-controls="panel-switching" data-panel="switching" tabindex="-1">
+            <span class="exhibit-strip-num" aria-hidden="true">04</span> PRP / PRF
           </button>
-          <button class="tab-btn" role="tab" id="tab-reduction" aria-selected="false" aria-controls="panel-reduction" data-panel="reduction" tabindex="-1">
-            <span>05 <span class="level-tag">Advanced</span></span> DDH reduction
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-reduction" aria-selected="false" aria-controls="panel-reduction" data-panel="reduction" tabindex="-1">
+            <span class="exhibit-strip-num" aria-hidden="true">05</span> DDH reduction <span class="level-tag">Advanced</span>
           </button>
-          <button class="tab-btn" role="tab" id="tab-multi-key" aria-selected="false" aria-controls="panel-multi-key" data-panel="multi-key" tabindex="-1">
-            <span>06</span> Multi-key toy
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-multi-key" aria-selected="false" aria-controls="panel-multi-key" data-panel="multi-key" tabindex="-1">
+            <span class="exhibit-strip-num" aria-hidden="true">06</span> Multi-key toy
           </button>
-          <button class="tab-btn" role="tab" id="tab-hybrid-proof" aria-selected="false" aria-controls="panel-hybrid-proof" data-panel="hybrid-proof" tabindex="-1">
-            <span>07 <span class="level-tag">Advanced</span></span> Hybrid proof
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-hybrid-proof" aria-selected="false" aria-controls="panel-hybrid-proof" data-panel="hybrid-proof" tabindex="-1">
+            <span class="exhibit-strip-num" aria-hidden="true">07</span> Hybrid proof <span class="level-tag">Advanced</span>
           </button>
-          <button class="tab-btn" role="tab" id="tab-tcr" aria-selected="false" aria-controls="panel-tcr" data-panel="tcr" tabindex="-1">
-            <span>08 <span class="level-tag">Advanced</span></span> Target collisions
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-tcr" aria-selected="false" aria-controls="panel-tcr" data-panel="tcr" tabindex="-1">
+            <span class="exhibit-strip-num" aria-hidden="true">08</span> Target collisions <span class="level-tag">Advanced</span>
           </button>
-          <button class="tab-btn" role="tab" id="tab-student" aria-selected="false" aria-controls="challenge" data-panel="student" tabindex="-1">
-            <span>09</span> Challenge
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-student" aria-selected="false" aria-controls="challenge" data-panel="student" tabindex="-1">
+            <span class="exhibit-strip-num" aria-hidden="true">09</span> Challenge
           </button>
         </div>
       </nav>
@@ -197,63 +197,87 @@
         <section id="panel-hybrid-proof" class="experiment-panel" role="tabpanel" aria-labelledby="tab-hybrid-proof" hidden></section>
         <section id="panel-tcr" class="experiment-panel" role="tabpanel" aria-labelledby="tab-tcr" hidden></section>
         <section id="challenge" class="experiment-panel" role="tabpanel" aria-labelledby="tab-student" hidden></section>
+
+        <div class="lab-scope">
+          <section class="scope-band" aria-labelledby="scope-title">
+            <div class="scope-heading">
+              <p class="section-index">BOUNDARIES</p>
+              <h2 id="scope-title">What this lab is, and is not</h2>
+              <p>Real browser cryptography inside faithfully sampled games. Not production crypto; session keys stay in memory. Built-in exhibits expose internals for teaching, while the student-code interface reveals the hidden bit only after a committed guess.</p>
+            </div>
+            <div class="scope-columns">
+              <div>
+                <h3>What is real</h3>
+                <p data-claim="package-versions">AES CBC/CTR/GCM and RSA OAEP/PSS use WebCrypto. AES-ECB, ristretto255 ElGamal, secp256k1 ECDSA, and Ed25519 use Noble packages, pinned at <code>^2.4.0</code>. “Audited” is narrower than it sounds: @noble/curves records its latest independent audit at version 2.3.0 (Trail of Bits, August 2026) and @noble/ciphers at version 1.0.0 (cure53, September 2024), so neither audit covers the version shipped here — which is why every one of these primitives is pinned to published vectors instead. In the hidden-bit guessing exhibits, the challenger bit always comes from <code>crypto.getRandomValues</code>; the target-collision search game has no challenger bit.</p>
+              </div>
+              <div>
+                <h3>What is idealized</h3>
+                <p>The switching game's PRP and PRF are mathematical ideal oracles, sampled lazily. The GGM tree instead uses real AES and a deliberately broken comparison generator, with its seed visible for teaching. Trial counts are capped at 5,000; a sample is not a proof.</p>
+              </div>
+              <div>
+                <h3>What this is not</h3>
+                <p>No proof assistant or symbolic analysis; see <a href="https://systemslibrarian.github.io/crypto-lab-protocol-checker/">Protocol Checker</a>. No CCA1, NM-CPA, TLS or Signal claims, or deployed-system verdicts. Exhibit 09 supports bounded student-written Python against the stated distinguishing and collision games; it is a classroom experiment, not an exam security boundary.</p>
+              </div>
+              <div>
+                <h3>Where KEMs fit</h3>
+                <p>KEM notions stay outside this game board; see <a href="https://systemslibrarian.github.io/crypto-lab-kem-trap/">KEM Trap</a> for ML-KEM. No result label uses the word “secure”; it reports an attack or no advantage from named adversaries.</p>
+              </div>
+            </div>
+            <details class="definition-table">
+              <summary>Nearby definitions intentionally left out</summary>
+              <div class="table-scroll" role="region" aria-label="Out-of-scope definition comparison" tabindex="0">
+                <table>
+                  <thead><tr><th>Definition</th><th>Extra power</th><th>Why it is not an exhibit here</th></tr></thead>
+                  <tbody>
+                    <tr><td>CCA1</td><td>Decrypt before, not after, the challenge</td><td>CCA2 makes the sharper oracle boundary visible.</td></tr>
+                    <tr><td>NM-CPA</td><td>Forbids useful ciphertext relations</td><td>The ElGamal CCA act shows malleability without claiming the full equivalence story.</td></tr>
+                    <tr><td>KEM security</td><td>Challenges an encapsulated key</td><td>That interface belongs in the linked KEM lab.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </section>
+
+          <details class="sources">
+            <summary>Definitions and primary sources</summary>
+            <p>
+              Goldwasser–Micali (1984) · Rackoff–Simon (1991) · Goldreich–Levin (1989) · Bellare–Desai–Pointcheval–Rogaway (1998) · Goldwasser–Micali–Rivest (1988) · Bellare–Rogaway (2006) · Shoup (2004) · FIPS 197 · RFC 6979 · RFC 8032.
+            </p>
+          </details>
+        </div>
       </main>
 
-      <section id="lecture-reading" class="lecture-reading" aria-labelledby="lecture-reading-title"></section>
+      <!-- BEGIN GENERATED FURTHER READING -->
 
-      <section class="scope-band" aria-labelledby="scope-title">
-        <div class="scope-heading">
-          <p class="section-index">BOUNDARIES</p>
-          <h2 id="scope-title">What this lab is, and is not</h2>
-          <p>Real browser cryptography inside faithfully sampled games. Not production crypto; session keys stay in memory. Built-in exhibits expose internals for teaching, while the student-code interface reveals the hidden bit only after a committed guess.</p>
-        </div>
-        <div class="scope-columns">
-          <div>
-            <h3>What is real</h3>
-            <p>AES CBC/CTR/GCM and RSA OAEP/PSS use WebCrypto. AES-ECB, ristretto255 ElGamal, secp256k1 ECDSA, and Ed25519 use Noble packages, pinned at <code>^2.4.0</code>. “Audited” is narrower than it sounds: @noble/curves records its latest independent audit at version 2.3.0 (Trail of Bits, August 2026) and @noble/ciphers at version 1.0.0 (cure53, September 2024), so neither audit covers the version shipped here — which is why every one of these primitives is pinned to published vectors instead. In the hidden-bit guessing exhibits, the challenger bit always comes from <code>crypto.getRandomValues</code>; the target-collision search game has no challenger bit.</p>
-          </div>
-          <div>
-            <h3>What is idealized</h3>
-            <p>The switching game's PRP and PRF are mathematical ideal oracles, sampled lazily. The GGM tree instead uses real AES and a deliberately broken comparison generator, with its seed visible for teaching. Trial counts are capped at 5,000; a sample is not a proof.</p>
-          </div>
-          <div>
-            <h3>What this is not</h3>
-            <p>No proof assistant or symbolic analysis; see <a href="https://systemslibrarian.github.io/crypto-lab-protocol-checker/">Protocol Checker</a>. No CCA1, NM-CPA, TLS or Signal claims, or deployed-system verdicts. Exhibit 09 supports bounded student-written Python against the stated distinguishing and collision games; it is a classroom experiment, not an exam security boundary.</p>
-          </div>
-          <div>
-            <h3>Where KEMs fit</h3>
-            <p>KEM notions stay outside this game board; see <a href="https://systemslibrarian.github.io/crypto-lab-kem-trap/">KEM Trap</a> for ML-KEM. No result label uses the word “secure”; it reports an attack or no advantage from named adversaries.</p>
-          </div>
-        </div>
-        <details class="definition-table">
-          <summary>Nearby definitions intentionally left out</summary>
-          <div class="table-scroll" role="region" aria-label="Out-of-scope definition comparison" tabindex="0">
-            <table>
-              <thead><tr><th>Definition</th><th>Extra power</th><th>Why it is not an exhibit here</th></tr></thead>
-              <tbody>
-                <tr><td>CCA1</td><td>Decrypt before, not after, the challenge</td><td>CCA2 makes the sharper oracle boundary visible.</td></tr>
-                <tr><td>NM-CPA</td><td>Forbids useful ciphertext relations</td><td>The ElGamal CCA act shows malleability without claiming the full equivalence story.</td></tr>
-                <tr><td>KEM security</td><td>Challenges an encapsulated key</td><td>That interface belongs in the linked KEM lab.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </details>
-      </section>
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Challenge H4.</strong> Michael Luby and Charles Rackoff, “How to Construct Pseudorandom Permutations from Pseudorandom Functions,” SIAM Journal on Computing 17(2), 1988, pp. 373–386. <a href="https://doi.org/10.1137/0217022" target="_blank" rel="noopener noreferrer">doi:10.1137/0217022</a>. H4: Section 5 gives this two-round distinguisher before proving the three-round result under pseudorandom-function assumptions for the round functions.</li>
+      <li><strong>Challenge H6.</strong> Mihir Bellare, Viet Tung Hoang and Stefano Tessaro, “Message-Recovery Attacks on Feistel-Based Format Preserving Encryption,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 444–455. <a href="https://doi.org/10.1145/2976749.2978390" target="_blank" rel="noopener noreferrer">doi:10.1145/2976749.2978390</a>. H6: It goes past distinguishing: on small domains it recovers messages from the FF1 and FF3 standards.</li>
+      <li><strong>Challenge H7, H8, H9.</strong> M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A concrete security treatment of symmetric encryption,” Proceedings 38th Annual Symposium on Foundations of Computer Science, 1997, pp. 394–403. <a href="https://doi.org/10.1109/SFCS.1997.646128" target="_blank" rel="noopener noreferrer">doi:10.1109/SFCS.1997.646128</a>. H7: Sections two and three define left-or-right security and relate it to encryption of random plaintext. This exercise uses that left-or-right definition. H8: The paper compares real encryption with encryption of random plaintext. This exercise instead compares real ciphertext with uniform ciphertext strings; the definitions must be kept distinct. H9: Its CBC analysis gives every message a fresh random IV, which is exactly what chaining the IV gives up.</li>
+      <li><strong>Challenge H12, H13.</strong> John Black, Phillip Rogaway and Thomas Shrimpton, “Black-Box Analysis of the Block-Cipher-Based Hash-Function Constructions from PGV,” Advances in Cryptology — CRYPTO 2002, 2002, pp. 320–335. <a href="https://doi.org/10.1007/3-540-45708-9_21" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-45708-9_21</a>. H12: It classifies the sixty-four single-block-length PGV constructions in the ideal-cipher model. Compare the missing feed-forward here with Davies–Meyer in H13. H13: It proves Davies–Meyer collision resistant when the block cipher is ideal. DES is not: its complementation property is what this attack uses.</li>
+      <li><strong>Challenge H14, H15.</strong> Charanjit S. Jutla, “Encryption Modes with Almost Free Message Integrity,” Advances in Cryptology — EUROCRYPT 2001, 2001, pp. 529–544. <a href="https://doi.org/10.1007/3-540-44987-6_32" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-44987-6_32</a>. H14: Compare DCM with the randomized per-message seed variant of IAPM, which encrypts the IV under an independent key. The paper also gives safe sequential-IV variants; a public counter alone is not the flaw. H15: Compare DCM with the randomized per-message seed variant of IAPM, which encrypts the IV under an independent key. The paper also gives safe sequential-IV variants; a public counter alone is not the flaw.</li>
+    </ul>
+  </section>
 
-      <details class="sources">
-        <summary>Definitions and primary sources</summary>
-        <p>
-          Goldwasser–Micali (1984) · Rackoff–Simon (1991) · Goldreich–Levin (1989) · Bellare–Desai–Pointcheval–Rogaway (1998) · Goldwasser–Micali–Rivest (1988) · Bellare–Rogaway (2006) · Shoup (2004) · FIPS 197 · RFC 6979 · RFC 8032.
-        </p>
-      </details>
+<!-- END GENERATED FURTHER READING -->
+
+      <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-rsa-forge/">RSA Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/">ECDSA Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-kem-trap/">KEM Trap</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-protocol-checker/">Protocol Checker</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
       <footer class="scripture-footer">
-        <p class="footer-links">
-          Related demos:
-          <a href="https://systemslibrarian.github.io/crypto-lab-rsa-forge/">RSA Forge</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-ecdsa-forge/">ECDSA Forge</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-kem-trap/">KEM Trap</a>
-        </p>
         <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
       </footer>
     </div>

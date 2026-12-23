@@ -1,0 +1,42 @@
+[
+  {
+    "label": "Challenge H4",
+    "citation": "Michael Luby and Charles Rackoff, “How to Construct Pseudorandom Permutations from Pseudorandom Functions,” SIAM Journal on Computing 17(2), 1988, pp. 373–386.",
+    "doi": "10.1137/0217022",
+    "catalogId": "CL19015",
+    "checkedUtc": "2026-12-10",
+    "note": "H4: Section 5 gives this two-round distinguisher before proving the three-round result under pseudorandom-function assumptions for the round functions."
+  },
+  {
+    "label": "Challenge H6",
+    "citation": "Mihir Bellare, Viet Tung Hoang and Stefano Tessaro, “Message-Recovery Attacks on Feistel-Based Format Preserving Encryption,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 444–455.",
+    "doi": "10.1145/2976749.2978390",
+    "catalogId": "CL394",
+    "checkedUtc": "2026-12-10",
+    "note": "H6: It goes past distinguishing: on small domains it recovers messages from the FF1 and FF3 standards."
+  },
+  {
+    "label": "Challenge H7, H8, H9",
+    "citation": "M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A concrete security treatment of symmetric encryption,” Proceedings 38th Annual Symposium on Foundations of Computer Science, 1997, pp. 394–403.",
+    "doi": "10.1109/SFCS.1997.646128",
+    "catalogId": "CL18215",
+    "checkedUtc": "2026-12-10",
+    "note": "H7: Sections two and three define left-or-right security and relate it to encryption of random plaintext. This exercise uses that left-or-right definition. H8: The paper compares real encryption with encryption of random plaintext. This exercise instead compares real ciphertext with uniform ciphertext strings; the definitions must be kept distinct. H9: Its CBC analysis gives every message a fresh random IV, which is exactly what chaining the IV gives up."
+  },
+  {
+    "label": "Challenge H12, H13",
+    "citation": "John Black, Phillip Rogaway and Thomas Shrimpton, “Black-Box Analysis of the Block-Cipher-Based Hash-Function Constructions from PGV,” Advances in Cryptology — CRYPTO 2002, 2002, pp. 320–335.",
+    "doi": "10.1007/3-540-45708-9_21",
+    "catalogId": "EP2002-0066",
+    "checkedUtc": "2026-12-10",
+    "note": "H12: It classifies the sixty-four single-block-length PGV constructions in the ideal-cipher model. Compare the missing feed-forward here with Davies–Meyer in H13. H13: It proves Davies–Meyer collision resistant when the block cipher is ideal. DES is not: its complementation property is what this attack uses."
+  },
+  {
+    "label": "Challenge H14, H15",
+    "citation": "Charanjit S. Jutla, “Encryption Modes with Almost Free Message Integrity,” Advances in Cryptology — EUROCRYPT 2001, 2001, pp. 529–544.",
+    "doi": "10.1007/3-540-44987-6_32",
+    "catalogId": "EP2000-0039",
+    "checkedUtc": "2026-12-10",
+    "note": "H14: Compare DCM with the randomized per-message seed variant of IAPM, which encrypts the IV under an independent key. The paper also gives safe sequential-IV variants; a public counter alone is not the flaw. H15: Compare DCM with the randomized per-message seed variant of IAPM, which encrypts the IV under an independent key. The paper also gives safe sequential-IV variants; a public counter alone is not the flaw."
+  }
+]
