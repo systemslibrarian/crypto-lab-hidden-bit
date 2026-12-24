@@ -7,6 +7,15 @@ import { readFileSync } from 'node:fs';
 import records from '../../reading.json';
 import verification from '../../../docs/doi-verification.json';
 
+/** The papers that open the list for the exhibits. No Challenge exercise reads them, so no card or worksheet lists them. */
+const EXHIBIT_PAPERS = [
+  { label: 'Exhibit 01', catalogId: 'CL18657', doi: '10.1016/0022-0000(84)90070-9' },
+  { label: 'Exhibit 01, Challenge H9', catalogId: 'CL10588', doi: '10.1145/996943.996945' },
+  { label: 'Exhibit 02', catalogId: 'CL13813', doi: '10.1007/bfb0055716' },
+] as const;
+/** The rest of the list: the papers the Challenge exercises read. */
+const exerciseRecords = records.slice(EXHIBIT_PAPERS.length);
+
 describe('lecture reading list', () => {
   const ids = new Set(LECTURE_DEFINITIONS.map((definition) => definition.id));
 
@@ -26,7 +35,31 @@ describe('lecture reading list', () => {
     for (const paper of Object.values(PAPERS)) expect(paper.checkedUtc).toBe('2026-12-10');
     // The time of each Crossref lookup is kept in docs/doi-verification.json, one record per listed DOI.
     expect(verification.records.map((record) => record.doi)).toEqual(records.map((record) => record.doi));
-    for (const record of verification.records) expect(record.crossrefCheckedAt).toMatch(/^2026-12-10T/);
+    const crossrefRecords = verification.records.slice(EXHIBIT_PAPERS.length);
+    expect(crossrefRecords.map((record) => record.doi).sort()).toEqual(Object.values(PAPERS).map((paper) => paper.doi).sort());
+    for (const record of crossrefRecords) expect(record.crossrefCheckedAt).toMatch(/^2026-12-10T/);
+  });
+
+  it('opens with the three papers for Exhibits 01 and 02, each checked against OpenAlex on 24 Dec 2026', () => {
+    expect(records).toHaveLength(8);
+    const added = records.slice(0, EXHIBIT_PAPERS.length);
+    expect(added.map(({ label, catalogId, doi }) => ({ label, catalogId, doi }))).toEqual(EXHIBIT_PAPERS);
+    const page = readFileSync(new URL('../../../index.html', import.meta.url), 'utf8');
+    for (const record of added) {
+      expect(record.checkedUtc).toBe('2026-12-24');
+      for (const name of record.label.split(', ')) {
+        // Each label is a numbered exhibit on the page's strip or an exercise, and the note opens by naming it.
+        const exhibit = /^Exhibit (\d\d)$/.exec(name)?.[1];
+        const exercise = name.replace(/^Challenge /, '');
+        if (exhibit) expect(page).toContain(`<span class="exhibit-strip-num" aria-hidden="true">${exhibit}</span>`);
+        else expect(LECTURE_DEFINITIONS.map((definition) => definition.ref)).toContain(exercise);
+        expect(record.note.split(': ')[0]!.split(', ')).toContain(exercise);
+      }
+    }
+    for (const record of verification.records.slice(0, EXHIBIT_PAPERS.length)) {
+      expect(record.metadataSource).toBe(`https://api.openalex.org/works/doi:${record.doi}`);
+      expect(record.checkedUtc).toBe('2026-12-24');
+    }
   });
 
   it('generates the README and page lists from the same verified data', () => {
@@ -36,12 +69,14 @@ describe('lecture reading list', () => {
     const rows = between(readme).split('\n').filter((line) => line.startsWith('- '));
     expect(rows).toEqual(records.map((record) => `- **${record.label}.** ${record.citation} [doi:${record.doi}](https://doi.org/${record.doi}). ${record.note}`));
     const items = [...between(page).matchAll(/<li>(.*)<\/li>/g)].map((match) => match[1]!.replace(/<[^>]+>/g, ''));
-    expect(items).toEqual(records.map((record) => `${record.label}. ${record.citation} doi:${record.doi}. ${record.note}`));
+    // The page holds HTML, so the characters the generator escapes stand escaped there.
+    const escaped = (text: string): string => text.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
+    expect(items).toEqual(records.map((record) => escaped(`${record.label}. ${record.citation} doi:${record.doi}. ${record.note}`)));
   });
 
-  it('gives the list the same labels, notes and order as the cards and worksheets', () => {
+  it('gives the exercise papers the same labels, notes and order as the cards and worksheets', () => {
     // readingMarkdown is the shared package's own rendering of READING_DATA: one row per paper.
-    expect(readingMarkdown(READING_DATA).trimEnd().split('\n')).toEqual(records.map((record) =>
+    expect(readingMarkdown(READING_DATA).trimEnd().split('\n')).toEqual(exerciseRecords.map((record) =>
       `- **${record.label.replace(/^Challenge /, '')}.** ${record.citation} [doi:${record.doi}](https://doi.org/${record.doi}) — ${record.note} (Catalog ${record.catalogId}; Crossref checked ${record.checkedUtc}.)`));
   });
 

@@ -1,7 +1,49 @@
 {
-  "checkedUtc": "2026-12-10",
-  "scope": "One record per DOI entry in src/reading.json, moved from src/game/lecture/reading-data.json when the list took the shared format. Every DOI was checked against Crossref on 2026-12-10 (crossrefCheckedAt is that lookup's own time). Titles, authors, years, venues and pages are the parts of the citation recorded with that check; no bibliographic host was queried again for this file.",
+  "checkedUtc": "2026-12-24",
+  "scope": "One record per DOI entry in src/reading.json, moved from src/game/lecture/reading-data.json when the list took the shared format. Every DOI that carries crossrefCheckedAt was checked against Crossref on 2026-12-10 (crossrefCheckedAt is that lookup's own time). Titles, authors, years, venues and pages are the parts of the citation recorded with that check; no bibliographic host was queried again for this file. The records dated 2026-12-24 were added later from the OpenAlex record named in each metadataSource.",
   "records": [
+    {
+      "doi": "10.1016/0022-0000(84)90070-9",
+      "title": "Probabilistic encryption",
+      "authors": [
+        "Shafi Goldwasser",
+        "Silvio Micali"
+      ],
+      "year": 1984,
+      "venue": "Journal of Computer and System Sciences 28(2), pp. 270–299 (Elsevier BV)",
+      "catalogId": "CL18657",
+      "citation": "Shafi Goldwasser and Silvio Micali, “Probabilistic encryption,” Journal of Computer and System Sciences 28(2), 1984, pp. 270–299.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1016/0022-0000(84)90070-9"
+    },
+    {
+      "doi": "10.1145/996943.996945",
+      "title": "Breaking and provably repairing the SSH authenticated encryption scheme: A case study of the Encode-then-Encrypt-and-MAC paradigm",
+      "authors": [
+        "Mihir Bellare",
+        "Tadayoshi Kohno",
+        "Chanathip Namprempre"
+      ],
+      "year": 2004,
+      "venue": "ACM Transactions on Information and System Security 7(2), pp. 206–241 (Association for Computing Machinery)",
+      "catalogId": "CL10588",
+      "citation": "Mihir Bellare, Tadayoshi Kohno and Chanathip Namprempre, “Breaking and provably repairing the SSH authenticated encryption scheme: A case study of the Encode-then-Encrypt-and-MAC paradigm,” ACM Transactions on Information and System Security 7(2), 2004, pp. 206–241.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/996943.996945"
+    },
+    {
+      "doi": "10.1007/bfb0055716",
+      "title": "Chosen ciphertext attacks against protocols based on the RSA encryption standard PKCS #1",
+      "authors": [
+        "Daniel Bleichenbacher"
+      ],
+      "year": 1998,
+      "venue": "Advances in Cryptology — CRYPTO ’98, Lecture Notes in Computer Science, pp. 1–12 (Springer Science+Business Media)",
+      "catalogId": "CL13813",
+      "citation": "Daniel Bleichenbacher, “Chosen ciphertext attacks against protocols based on the RSA encryption standard PKCS #1,” Advances in Cryptology — CRYPTO ’98, 1998, pp. 1–12.",
+      "checkedUtc": "2026-12-24",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/bfb0055716"
+    },
     {
       "doi": "10.1137/0217022",
       "title": "How to Construct Pseudorandom Permutations from Pseudorandom Functions",

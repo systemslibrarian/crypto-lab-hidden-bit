@@ -51,13 +51,16 @@ test('the page has a visible further-reading section listing every paper with it
   await expect(page.locator('#challenge')).toHaveAttribute('data-runner-release', '2026.12.10.1');
   await expect(section.getByRole('heading', { name: 'Further reading', exact: true })).toBeVisible();
   await expect(section.locator('a[href^="https://doi.org/"]')).toHaveText([
+    'doi:10.1016/0022-0000(84)90070-9',
+    'doi:10.1145/996943.996945',
+    'doi:10.1007/bfb0055716',
     'doi:10.1137/0217022',
     'doi:10.1145/2976749.2978390',
     'doi:10.1109/SFCS.1997.646128',
     'doi:10.1007/3-540-45708-9_21',
     'doi:10.1007/3-540-44987-6_32',
   ]);
-  await expect(section.locator('li').nth(2)).toContainText('H7, H8, H9');
+  await expect(section.locator('li').nth(5)).toContainText('H7, H8, H9');
   for (const link of await section.locator('a[href^="https://doi.org/"]').all()) {
     expect(await link.getAttribute('href')).toBe(`https://doi.org/${(await link.innerText()).slice(4)}`);
   }

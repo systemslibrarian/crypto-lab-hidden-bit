@@ -132,7 +132,8 @@ what to look for in it, and a link to it by DOI. The worksheets print the DOI in
 full and collect every paper in a closing "Further reading" section. The list is
 in `src/reading.json`; `npm run reading:write` writes it into the page and the README's Further Reading
 section, and the cards and worksheets take each citation and DOI from it. `src/game/lecture/reading-data.json`
-says which exercise reads which paper, and what to look for. The DOI is kept out of the note text on purpose: the card sits in
+says which exercise reads which paper, and what to look for. The list opens with three papers that serve
+Exhibits 01 and 02; no exercise reads them, so the cards and worksheets leave them out. The DOI is kept out of the note text on purpose: the card sits in
 the page's audited result region, where `e2e/verdict-audit.ts` reads any
 decimal fraction as a measurement, and every DOI contains one.
 

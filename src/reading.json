@@ -1,5 +1,29 @@
 [
   {
+    "label": "Exhibit 01",
+    "citation": "Shafi Goldwasser and Silvio Micali, “Probabilistic encryption,” Journal of Computer and System Sciences 28(2), 1984, pp. 270–299.",
+    "doi": "10.1016/0022-0000(84)90070-9",
+    "catalogId": "CL18657",
+    "checkedUtc": "2026-12-24",
+    "note": "Exhibit 01: Probabilistic encryption and the semantic-security (IND) definition that this lab's hidden-bit games measure; Exhibit 01 shows why deterministic textbook RSA and AES-ECB fail it, since re-encryption identifies the challenge exactly."
+  },
+  {
+    "label": "Exhibit 01, Challenge H9",
+    "citation": "Mihir Bellare, Tadayoshi Kohno and Chanathip Namprempre, “Breaking and provably repairing the SSH authenticated encryption scheme: A case study of the Encode-then-Encrypt-and-MAC paradigm,” ACM Transactions on Information and System Security 7(2), 2004, pp. 206–241.",
+    "doi": "10.1145/996943.996945",
+    "catalogId": "CL10588",
+    "checkedUtc": "2026-12-24",
+    "note": "Exhibit 01, H9: Finds the SSH authenticated encryption mechanism of its day insecure and proves repaired versions meet new chosen-ciphertext privacy and integrity notions; H9 chains CBC IVs in the SSH-2 style, and Exhibit 01's chained-IV fixture chains them the same way."
+  },
+  {
+    "label": "Exhibit 02",
+    "citation": "Daniel Bleichenbacher, “Chosen ciphertext attacks against protocols based on the RSA encryption standard PKCS #1,” Advances in Cryptology — CRYPTO ’98, 1998, pp. 1–12.",
+    "doi": "10.1007/bfb0055716",
+    "catalogId": "CL13813",
+    "checkedUtc": "2026-12-24",
+    "note": "Exhibit 02: Chosen-ciphertext attacks against protocols based on the PKCS #1 RSA encryption standard, the attack class that Exhibit 02's CCA2 oracle lets students try against ElGamal and RSA-OAEP."
+  },
+  {
     "label": "Challenge H4",
     "citation": "Michael Luby and Charles Rackoff, “How to Construct Pseudorandom Permutations from Pseudorandom Functions,” SIAM Journal on Computing 17(2), 1988, pp. 373–386.",
     "doi": "10.1137/0217022",
