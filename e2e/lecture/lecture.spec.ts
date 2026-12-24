@@ -91,9 +91,7 @@ test.describe('lecture exercises on the production page and shared JavaScript co
 
 test.describe('the same reference attacks against the sound constructions (mutation controls)', () => {
   test('every reference attack measures about zero when the weak construction is swapped for a sound one', async ({ page }) => {
-    // 60 minutes: since H6 runs FF1 in both worlds (so timing cannot reveal the bit),
-    // its 1,000 sound games do twice the FF1 work, and a busy machine needed more than 30.
-    test.setTimeout(3_600_000);
+    test.setTimeout(1_800_000);
     await mountCompatibilityWorkspace(page, 'sound');
     for (const entry of REF_CASES) {
       const batch = await runPlan(page, entry, 'sound', entry.attack, 'javascript');

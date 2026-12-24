@@ -287,8 +287,9 @@ describe.each(REF_CASES)('$ref $id: reference, null and sound-construction mutat
       expect(measured).toBeGreaterThan(0.95);
       expect(measured).toBeLessThanOrEqual(1);
     }
-  // H6 runs FF1 in both worlds (so timing cannot reveal the bit): about 2,000 FF1 calls per game.
-  }, entry.ref === 'H6' ? 600_000 : 60_000);
+  // H6 runs FF1 in both worlds (so timing cannot reveal the bit), about 2,000 FF1 calls per game:
+  // twice the work of before, so exactly twice the former limits (180 s here, 60 s for the sound control).
+  }, entry.ref === 'H6' ? 360_000 : 60_000);
 
   it('a guessing / do-nothing program measures near zero', async () => {
     const { p, advantage } = await measure(entry.id, entry.nullAttack, 'weak', nullTrials);
@@ -306,7 +307,7 @@ describe.each(REF_CASES)('$ref $id: reference, null and sound-construction mutat
       expect(wins).toBeGreaterThanOrEqual(1276);
       expect(wins).toBeLessThanOrEqual(1724);
     }
-  }, entry.ref === 'H6' ? 600_000 : 60_000);
+  }, entry.ref === 'H6' ? 120_000 : 60_000);
 });
 
 describe('fail-closed rules', () => {
