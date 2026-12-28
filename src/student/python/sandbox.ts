@@ -98,16 +98,17 @@ self.addEventListener('message', async (event) => {
 send({type: 'worker-ready'});
 `;
 
-export function createPythonSandboxDocument(session: string): string {
-  const workerLiteral = JSON.stringify(WORKER_SOURCE).replace(/</g, '\\u003c');
-  return `<!doctype html><html><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-</head><body><script>
+/**
+ * The frame's one inline script. It holds nothing that changes from load to
+ * load, so a page with a strict Content Security Policy can allow exactly this
+ * script by its hash. The session token is data on <html>, not part of the script.
+ */
+export const PYTHON_SANDBOX_SCRIPT = `
 'use strict';
 (() => {
-  const session = ${JSON.stringify(session)};
+  const session = document.documentElement.dataset.session;
   const channel = ${JSON.stringify(PYTHON_CHANNEL)};
-  const workerSource = ${workerLiteral};
+  const workerSource = ${JSON.stringify(WORKER_SOURCE).replace(/</g, '\\u003c')};
   let worker = null;
   const tell = (data) => parent.postMessage({...data, channel, session}, '*');
   addEventListener('message', (event) => {
@@ -143,5 +144,18 @@ export function createPythonSandboxDocument(session: string): string {
   });
   tell({type: 'ready'});
 })();
-<\/script></body></html>`;
+`;
+
+/**
+ * SHA-256 of PYTHON_SANDBOX_SCRIPT, as a CSP source. A page that embeds the
+ * runner lists it in script-src, because a srcdoc frame inherits the page's
+ * policy. sandbox.test.ts recomputes it and prints the new value on a change.
+ */
+export const PYTHON_SANDBOX_SCRIPT_HASH = 'sha256-Datxi5NAqam+vPFBbe3+koLfadq4qTAOnrroCDe1ANk=';
+
+export function createPythonSandboxDocument(session: string): string {
+  if (!/^[0-9a-f]+$/.test(session)) throw new Error('The Python session token must be lowercase hex.');
+  return `<!doctype html><html data-session="${session}"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '${PYTHON_SANDBOX_SCRIPT_HASH}' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+</head><body><script>${PYTHON_SANDBOX_SCRIPT}<\/script></body></html>`;
 }
