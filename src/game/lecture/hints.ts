@@ -79,7 +79,7 @@ export const HINTS: Readonly<Record<string, StudentHints>> = {
   },
   'ror-dcm-v2': {
     look: 'SEQ and SPI are public, so you know how the two headers differ. Follow that difference from y0 to y1.',
-    idea: 'f is linear: f(a ⊕ c) = f(a) ⊕ f(c). If the headers change y0 by XORing c, they change y1 by XORing f(c), and oracle.mulT gives you f(c). The addition acts like XOR only some of the time, so this cannot work in every game.',
+    idea: 'f is linear: f(a ⊕ c) = f(a) ⊕ f(c). If the headers change y0 by XORing c, they change y1 by XORing f(c), and oracle.mulT gives you f(c). With the card’s sequence numbers, the addition acts like XOR only some of the time, so this does not win every game.',
     outline: 'Use the card’s two sequence numbers and its c. Encrypt P1 under the first number, and P1 ⊕ f(c) under the second. When the cipher’s input is the same both times, the first ciphertext blocks differ by exactly f(c). Return 1 if they do. Expect to win about five games in eight.',
   },
   'aes-ecb': {
