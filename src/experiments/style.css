@@ -190,6 +190,8 @@
 .student-workspace .student-trace-section { margin-top: 1.5rem; }
 .student-workspace .student-trace-section > h3 { margin: 0; font-family: var(--student-display); font-size: 1.45rem; }
 .student-workspace .student-transcript { margin-top: .75rem; font-size: .73rem; line-height: 1.6; }
+.student-workspace .student-transcript-box { margin-top: .75rem; }
+.student-workspace .student-transcript-box > .student-transcript { margin-top: 0; }
 .student-workspace .student-query { margin-top: .65rem; border: 1px solid var(--student-border); border-radius: 4px; padding: .8rem 1rem; background: var(--student-bg-raised); }
 .student-workspace .student-query h4 { margin: 0 0 .6rem; color: var(--student-text-dim); font-size: .7rem; }
 .student-workspace .student-query dl { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: .6rem; margin: 0; }
@@ -287,6 +289,7 @@
 .student-workspace .student-share[data-tone='alarm'] { border-left-color: var(--student-alarm); background-color: var(--student-alarm-bg); color: var(--student-alarm-ink); }
 .student-workspace .student-share p { margin: 0 0 .4rem; }
 .student-workspace .student-share label { color: inherit; }
+.student-workspace #student-share-load { max-width: 100%; }
 .student-workspace .student-share input { width: 100%; min-height: 38px; padding: .45rem .6rem; border: 1px solid var(--student-border-strong); border-radius: 4px; background-color: var(--student-surface-2); color: var(--student-text); font: 500 .7rem var(--student-mono); }
 .student-workspace .student-python-fallback { margin: .7rem 0 0; padding: .7rem .8rem; border-left: 3px solid var(--student-alarm); background-color: var(--student-alarm-bg); color: var(--student-alarm-ink); font-size: .74rem; }
 .student-workspace .student-python-fallback a { color: var(--student-alarm-ink); }

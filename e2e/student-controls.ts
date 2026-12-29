@@ -14,6 +14,16 @@ export async function driveStudentStates(page: Page, visit: (label: string) => P
   await expect(page.locator('input[name="student-language"]')).toHaveCount(0);
   await page.locator('#student-reset').click();
   await visit('student Python-only editor restored');
+  const mine = await page.evaluate(() => window.location.hash);
+  await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    return 0  # mine\n');
+  await page.evaluate(() => {
+    const program = JSON.stringify({ v: 1, e: 'aes-ecb', l: 'python', c: 'def adversary(oracle) -> int:\n    return 1\n' });
+    window.location.hash = `#share=${btoa(program).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+  });
+  await expect(page.locator('#student-share-load')).toBeVisible();
+  await visit('student shared program offered beside the reader’s own');
+  await page.evaluate((hash) => { window.history.replaceState(null, '', hash || window.location.pathname); }, mine);
+  await page.locator('#student-reset').click();
   // The page opens on a lecture-note exercise; visit the original three too.
   await page.locator('#student-exercise').selectOption('aes-ecb');
   await page.locator('#student-worked > summary').click();

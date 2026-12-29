@@ -147,3 +147,168 @@ test('FAIL-CLOSED: an oversized program is refused as a link, and a damaged link
   await expect(second.locator('#student-share-status')).toContainText('damaged');
   await expect(second.locator('#student-code')).toHaveValue(/^def adversary\(oracle\) -> int:/);
 });
+
+/** The address of a link to `source`, taken from a page of its own, so the page under test never makes one. */
+async function linkTo(page: Page, source: string, exercise = 'ror-dcm-v1'): Promise<string> {
+  const maker = await page.context().newPage();
+  await enter(maker);
+  await maker.locator('#student-exercise').selectOption(exercise);
+  await maker.locator('#student-code').fill(source);
+  await maker.locator('#student-share').click();
+  const link = await maker.locator('#student-share-link').inputValue();
+  await maker.close();
+  return link;
+}
+
+/** What the browser does when a link to this same page is opened in it: the address changes and nothing reloads. */
+async function openHere(page: Page, link: string): Promise<void> {
+  await page.evaluate((hash) => { window.location.hash = hash; }, new URL(link).hash);
+}
+
+const SHARED = 'def adversary(oracle) -> int:\n    return 1  # shared\n';
+const MINE = 'def adversary(oracle) -> int:\n    return 0  # mine\n';
+
+test('a shared link opened while the page is already open loads its program and does not run it', async ({ page }) => {
+  const link = await linkTo(page, SHARED);
+  const requested: string[] = [];
+  page.on('request', (request) => requested.push(request.url()));
+  await boot(page);
+  await expect(page.locator('#challenge')).toBeHidden();
+  await openHere(page, link);
+  await expect(page.locator('#challenge')).toBeVisible();
+  await expect(page.locator('#student-exercise')).toHaveValue('ror-dcm-v1');
+  await expect(page.locator('#student-construction-title')).toHaveText(await page.locator('#student-exercise option:checked').innerText());
+  await expect(page.locator('#student-code')).toHaveValue(SHARED);
+  await expect(page.locator('#student-share-status')).toContainText('It has not been run');
+  await expect(page.locator('#student-share-status')).toBeInViewport();
+  await expect(page.locator('#student-share-load')).toBeHidden();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'ready');
+  await expect(page.locator('#student-attempted')).toHaveText('0');
+  expect(requested.some((url) => url.includes('/pyodide/') || url.includes('share='))).toBe(false);
+  // The program came from a link and is unchanged, so the next link may replace it without asking.
+  await openHere(page, await linkTo(page, MINE));
+  await expect(page.locator('#student-code')).toHaveValue(MINE);
+  await expect(page.locator('#student-attempted')).toHaveText('0');
+});
+
+test('a shared link never replaces the reader’s own program without their word', async ({ page }) => {
+  const link = await linkTo(page, SHARED);
+  await enter(page);
+  const exercise = await page.locator('#student-exercise').inputValue();
+  await page.locator('#student-code').fill(MINE);
+  await openHere(page, link);
+  await expect(page.locator('#student-share-status')).toContainText('Your own program is still in the editor');
+  await expect(page.locator('#student-share-status')).toBeInViewport();
+  await expect(page.locator('#student-code')).toHaveValue(MINE);
+  await expect(page.locator('#student-exercise')).toHaveValue(exercise);
+  // Following the advice (share your own first) keeps the offer.
+  await page.locator('#student-share').click();
+  await expect(page.locator('#student-share-link')).toHaveValue(/#share=/);
+  await expect(page.locator('#student-share-load')).toBeVisible();
+  await page.locator('#student-share-load').click();
+  await expect(page.locator('#student-code')).toHaveValue(SHARED);
+  await expect(page.locator('#student-exercise')).toHaveValue('ror-dcm-v1');
+  await expect(page.locator('#student-share-load')).toBeHidden();
+  await expect(page.locator('#student-attempted')).toHaveText('0');
+});
+
+test('a shared link does not stop a run, and loading its program retires the old result', async ({ page }) => {
+  test.setTimeout(180_000);
+  const link = await linkTo(page, SHARED);
+  await enter(page);
+  await page.locator('#student-exercise').selectOption('aes-ecb');
+  await page.locator('#student-worked > summary').click();
+  await page.locator('#student-load-worked').click();
+  const worked = await page.locator('#student-code').inputValue();
+  await page.locator('#student-trials').fill('1000');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'running');
+  await openHere(page, link);
+  await expect(page.locator('#student-share-status')).toContainText('A run was still going');
+  await expect(page.locator('#student-share-load')).toBeDisabled();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'running');
+  await expect(page.locator('#student-code')).toHaveValue(worked);
+  await page.locator('#student-stop').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'stopped');
+  await page.locator('#student-share-load').click();
+  await expect(page.locator('#student-code')).toHaveValue(SHARED);
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'retired');
+  await expect(page.locator('#student-attempted')).toHaveText('0');
+});
+
+test('FAIL-CLOSED: a damaged link opened in an open page changes nothing and says so in view', async ({ page }) => {
+  await enter(page);
+  await page.locator('#student-code').fill(MINE);
+  await openHere(page, `${page.url().split('#')[0]}#share=not-really-base64!!`);
+  await expect(page.locator('#student-share-status')).toContainText('damaged');
+  await expect(page.locator('#student-share-status')).toBeInViewport();
+  await expect(page.locator('#student-share-load')).toBeHidden();
+  await expect(page.locator('#student-code')).toHaveValue(MINE);
+  // The reader's own link still appears beside its button, not at the top of the panel.
+  await page.locator('#student-share').click();
+  await expect(page.locator('#student-share + #student-share-panel')).toBeVisible();
+  await expect(page.locator('#student-share-link')).toHaveValue(/#share=/);
+});
+
+test('the transcript folds: short ones start open, long ones start folded, and the reader’s choice holds', async ({ page }) => {
+  test.setTimeout(180_000);
+  await enter(page);
+  await page.locator('#student-exercise').selectOption('leaked-bit');
+  const box = page.locator('#student-transcript');
+  const summary = page.locator('#student-transcript-summary');
+  await expect(box).not.toHaveAttribute('open');
+  const step = async (queries: number): Promise<void> => {
+    await page.locator('#student-code').fill(`def adversary(oracle) -> int:\n    for _ in range(${queries}):\n        oracle.encrypt([0])\n    return 0\n`);
+    await page.locator('#student-step').click();
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 120_000 });
+    await expect(page.locator('#student-trace .student-query')).toHaveCount(queries);
+  };
+  await step(1);
+  await expect(summary).toHaveText('Oracle transcript (1 query)');
+  await expect(box).toHaveAttribute('open', '');
+  await step(8);
+  await expect(summary).toHaveText('Oracle transcript (8 queries)');
+  await expect(box).toHaveAttribute('open', '');
+  await summary.press('Enter');
+  await expect(page.locator('#student-trace')).toBeHidden();
+  await step(1);
+  await expect(page.locator('#student-trace')).toBeHidden();
+  await summary.press('Enter');
+  await expect(page.locator('#student-trace .student-query').first()).toBeVisible();
+  // A page where the reader has not chosen yet: nine queries start folded.
+  await page.reload();
+  await page.getByRole('tab', { name: 'Challenge' }).click();
+  await page.locator('#student-exercise').selectOption('prf-ff1-small-domain');
+  await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    for x in range(9):\n        oracle.f([x])\n    return 0\n');
+  await page.locator('#student-step').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 120_000 });
+  await expect(summary).toHaveText('Oracle transcript (9 queries)');
+  await expect(page.locator('#student-trace .student-query')).toHaveCount(9);
+  await expect(page.locator('#student-trace')).toBeHidden();
+});
+
+test('an error names the game, the line and its text, and Python that cannot start is not blamed on the program', async ({ page }) => {
+  test.setTimeout(180_000);
+  await enter(page);
+  await page.locator('#student-trials').fill('10');
+  await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    y = oracle.f(byt(16))\n    return 1\n');
+  await page.locator('#student-run').click();
+  const state = page.locator('#student-state');
+  await expect(state).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await expect(state).toContainText('Game 1 of 10 stopped the run. Line 2: NameError');
+  await expect(state).toContainText('Line 2 reads “y = oracle.f(byt(16))”.');
+  await expect(state).toContainText('counts as an error, not as a loss');
+  // An annotation that names nothing is no error: the program runs.
+  await page.locator('#student-code').fill('def adversary(oracle: Oracle) -> int:\n    return 1\n');
+  await page.locator('#student-step').click();
+  await expect(state).toHaveAttribute('data-state', 'step', { timeout: 120_000 });
+  await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    return "real"\n');
+  await page.locator('#student-step').click();
+  await expect(state).toContainText("adversary(oracle) must return the number 0 or 1, but it returned 'real'.", { timeout: 120_000 });
+  await page.route('**/pyodide/**', (route) => route.fulfill({ status: 404, body: 'gone' }));
+  await page.reload();
+  await page.getByRole('tab', { name: 'Challenge' }).click();
+  await page.locator('#student-run').click();
+  await expect(state).toHaveAttribute('data-state', 'error', { timeout: 30_000 });
+  await expect(state).toContainText('No game was played. Your program is not the cause');
+});

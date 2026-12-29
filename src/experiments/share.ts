@@ -35,9 +35,12 @@ export function encodeShare(program: SharedProgram): { readonly fragment: string
   return { fragment: `${PREFIX}${payload}` };
 }
 
+/** Whether a fragment claims to carry a program, damaged or not. */
+export const isShareLink = (hash: string): boolean => hash.startsWith(PREFIX);
+
 /** Reads a #share= fragment. Returns undefined for any other fragment, and throws for a damaged one. */
 export function decodeShare(hash: string): SharedProgram | undefined {
-  if (!hash.startsWith(PREFIX)) return undefined;
+  if (!isShareLink(hash)) return undefined;
   const payload = hash.slice(PREFIX.length);
   if (payload.length > SHARE_LIMIT) throw new Error('This shared link is longer than this page accepts, so it was not loaded.');
   let record: unknown;

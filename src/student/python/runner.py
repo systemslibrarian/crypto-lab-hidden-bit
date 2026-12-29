@@ -107,6 +107,25 @@ class _SyncOracle(_Oracle):
         return synchronous
 
 
+# What a program that forgot its return statement should end with, by entry point.
+def _call_name(entry, function):
+    """The entry point as its author wrote it, such as predict(scenario)."""
+    # Not inspect.signature: from Python 3.14 on it evaluates the annotations, and a name that the
+    # program only mentions there would then stop a program that runs.
+    code = getattr(function, "__code__", None)
+    names = code.co_varnames[:code.co_argcount] if code else ("oracle",)
+    return f"{entry}({', '.join(names)})"
+
+
+def _shown(value):
+    """A short, single-line picture of a value for an error message."""
+    try:
+        text = repr(value)
+    except Exception:
+        text = f"a value of type {type(value).__name__}"
+    return text if len(text) <= 60 else f"{text[:57]}..."
+
+
 def _describe(error):
     if isinstance(error, _StudentError):
         return str(error)[:500]
@@ -118,7 +137,9 @@ def _describe(error):
             if frame.filename == _FILENAME:
                 line = frame.lineno
                 break
-    text = f"{type(error).__name__}: {error}"
+    # str() of a SyntaxError repeats the file name and the line that are given here already.
+    reason = error.msg if isinstance(error, SyntaxError) and error.msg else str(error)
+    text = f"{type(error).__name__}: {reason}" if reason else type(error).__name__
     if "coroutine" in str(error):
         text += " (an oracle call returns a coroutine: write y = await oracle.f(m))"
     if line is not None:
@@ -164,6 +185,7 @@ async def _crypto_lab_run(source, methods_json, result_format, pending_message, 
         attack = namespace.get(entry)
         if not callable(attack):
             raise _StudentError("Define the exercise's entry point, such as def adversary(oracle) -> int:, at the top level of your program.")
+        called = _call_name(entry, attack)
         asynchronous = inspect.iscoroutinefunction(attack)
         if not asynchronous:
             from pyodide.ffi import can_run_sync
@@ -181,16 +203,16 @@ async def _crypto_lab_run(source, methods_json, result_format, pending_message, 
         if pending:
             raise _StudentError(pending_message)
         if result is None:
+            hint = "return 1 or return 0" if result_format == "bit" else "a return statement in the form that the starter shows"
             raise _StudentError(
-                "attack(oracle) finished without returning anything. End it with return, such as "
-                "return 1 for a guess or return {'message': m, 'tag': t} for a forgery. "
-                "Check that every path through your code reaches a return."
+                f"{called} finished without returning anything. End it with {hint}. "
+                "Check that every path through your code reaches it."
             )
         if result_format == "bit":
             if result is True or result is False:
                 result = int(result)
             if not isinstance(result, int) or result not in (0, 1):
-                raise _StudentError("attack(oracle) must return the number 0 or 1.")
+                raise _StudentError(f"{called} must return the number 0 or 1, but it returned {_shown(result)}.")
         # The ordinary message/tag Forge contract is a concrete tuple. Adapt
         # only that named entry point, leaving legacy structured games intact.
         if entry == "forge" and isinstance(result, tuple) and len(result) == 2:

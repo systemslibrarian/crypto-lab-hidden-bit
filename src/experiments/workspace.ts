@@ -4,10 +4,11 @@ import type { PythonRuntime } from '../student/python/runtime';
 import { CHALLENGE_RELEASE, PYODIDE_VERSION } from './release';
 import { lintPythonSource, PYTHON_HELPER_NAMES } from '../student/python/lint';
 import { createStudentRuntime, type StudentRuntime } from '../student/runtime';
-import { decodeShare, encodeShare, type StudentLanguage } from './share';
+import { decodeShare, encodeShare, isShareLink, type SharedProgram, type StudentLanguage } from './share';
 import { escapeHtml, formatNumber, nextFrame, query } from '../ui/dom';
 import { pythonApiHint, pythonStarterFor } from './python-text';
 import { metricExplanation, metricKind } from './metrics';
+import { explainFailure, PYTHON_UNAVAILABLE } from './failure';
 import type { StudentExercise, StudentExerciseCard, StudentGame, StudentOutcome, StudentWorkspace, StudentWorkspaceOptions } from './types';
 
 /** The hub page that teaches enough JavaScript to write an adversary. */
@@ -153,6 +154,7 @@ function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defau
         <p id="student-share-status" role="status" aria-live="polite"></p>
         <label for="student-share-link" class="field-hint">Link to this program (the code is in the part after #, which is never sent to a server)</label>
         <input id="student-share-link" type="text" readonly />
+        <button id="student-share-load" class="action-btn" type="button" hidden>Replace my program with the shared one</button>
       </div>`}
       <p id="student-python-fallback" class="student-python-fallback" role="alert" hidden>Python could not start in this browser. ${options.pythonKit ? `Use the <a href="${escapeHtml(options.pythonKit.href)}">take-home Python kit</a> on your own computer, or retry Run after checking your connection and browser.` : 'Reload the page and try again, or use the Python kit.'}</p>
     </section>
@@ -224,7 +226,10 @@ function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defau
       <h3 id="student-trace-title">Last completed game</h3>
       <p class="field-hint">${escapeHtml(options.traceHint ?? "The result is revealed only after your program has committed its answer. A new game starts from scratch.")}</p>
       <div id="student-trial" class="verdict" data-verdict="student-trial" data-tone="neutral"><span id="student-trial-icon" class="student-result-icon" aria-hidden="true">○</span><div><strong>NO COMPLETED GAME</strong><p>Step one to inspect a query and response.</p></div></div>
-      <div id="student-trace" class="student-transcript" data-claim="student-trace"><p>No oracle transcript yet.</p></div>
+      <details id="student-transcript" class="guard-rails student-transcript-box">
+        <summary id="student-transcript-summary">Oracle transcript</summary>
+        <div id="student-trace" class="student-transcript" data-claim="student-trace"><p>No oracle transcript yet.</p></div>
+      </details>
     </section>
 
     <details id="student-worked" class="guard-rails student-worked">
@@ -274,6 +279,9 @@ function standardLayout(panel: HTMLElement): void {
   if (classroom) (reference ?? editor).before(classroom);
 }
 
+/** Longer transcripts start folded, so the solution and the buttons below stay within reach. */
+const OPEN_TRANSCRIPT_LIMIT = 8;
+
 function transcriptMarkup(trace: StudentOutcome): string {
   if (trace.queries.length === 0) return '<p>Your program made no oracle queries before submitting its answer.</p>';
   return trace.queries.map((entry, index) => `<article class="student-query"><h4>Query ${index + 1}${entry.method ? ` · ${escapeHtml(entry.method)}` : ''}</h4><dl><dt>Input</dt><dd><code>${escapeHtml(entry.input)}</code></dd><dt>Response</dt><dd><code>${escapeHtml(entry.output)}</code></dd></dl></article>`).join('');
@@ -315,6 +323,9 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   const exportButton = query<HTMLButtonElement>('#student-export', panel);
   const stateElement = query<HTMLElement>('#student-state', panel);
   const trialElement = query<HTMLElement>('#student-trial', panel);
+  const transcript = query<HTMLDetailsElement>('#student-transcript', panel);
+  /** Set once the reader folds or opens the transcript; their choice then holds for every later game. */
+  let transcriptChoice: boolean | undefined;
   let result = emptyResult();
   let state: RunState = 'ready';
   let controller: AbortController | undefined;
@@ -346,7 +357,7 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   };
 
   const setBusy = (busy: boolean): void => {
-    for (const control of [exerciseInput, trialsInput, predictionInput, codeInput, runButton, stepButton, resetButton, workedButton, extensionButton, ...panel.querySelectorAll<HTMLInputElement>('input[name="student-language"]')]) control.disabled = busy;
+    for (const control of [exerciseInput, trialsInput, predictionInput, codeInput, runButton, stepButton, resetButton, workedButton, extensionButton, ...panel.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input[name="student-language"], #student-share-load')]) control.disabled = busy;
     stopButton.disabled = !busy;
     panel.setAttribute('aria-busy', String(busy));
   };
@@ -533,6 +544,9 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
       trialElement.querySelector('strong')!.textContent = trace.title;
       trialElement.querySelector('p')!.textContent = trace.detail;
       query<HTMLElement>('#student-trace', panel).innerHTML = transcriptMarkup(trace);
+      const count = trace.queries.length;
+      query<HTMLElement>('#student-transcript-summary', panel).textContent = `Oracle transcript (${count.toLocaleString('en-US')} ${count === 1 ? 'query' : 'queries'})`;
+      transcript.open = transcriptChoice ?? count <= OPEN_TRANSCRIPT_LIMIT;
     } else {
       trialElement.dataset.tone = 'neutral';
       const icon = query<HTMLElement>('#student-trial-icon', panel);
@@ -541,6 +555,7 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
       trialElement.querySelector('strong')!.textContent = 'NO COMPLETED GAME';
       trialElement.querySelector('p')!.textContent = 'Step one to inspect a query and response.';
       query<HTMLElement>('#student-trace', panel).textContent = 'No oracle transcript yet.';
+      query<HTMLElement>('#student-transcript-summary', panel).textContent = 'Oracle transcript';
     }
   };
 
@@ -617,7 +632,9 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
     try {
       if (runLanguage === 'python') {
         try {
-          const { createPythonRuntime } = await import('../student/python/runtime');
+          const { createPythonRuntime } = await import('../student/python/runtime').catch((cause: unknown) => {
+            throw new Error('Python could not be loaded: the page’s Python runner did not download (are you offline?).', { cause });
+          });
           signal.throwIfAborted();
           runRuntime = await createPythonRuntime(snapshot.source, {
             signal,
@@ -625,7 +642,7 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
             onBoot: () => { if (isCurrent()) setState('running', 'STARTING PYTHON', 'Downloading and starting Python in an isolated worker (about 13 MB before transfer compression, first Run only).'); },
           });
         } catch (cause) {
-          if (isCurrent() && cause instanceof Error && /^Python (could not|did not)/.test(cause.message)) query<HTMLElement>('#student-python-fallback', panel).hidden = false;
+          if (isCurrent() && cause instanceof Error && PYTHON_UNAVAILABLE.test(cause.message)) query<HTMLElement>('#student-python-fallback', panel).hidden = false;
           throw cause;
         }
         if (isCurrent()) setState('running', 'EXPERIMENT RUNNING', 'Python is ready. Private challenger state stays outside your program.');
@@ -685,7 +702,12 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
         if (batch) batch.failed += 1;
         if (inTrial) result.errors += 1;
         const message = cause instanceof Error ? cause.message : 'An unknown runtime error occurred.';
-        setState('error', 'RUN DID NOT COMPLETE', `${message} ${inTrial ? 'The failed game is recorded as an error.' : 'No game was sampled.'} Correct the code or settings and run a fresh experiment.`);
+        setState('error', 'RUN DID NOT COMPLETE', explainFailure(message, {
+          source: snapshot.source,
+          game: inTrial ? result.attempted : 0,
+          games: trials,
+          pythonUnavailable: runLanguage === 'python' && PYTHON_UNAVAILABLE.test(message),
+        }));
       }
     } finally {
       if (isCurrent() && runRuntime && 'lastOutput' in runRuntime) {
@@ -800,6 +822,8 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   stepButton.addEventListener('click', () => { void execute(true); }, events);
   stopButton.addEventListener('click', () => { controller?.abort(); }, events);
   exportButton.addEventListener('click', exportResult, events);
+  // The click comes before the browser changes `open`; Enter and Space on the summary click it too.
+  query<HTMLElement>('#student-transcript-summary', panel).addEventListener('click', () => { transcriptChoice = !transcript.open; }, events);
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
@@ -815,8 +839,15 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   const sharePanel = panel.querySelector<HTMLElement>('#student-share-panel');
   const shareStatus = panel.querySelector<HTMLElement>('#student-share-status');
   const shareLink = panel.querySelector<HTMLInputElement>('#student-share-link');
-  const showShare = (status: string, link: string, tone: 'ok' | 'alarm'): void => {
-    if (!sharePanel || !shareStatus || !shareLink) return;
+  const shareLoad = panel.querySelector<HTMLButtonElement>('#student-share-load');
+  /** A program from a link that waits for the reader's word, because loading it would replace their own. */
+  let offered: SharedProgram | undefined;
+  /** The program that a link last put into the editor. Unchanged, it is still safe in that link. */
+  let loaded: SharedProgram | undefined;
+  const showShare = (status: string, link: string, tone: 'ok' | 'alarm', offer?: SharedProgram): void => {
+    offered = offer;
+    if (!sharePanel || !shareStatus || !shareLink || !shareLoad) return;
+    shareLoad.hidden = !offer;
     sharePanel.hidden = false;
     sharePanel.dataset.tone = tone;
     shareStatus.textContent = status;
@@ -825,18 +856,55 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
     if (link) shareLink.labels?.forEach((label) => { label.hidden = false; });
     else shareLink.labels?.forEach((label) => { label.hidden = true; });
   };
+  /** News about a link belongs at the top of the panel, where the link lands; the reader's own link stays by its button. */
+  const placeShare = (place: 'top' | 'button'): void => {
+    if (!sharePanel || !shareButton) return;
+    if (place === 'top' && panel.firstElementChild !== sharePanel) panel.prepend(sharePanel);
+    if (place === 'button' && shareButton.nextElementSibling !== sharePanel) shareButton.after(sharePanel);
+  };
   shareButton?.addEventListener('click', () => {
+    placeShare('button');
     const encoded = encodeShare({ exercise: exerciseInput.value, language, code: codeInput.value });
-    if ('error' in encoded) { showShare(encoded.error, '', 'alarm'); return; }
+    // A program that a link offered stays on offer: sharing one's own first is what the offer suggests.
+    if ('error' in encoded) { showShare(encoded.error, '', 'alarm', offered); return; }
     const link = `${window.location.origin}${window.location.pathname}${window.location.search}${encoded.fragment}`;
-    showShare('Link ready. Open it on the classroom computer: it loads this exercise and program without running it.', link, 'ok');
+    showShare('Link ready. Open it on the classroom computer: it loads this exercise and program without running it.', link, 'ok', offered);
     shareLink?.select();
     void navigator.clipboard?.writeText(link).then(
-      () => showShare('Link copied to the clipboard. Opening it loads this exercise and program without running it.', link, 'ok'),
+      () => showShare('Link copied to the clipboard. Opening it loads this exercise and program without running it.', link, 'ok', offered),
       () => undefined,
     );
   }, events);
-  const loadShared = (): void => {
+  /** True when the text is the reader's own work: not blank, not a starter, not a worked attack, not an unchanged shared program. */
+  const isOwnWork = (code: string, lang: StudentLanguage): boolean => {
+    if (code.trim() === '' || isStarter(code, lang)) return false;
+    if (loaded?.language === lang && loaded.code === code) return false;
+    return !options.exercises.some(({ worked }) => [worked, worked?.extension].some((entry) => code === (lang === 'python' ? entry?.pythonSource : entry?.source)));
+  };
+  const showProgram = (shared: SharedProgram): void => {
+    buffers[language] = codeInput.value;
+    exerciseInput.value = shared.exercise;
+    language = shared.language;
+    codeInput.value = shared.code;
+    buffers[language] = shared.code;
+    loaded = shared;
+    showShare('Loaded a shared program from this link. It has not been run: read it, predict, then run it.', '', 'ok');
+  };
+  const refresh = (): void => {
+    updateExercise();
+    applyLanguage();
+    lint();
+    retire();
+  };
+  /**
+   * Reads a #share= address: once while the panel is mounted, and again whenever the address
+   * changes, because opening a link to a page that is already open does not load the page again.
+   * It only ever fills the editor. Nothing runs until the reader presses a button.
+   */
+  const loadShared = (mounting: boolean): void => {
+    if (!isShareLink(window.location.hash)) return;
+    placeShare('top');
+    window.requestAnimationFrame(() => panel.scrollIntoView({ block: 'start' }));
     let shared;
     try { shared = decodeShare(window.location.hash); }
     catch (cause) { showShare(cause instanceof Error ? cause.message : 'This shared link could not be loaded.', '', 'alarm'); return; }
@@ -846,14 +914,30 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
       return;
     }
     if (!languages.includes(shared.language)) { showShare(`This page does not offer ${LANGUAGE_LABEL[shared.language]}, so the shared program was not loaded.`, '', 'alarm'); return; }
-    exerciseInput.value = shared.exercise;
-    language = shared.language;
-    codeInput.value = shared.code;
-    buffers[language] = shared.code;
-    showShare('Loaded a shared program from this link. It has not been run: read it, predict, then run it.', '', 'ok');
-    window.requestAnimationFrame(() => panel.scrollIntoView({ block: 'start' }));
+    const program = shared;
+    const replaced = program.language === language ? codeInput.value : buffers[program.language];
+    const same = exerciseInput.value === program.exercise && language === program.language && codeInput.value === program.code;
+    if (!mounting && same) {
+      showShare('This link holds the program that is already in the editor, so nothing changed.', '', 'ok');
+      return;
+    }
+    if (!mounting && (controller || isOwnWork(replaced, program.language))) {
+      showShare(controller
+        ? 'This link holds a shared program. A run was still going when you opened it, so nothing was replaced. When the run has ended, the button below loads the shared program.'
+        : 'This link holds a shared program. Your own program is still in the editor, so nothing was replaced. To keep yours, copy it or use Share my solution before you load the shared one.', '', 'ok', program);
+      return;
+    }
+    showProgram(program);
+    if (!mounting) refresh();
   };
-  loadShared();
+  shareLoad?.addEventListener('click', () => {
+    if (!offered) return;
+    showProgram(offered);
+    refresh();
+    codeInput.focus();
+  }, events);
+  if (sharePanel) window.addEventListener('hashchange', () => loadShared(false), events);
+  loadShared(true);
   observedSnapshot = inputSnapshot();
 
   updateExercise();

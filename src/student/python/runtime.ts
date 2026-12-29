@@ -316,7 +316,7 @@ export async function createPythonRuntime(source: string, options: PythonRuntime
           }
         });
       });
-      const timer = window.setTimeout(() => finish(undefined, new Error(`Student code exceeded its ${timeoutMs} ms time limit. The Python runner was stopped and restarts on the next run.`), true), timeoutMs);
+      const timer = window.setTimeout(() => finish(undefined, new Error(`Your program exceeded its ${timeoutMs} ms time limit for one game. Look for a loop that never ends, or do less work in each game. Python restarts on the next run.`), true), timeoutMs);
       cancelActive = abort;
       trialOptions.signal?.addEventListener('abort', abort, { once: true });
       host.post({ type: 'run', trial, source, methods, resultFormat, pendingMessage });

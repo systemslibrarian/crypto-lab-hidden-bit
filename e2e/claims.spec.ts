@@ -764,7 +764,7 @@ test('Challenge standard, old anchors and unchanged-value events preserve a comp
     await expect(page).toHaveURL(/#challenge$/);
   }
   await expect(page.locator('#challenge h2')).toHaveText('Challenge');
-  await expect(page.locator('#challenge')).toHaveAttribute('data-runner-release', '2026.12.10.1');
+  await expect(page.locator('#challenge')).toHaveAttribute('data-runner-release', '2026.12.28.1');
   await expect(page.locator('#challenge')).toHaveAttribute('data-pyodide-version', '314.0.8');
   expect(await page.locator('[data-challenge-part]').evaluateAll((nodes) => nodes.map((node) => (node as HTMLElement).dataset.challengePart))).toEqual(['title', 'goal', 'intro', 'reference', 'editor', 'execution', 'results', 'solution', 'share', 'kit']);
   expect(await page.locator('.cl-hero').evaluate((hero) => hero.nextElementSibling?.classList.contains('challenge-callout'))).toBe(true);
