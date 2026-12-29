@@ -5,6 +5,7 @@ export { createStudentHelpers, lintStudentSource, STUDENT_HELPER_NAMES } from '.
 export type {
   StudentExercise,
   StudentExerciseCard,
+  StudentHints,
   StudentMetricKind,
   StudentMetricMode,
   StudentMetric,

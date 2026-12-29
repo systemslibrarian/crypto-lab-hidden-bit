@@ -59,6 +59,16 @@ export interface StudentExerciseCard {
   readonly links?: readonly { readonly href: string; readonly label: string }[];
 }
 
+/** Opened one at a time, in this order, only when the student asks. Plain text; no code. */
+export interface StudentHints {
+  /** Where to look. It must not name the weakness. */
+  readonly look: string;
+  /** The key idea. */
+  readonly idea: string;
+  /** The method, in words. */
+  readonly outline: string;
+}
+
 export interface StudentExercise<T> {
   readonly id: string;
   readonly label: string;
@@ -109,6 +119,14 @@ export interface StudentExercise<T> {
       readonly explanation: string;
     };
   };
+  /** Shown above the worked solution, one at a time. Omit it to show no hint control. */
+  readonly hints?: StudentHints;
+  /**
+   * True when about 50% is the right result, for example a sound construction
+   * that a distinguisher is run against as a control. The workspace then does
+   * not suggest that the program needs fixing.
+   */
+  readonly control?: boolean;
   /** A fresh private challenger is created for every independent game. */
   readonly createGame: () => StudentGame<T> | Promise<StudentGame<T>>;
 }

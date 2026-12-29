@@ -9,6 +9,7 @@ import {
   type RealRandomTrace,
 } from '../game/real-random';
 import { lectureExercises, type LectureAnswer } from '../game/lecture/exercises';
+import { HINTS } from '../game/lecture/hints';
 import { EXPOSED_BIT_EXTENSION_PYTHON, ORIGINAL_PYTHON_STARTER, ORIGINAL_PYTHON_WORKED } from '../game/lecture/solutions';
 import { query } from './dom';
 import { hydrateIcons } from './icons';
@@ -63,6 +64,7 @@ const exercises: readonly StudentExercise<0 | 1>[] = REAL_RANDOM_EXERCISES.map((
   inputHint: exercise.inputHint,
   apiHint: 'async function attack(oracle) returns a bit. Call await oracle.encrypt(message) with an array or Uint8Array; the response is a Uint8Array. The starter only guesses.',
   metric: { kind: 'distinguishing' },
+  ...(HINTS[exercise.id] ? { hints: HINTS[exercise.id]! } : {}),
   starter: STUDENT_STARTER,
   python: { starter: ORIGINAL_PYTHON_STARTER, apiHint: 'def adversary(oracle) -> int returns a bit. Call oracle.encrypt(message) with bytes or a list of numbers; the response is bytes. The starter only guesses.' },
   worked: {

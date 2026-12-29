@@ -162,7 +162,7 @@ The independent student challenger tests in [`src/game/student-evidence.test.ts`
 
 ### Initial page and deferred Python runtime
 
-The shared component identifies release `2026.12.28.1` and pins Pyodide `314.0.8`. Consumers also pin the full reviewed Git commit. The production page requests no Python runtime file before the first Run. Actual request observations compare this revision with the unchanged baseline `ea0a377450152d970bb4e7237d289b0d699e54c2` using the same build toolchain:
+The shared component identifies release `2026.12.29.1` and pins Pyodide `314.0.8`. Consumers also pin the full reviewed Git commit. The production page requests no Python runtime file before the first Run. Actual request observations compare this revision with the unchanged baseline `ea0a377450152d970bb4e7237d289b0d699e54c2` using the same build toolchain:
 
 | Assets | Raw bytes | Gzip estimate, bytes |
 | --- | ---: | ---: |

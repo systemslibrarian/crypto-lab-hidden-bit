@@ -68,6 +68,16 @@ export async function driveStudentStates(page: Page, visit: (label: string) => P
   await visit('student explicitly interrupted program');
   await page.locator('#student-reset').click();
   await page.locator('#student-prediction').fill('');
+  for (const label of ['one hint open', 'two hints open', 'all hints open']) {
+    await page.locator('#student-hint-next').click();
+    await visit(`student ${label}`);
+  }
+  // 100 games: a batch in which only one world comes up would give no nudge.
+  await page.locator('#student-trials').fill('100');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+  await expect(page.locator('#student-nudge')).toBeVisible();
+  await visit('student batch no better than guessing');
   await page.locator('.student-classroom > summary').click();
   await visit('student restored starter and classroom questions');
 }

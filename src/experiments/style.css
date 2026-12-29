@@ -198,6 +198,16 @@
 .student-workspace .student-query dt { color: var(--student-text-muted); font-size: .67rem; }
 .student-workspace .student-query dd { margin: 0; min-width: 0; color: var(--student-text); }
 .student-workspace .student-query code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.student-workspace .student-nudge { margin: .6rem 0 0; padding-top: .6rem; border-top: 1px solid var(--student-border); }
+.student-workspace .student-hints { margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--student-border); border-radius: 4px; background: var(--student-bg-raised); }
+.student-workspace .student-hints[hidden] { display: none; }
+.student-workspace .student-hints h3 { margin: 0 0 .4rem; font-family: var(--student-display); font-size: 1.25rem; }
+.student-workspace .student-hints p { margin: 0; color: var(--student-text-dim); font-size: .8rem; line-height: 1.7; }
+.student-workspace .student-hints ol { margin: .9rem 0 0; padding-left: 1.4rem; }
+.student-workspace .student-hints ol:empty { display: none; }
+.student-workspace .student-hints li { margin: 0 0 .8rem; padding-left: .25rem; font-size: .8rem; }
+.student-workspace .student-hints li p { color: var(--student-text); overflow-wrap: anywhere; }
+.student-workspace .student-hints .action-btn { margin-top: .9rem; }
 .student-workspace .student-worked > p,
 .student-workspace .student-classroom > p,
 .student-workspace .student-classroom li { color: var(--student-text-dim); font-size: .74rem; line-height: 1.75; }

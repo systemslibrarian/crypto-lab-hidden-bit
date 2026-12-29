@@ -180,3 +180,50 @@ test('student infinite programs can be stopped and do not report a completed exp
   await expect(page.locator('#student-success')).toHaveText('—');
   await expect(page.locator('#student-run')).toBeEnabled();
 });
+
+test('hints open one at a time, stay open for their own exercise, and are never shown unasked', async ({ page }) => {
+  await enterStudent(page);
+  const items = page.locator('#student-hint-list > li');
+  const next = page.locator('#student-hint-next');
+  await expect(items).toHaveCount(0);
+  await expect(next).toHaveText('Show hint 1 of 3: where to look');
+  await next.press('Enter');
+  await expect(items).toHaveCount(1);
+  await expect(next).toHaveText('Show hint 2 of 3: the key idea');
+  await expect(next).toBeFocused();
+  await page.locator('#student-exercise').selectOption('prf-xor-key');
+  await expect(items).toHaveCount(0);
+  await page.locator('#student-exercise').selectOption('aes-ecb');
+  await expect(items).toHaveCount(1);
+  await next.press('Enter');
+  await next.press('Enter');
+  await expect(items).toHaveCount(3);
+  await expect(next).toBeHidden();
+  await expect(items.last()).toBeFocused();
+  expect(await page.locator('#student-hints').evaluate((hints) => hints.nextElementSibling?.id)).toBe('student-worked');
+  // Every exercise in the menu offers them.
+  for (const id of await page.locator('#student-exercise option').evaluateAll((all) => all.map((option) => (option as HTMLOptionElement).value))) {
+    await page.locator('#student-exercise').selectOption(id);
+    await expect(page.locator('#student-hints')).toBeVisible();
+  }
+});
+
+test('a batch no better than guessing says what to do next, and a working attack is left alone', async ({ page }) => {
+  await enterStudent(page);
+  const nudge = page.locator('#student-nudge');
+  await expect(nudge).toBeHidden();
+  await runBatch(page, "def adversary(oracle) -> int:\n    return 0\n", 100);
+  await expect(nudge).toContainText('did not ask the oracle anything');
+  await expect(nudge).toContainText('hints just above the solution');
+  await runBatch(page, "def adversary(oracle) -> int:\n    oracle.encrypt(bytes(32))\n    return 0\n", 100);
+  await expect(nudge).toContainText('returned 0 in every game');
+  await runBatch(page, "def adversary(oracle) -> int:\n    a, b = blocks(oracle.encrypt(bytes(32)))\n    return 0 if a == b else 1\n", 100);
+  await expect(nudge).toContainText('may be swapped');
+  await runBatch(page, "def adversary(oracle) -> int:\n    a, b = blocks(oracle.encrypt(bytes(32)))\n    return 1 if a == b else 0\n", 100);
+  await expect(nudge).toBeHidden();
+  // One game is not a measurement, so it gives no nudge.
+  await page.locator('#student-code').fill("def adversary(oracle) -> int:\n    return 0\n");
+  await page.locator('#student-step').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 120_000 });
+  await expect(nudge).toBeHidden();
+});

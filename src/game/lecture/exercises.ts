@@ -4,6 +4,7 @@ import type { StudentExercise, StudentExerciseCard, StudentGame } from '../../ex
 import { LECTURE_CREDIT, PUBLIC_PI_KEY_HEX } from './credit';
 import { dcmFreshEncrypt, dcmV1Encrypt, dcmV2Encrypt, gfInv, gfMul, mulT } from './dcm';
 import * as D from './diagrams';
+import { HINTS } from './hints';
 import {
   aesDecrypt, aesEncrypt, bytesEqual, cbcRandomIv, complementBytes, concatBytes, desEncrypt, hexOf,
   hmacSha256, N, randomBytes, sha256, splitBlocks, xorBytes,
@@ -808,6 +809,7 @@ export function lectureExercises(variant: LectureVariant = 'weak'): StudentExerc
     card: withReading(definition.id, definition.card),
     starter: definition.starter,
     python: { starter: definition.pythonStarter },
+    ...(HINTS[definition.id] ? { hints: HINTS[definition.id]! } : {}),
     ...(LECTURE_SOLUTIONS[definition.id] ? {
       worked: {
         source: LECTURE_SOLUTIONS[definition.id]!.js,

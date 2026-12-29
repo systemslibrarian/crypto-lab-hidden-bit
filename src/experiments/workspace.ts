@@ -9,7 +9,8 @@ import { escapeHtml, formatNumber, nextFrame, query } from '../ui/dom';
 import { pythonApiHint, pythonStarterFor } from './python-text';
 import { metricExplanation, metricKind } from './metrics';
 import { explainFailure, PYTHON_UNAVAILABLE } from './failure';
-import type { StudentExercise, StudentExerciseCard, StudentGame, StudentOutcome, StudentWorkspace, StudentWorkspaceOptions } from './types';
+import { explainGuessing } from './nudge';
+import type { StudentExercise, StudentExerciseCard, StudentGame, StudentHints, StudentOutcome, StudentWorkspace, StudentWorkspaceOptions } from './types';
 
 /** The hub page that teaches enough JavaScript to write an adversary. */
 export const STUDENT_PRIMER_URL = 'https://crypto-lab.systemslibrarian.dev/learn/write-an-adversary/';
@@ -66,6 +67,13 @@ const emptyResult = (): StudentResult => ({
 });
 
 const LANGUAGE_LABEL: Readonly<Record<StudentLanguage, string>> = { python: 'Python', javascript: 'JavaScript' };
+
+/** The three hints in the order they open. */
+const HINT_STEPS: readonly { readonly key: keyof StudentHints; readonly title: string }[] = [
+  { key: 'look', title: 'Where to look' },
+  { key: 'idea', title: 'The key idea' },
+  { key: 'outline', title: 'The method in words' },
+];
 
 /** One-screen Python reference, shown in Python mode next to the editor. */
 const PYTHON_REFERENCE = `<details id="student-python-reference" class="guard-rails student-python-reference" data-language="python">
@@ -161,7 +169,7 @@ function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defau
 
     <div id="student-state" class="verdict" data-verdict="student-state" data-tone="neutral" data-state="ready" role="status" aria-live="polite">
       <span id="student-state-icon" class="student-result-icon" aria-hidden="true">○</span>
-      <div><strong>READY TO WRITE</strong><p>Start with a prediction, then replace the starter with your own test.</p></div>
+      <div><strong>READY TO WRITE</strong><p>Start with a prediction, then replace the starter with your own test.</p><p id="student-nudge" class="student-nudge" hidden></p></div>
     </div>
 
     <section id="student-batches" class="student-batches" data-claim="student-batches" aria-labelledby="student-batches-title">
@@ -230,6 +238,13 @@ function markup<T>(options: StudentWorkspaceOptions<T>, maxTrials: number, defau
         <summary id="student-transcript-summary">Oracle transcript</summary>
         <div id="student-trace" class="student-transcript" data-claim="student-trace"><p>No oracle transcript yet.</p></div>
       </details>
+    </section>
+
+    <section id="student-hints" class="student-hints" aria-labelledby="student-hints-title" hidden>
+      <h3 id="student-hints-title">Hints</h3>
+      <p>Try your own idea first. Each hint says more than the one before it.</p>
+      <ol id="student-hint-list" aria-live="polite"></ol>
+      <button id="student-hint-next" class="action-btn" type="button"></button>
     </section>
 
     <details id="student-worked" class="guard-rails student-worked">
@@ -346,9 +361,34 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
   const inputSnapshot = (): string => JSON.stringify([exerciseInput.value, language, codeInput.value, Number(trialsInput.value), predictionInput.value.trim() === '' ? null : Number(predictionInput.value)]);
   let observedSnapshot = inputSnapshot();
 
+  const nudgeElement = query<HTMLElement>('#student-nudge', panel);
+  const setNudge = (text: string): void => {
+    nudgeElement.textContent = text;
+    nudgeElement.hidden = text === '';
+  };
+
+  const hintButton = query<HTMLButtonElement>('#student-hint-next', panel);
+  const hintList = query<HTMLElement>('#student-hint-list', panel);
+  /** How many hints are open, per exercise, so that switching back keeps them open. */
+  const openHints = new Map<string, number>();
+  const hintMarkup = (hints: StudentHints, index: number): string => {
+    const step = HINT_STEPS[index]!;
+    return `<li tabindex="-1"><strong>${step.title}</strong><p>${escapeHtml(hints[step.key])}</p></li>`;
+  };
+  const renderHints = (): void => {
+    const { id, hints } = selectedExercise();
+    query<HTMLElement>('#student-hints', panel).hidden = !hints;
+    const open = hints ? openHints.get(id) ?? 0 : 0;
+    hintList.innerHTML = hints ? HINT_STEPS.slice(0, open).map((_step, index) => hintMarkup(hints, index)).join('') : '';
+    hintButton.hidden = open >= HINT_STEPS.length;
+    const next = HINT_STEPS[open];
+    hintButton.textContent = next ? `Show hint ${open + 1} of ${HINT_STEPS.length}: ${next.title.toLowerCase()}` : '';
+  };
+
   const setState = (next: RunState, title: string, detail: string): void => {
     if (disposed) return;
     state = next;
+    setNudge('');
     stateElement.dataset.state = next;
     stateElement.dataset.tone = next === 'error' ? 'alarm' : next === 'stopped' || next === 'retired' ? 'warning' : 'neutral';
     query<HTMLElement>('#student-state-icon', panel).textContent = next === 'error' ? '!' : next === 'stopped' ? '■' : next === 'retired' ? '↻' : next === 'running' ? '…' : next === 'complete' || next === 'step' ? '✓' : '○';
@@ -412,6 +452,7 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
     query<HTMLElement>('#student-extension-code', panel).textContent = (language === 'python' ? extension?.pythonSource : undefined) ?? extension?.source ?? '';
     query<HTMLElement>('#student-stat-pair', panel).innerHTML = `<div><span>${exact ? 'Check result' : 'Success rate'}</span><strong id="student-success">—</strong></div>${distinguishing ? '<div><span>Signed advantage</span><strong id="student-advantage">—</strong></div>' : ''}`;
     query<HTMLElement>('#student-stat-explanation', panel).textContent = metricExplanation(exercise.metric);
+    renderHints();
   };
 
   const applyLanguage = (): void => {
@@ -691,6 +732,12 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
         finishedAt = new Date().toISOString();
         completedRunId = runId;
         setState('complete', 'BATCH COMPLETE', `${result.completed} independent games completed with this construction and this version of your code.`);
+        if (exercise.metric.kind === 'distinguishing' && !exercise.control) {
+          setNudge(explainGuessing({
+            wins: result.wins, completed: result.completed, worlds: result.worlds,
+            lastQueries: result.trace?.queries.length ?? 0, hints: !!exercise.hints,
+          }));
+        }
       }
     } catch (cause) {
       if (!isCurrent()) { if (batch) batch.stopped += 1; return; }
@@ -817,6 +864,15 @@ export function mountStudentWorkspace<T>(panel: HTMLElement, options: StudentWor
     lint();
     retire();
     codeInput.focus();
+  }, events);
+  hintButton.addEventListener('click', () => {
+    const { id, hints } = selectedExercise();
+    const open = openHints.get(id) ?? 0;
+    if (!hints || open >= HINT_STEPS.length) return;
+    openHints.set(id, open + 1);
+    renderHints();
+    // The button goes away with the last hint, so the keyboard focus moves to that hint.
+    if (hintButton.hidden) hintList.querySelector<HTMLElement>('li:last-child')?.focus();
   }, events);
   runButton.addEventListener('click', () => { void execute(false); }, events);
   stepButton.addEventListener('click', () => { void execute(true); }, events);

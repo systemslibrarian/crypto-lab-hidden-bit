@@ -65,6 +65,12 @@ checks byte for byte). New `StudentExercise` fields: `python.starter`, `python.a
 - **Transcript.** `#student-trace` now sits in `<details id="student-transcript">`, whose summary gives the number of queries. It is folded until a game ends; then up to eight queries open it and more leave it folded; once the reader folds or opens it, that choice holds for later games.
 - **Errors.** A failed run names the game, the error, the program line and its text, says that the game is not counted as a loss, and does not blame the program when Python could not start. The phrases `finished without returning anything`, `must return the number 0 or 1` and `exceeded its N ms time limit` are unchanged, because consumers test for them.
 
+### Hints and the guessing nudge (release 2026.12.29.1)
+
+- **Hints.** A `StudentExercise` may carry `hints: { look, idea, outline }`, three plain-text strings. The panel shows them above the worked solution, one at a time and only when asked; without the field there is no hint control. `look` points at something to examine and must not name the weakness, `idea` names the property, and `outline` gives the method in words. No hint is code. The hint section is not a `data-challenge-part`, so the fixed control order is unchanged.
+- **Nudge.** After a complete batch of a distinguishing game that does no better than guessing, `#student-nudge` (inside `#student-state`) says what to do next: ask the oracle something, make a test that can come out both ways, check whether the two answers are swapped, or look at the transcript. One game gives no nudge. Nothing has to be written for it.
+- **Controls.** Set `control: true` on an exercise where about 50% is the right result, for example a sound construction used as a control. It then gets no nudge. **A consumer that has such an exercise must set this when it moves its pin.**
+
 ## Version and installation tradeoffs
 
 Pinning a full commit makes the shared source reproducible. It also couples shared-runtime releases to commits in the Hidden Bit application repository. A fix in Hidden Bit does not update already pinned consumers: each consumer must deliberately advance its commit, refresh its lockfile, and rerun its relevant checks. The root package also brings its declared dependencies; this is not a separately minimized distribution.
