@@ -14,6 +14,8 @@ export type PaperKey = keyof typeof data.papers;
 const paperFor = ({ doi, short }: { readonly doi: string; readonly short: string }): ReadingPaper & { readonly doi: string } => {
   const record = records.find((candidate) => candidate.doi === doi);
   if (!record) throw new Error(`No entry in src/reading.json for ${doi}`);
+  // Every paper an exercise reads has a Master Catalog copy; only an exhibit paper may lack one.
+  if (!('catalogId' in record) || !record.catalogId) throw new Error(`No catalog id in src/reading.json for ${doi}`);
   // The shared renderers add the full stop after a citation themselves.
   return { doi: record.doi, cite: record.citation.replace(/\.$/, ''), short, library: record.catalogId, checkedUtc: record.checkedUtc };
 };

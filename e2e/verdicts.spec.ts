@@ -173,7 +173,7 @@ async function optionValues(page: Page, selector: string): Promise<string[]> {
  *
  * Controls enumerated, by exhibit:
  *
- *   tab list (9)       — each tab renders a different panel.
+ *   tab list (10)      — each tab renders a different panel.
  *   #cpa-scheme (7)    — every option, read from the DOM.
  *   #cpa-adversary (3) — every option, walked on chained-IV CBC, the one scheme
  *                        that offers all three.
@@ -200,6 +200,11 @@ async function optionValues(page: Page, selector: string): Promise<string[]> {
  *                        fresh target-first and key-first games, an explicit
  *                        no-answer forfeit, the spray refusal, a fresh sample,
  *                        a retirement and an invalid sample budget.
+ *   #bm-length (3), #bm-oracle (3), #bm-construction (2), #bm-adversary (3)
+ *                      — every option; plus the fixed-seed check on opening,
+ *                        a retired inversion, a hybrid ledger per generator,
+ *                        a retired game, the trials refusal and the parity
+ *                        fixture.
  *
  * Controls skipped, with the reason: #cpa-run, #cca-run, #forgery-run,
  * #switch-run, #reduction-run, #tcr-play, #cr-play and #tcr-sample-run are the
@@ -460,6 +465,52 @@ async function driveEveryState(
   // Student-source contents are unbounded; the walk covers every listed
   // construction and the editor's distinct completion/error/stop states.
   await driveStudentStates(page, visit);
+
+  // ── exhibit 10 · Blum–Micali generator, reduction, game and parity ──────
+  await openTab(page, 'Blum–Micali');
+  await expect(page.locator('#bm-vector-verdict')).toContainText('FIXED-SEED VECTOR REPRODUCED', { timeout: 60_000 });
+  await visit('exhibit 10, group check and fixed-seed vector');
+  for (const length of await optionValues(page, '#bm-length')) {
+    await page.locator('#bm-length').selectOption(length);
+    await page.locator('#bm-generate').click();
+    await expect(page.locator('#bm-status')).toContainText(`Fresh ${length}-bit output`, { timeout: 60_000 });
+    await visit(`exhibit 10, ${length}-bit generator output`);
+  }
+  await page.locator('#bm-length').selectOption('8');
+  await visit('exhibit 10, length changed after a run');
+  for (const oracle of await optionValues(page, '#bm-oracle')) {
+    await page.locator('#bm-oracle').selectOption(oracle);
+    await page.locator('#bm-invert').click();
+    await expect(page.locator('#bm-invert-status')).toContainText('Fresh inversion complete', { timeout: 60_000 });
+    await visit(`exhibit 10, inversion with the ${oracle} predictor`);
+  }
+  await page.locator('#bm-oracle').selectOption('perfect');
+  await expect(page.locator('#bm-reduction-verdict')).toContainText('RESULT RETIRED');
+  await visit('exhibit 10, inversion retired by a predictor change');
+  await setNumber(page, '#bm-trials', '10');
+  for (const construction of await optionValues(page, '#bm-construction')) {
+    await page.locator('#bm-construction').selectOption(construction);
+    await page.locator('#bm-game-run').click();
+    await expect(page.locator('#bm-game-status')).toContainText('Fresh game', { timeout: 60_000 });
+    await visit(`exhibit 10, game on ${construction}`);
+    await page.locator('#bm-hybrid-run').click();
+    await expect(page.locator('#bm-game-status')).toContainText('Fresh hybrid ledger', { timeout: 60_000 });
+    await visit(`exhibit 10, hybrid ledger on ${construction}`);
+  }
+  for (const adversary of await optionValues(page, '#bm-adversary')) {
+    await page.locator('#bm-adversary').selectOption(adversary);
+    await page.locator('#bm-game-run').click();
+    await expect(page.locator('#bm-game-status')).toContainText('Fresh game', { timeout: 60_000 });
+    await visit(`exhibit 10, adversary ${adversary} on the counter`);
+  }
+  await setNumber(page, '#bm-trials', '5');
+  await visit('exhibit 10, game retired by a trial-count change');
+  await page.locator('#bm-game-run').click();
+  await expect(page.locator('#bm-game-verdict')).toContainText('INPUT REFUSED');
+  await visit('exhibit 10, trials below the floor refused');
+  await page.locator('#bm-parity-run').click();
+  await expect(page.locator('#bm-parity-status')).toContainText('Fresh parity samples', { timeout: 60_000 });
+  await visit('exhibit 10, parity negative claim');
 }
 
 /**

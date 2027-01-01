@@ -24,6 +24,29 @@
     "note": "Exhibit 02: Chosen-ciphertext attacks against protocols based on the PKCS #1 RSA encryption standard, the attack class that Exhibit 02's CCA2 oracle lets students try against ElGamal and RSA-OAEP."
   },
   {
+    "label": "Exhibit 07, Exhibit 10",
+    "citation": "Oded Goldreich and Leonid A. Levin, “A hard-core predicate for all one-way functions,” Proceedings of the Twenty-First Annual ACM Symposium on Theory of Computing (STOC ’89), 1989, pp. 25–32.",
+    "doi": "10.1145/73007.73010",
+    "catalogId": "CL10298",
+    "checkedUtc": "2027-01-01",
+    "note": "Exhibit 07, Exhibit 10: The inner product ⟨x,r⟩ is hard-core for the padded function (f(x),r) of any one-way f; Exhibit 07 runs its bounded reconstruction, and Exhibit 10 cites it as the general way to get the hard-core bit that Blum–Micali found specially for the discrete logarithm."
+  },
+  {
+    "label": "Exhibit 10",
+    "citation": "Manuel Blum and Silvio Micali, “How to Generate Cryptographically Strong Sequences of Pseudorandom Bits,” SIAM Journal on Computing 13(4), 1984, pp. 850–864.",
+    "doi": "10.1137/0213053",
+    "catalogId": "CL31212",
+    "checkedUtc": "2027-01-01",
+    "note": "Exhibit 10: The generator this exhibit runs, the principal-square-root predicate B, the Lemma 1 and Theorem 3 reduction that Act B executes on a toy prime, and the Section 2.1 counter warning that Act C's broken generator reproduces."
+  },
+  {
+    "label": "Exhibit 10",
+    "citation": "Andrew C. Yao, “Theory and application of trapdoor functions,” 23rd Annual Symposium on Foundations of Computer Science (FOCS 1982), 1982, pp. 80–91.",
+    "doi": "10.1109/SFCS.1982.45",
+    "checkedUtc": "2027-01-01",
+    "note": "Exhibit 10: A generator that passes the next-bit test passes every efficient statistical test; Act C's hybrid ledger runs that argument and turns a distinguisher into a next-bit predictor."
+  },
+  {
     "label": "Challenge H4",
     "citation": "Michael Luby and Charles Rackoff, “How to Construct Pseudorandom Permutations from Pseudorandom Functions,” SIAM Journal on Computing 17(2), 1988, pp. 373–386.",
     "doi": "10.1137/0217022",

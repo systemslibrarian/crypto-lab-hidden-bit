@@ -1,6 +1,6 @@
 {
   "checkedUtc": "2026-12-24",
-  "scope": "One record per DOI entry in src/reading.json, moved from src/game/lecture/reading-data.json when the list took the shared format. Every DOI that carries crossrefCheckedAt was checked against Crossref on 2026-12-10 (crossrefCheckedAt is that lookup's own time). Titles, authors, years, venues and pages are the parts of the citation recorded with that check; no bibliographic host was queried again for this file. The records dated 2026-12-24 were added later from the OpenAlex record named in each metadataSource.",
+  "scope": "One record per DOI entry in src/reading.json, moved from src/game/lecture/reading-data.json when the list took the shared format. Every DOI that carries crossrefCheckedAt was checked against Crossref on 2026-12-10 (crossrefCheckedAt is that lookup's own time). Titles, authors, years, venues and pages are the parts of the citation recorded with that check; no bibliographic host was queried again for this file. The records dated 2026-12-24 were added later from the OpenAlex record named in each metadataSource. The records dated 2027-01-01 were added for Exhibit 10 from the OpenAlex record named in each metadataSource.",
   "records": [
     {
       "doi": "10.1016/0022-0000(84)90070-9",
@@ -43,6 +43,47 @@
       "citation": "Daniel Bleichenbacher, “Chosen ciphertext attacks against protocols based on the RSA encryption standard PKCS #1,” Advances in Cryptology — CRYPTO ’98, 1998, pp. 1–12.",
       "checkedUtc": "2026-12-24",
       "metadataSource": "https://api.openalex.org/works/doi:10.1007/bfb0055716"
+    },
+    {
+      "doi": "10.1145/73007.73010",
+      "title": "A hard-core predicate for all one-way functions",
+      "authors": [
+        "Oded Goldreich",
+        "Leonid A. Levin"
+      ],
+      "year": 1989,
+      "venue": "ACM Symposium on Theory of Computing (STOC), pp. 25–32",
+      "catalogId": "CL10298",
+      "citation": "Oded Goldreich and Leonid A. Levin, “A hard-core predicate for all one-way functions,” Proceedings of the Twenty-First Annual ACM Symposium on Theory of Computing (STOC ’89), 1989, pp. 25–32.",
+      "checkedUtc": "2027-01-01",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/73007.73010"
+    },
+    {
+      "doi": "10.1137/0213053",
+      "title": "How to Generate Cryptographically Strong Sequences of Pseudorandom Bits",
+      "authors": [
+        "Manuel Blum",
+        "Silvio Micali"
+      ],
+      "year": 1984,
+      "venue": "SIAM Journal on Computing 13(4), pp. 850–864",
+      "catalogId": "CL31212",
+      "citation": "Manuel Blum and Silvio Micali, “How to Generate Cryptographically Strong Sequences of Pseudorandom Bits,” SIAM Journal on Computing 13(4), 1984, pp. 850–864.",
+      "checkedUtc": "2027-01-01",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1137/0213053"
+    },
+    {
+      "doi": "10.1109/SFCS.1982.45",
+      "title": "Theory and application of trapdoor functions",
+      "authors": [
+        "Andrew Chi-Chih Yao"
+      ],
+      "year": 1982,
+      "venue": "Annual Symposium on Foundations of Computer Science (FOCS 1982), pp. 80–91",
+      "citation": "Andrew C. Yao, “Theory and application of trapdoor functions,” 23rd Annual Symposium on Foundations of Computer Science (FOCS 1982), 1982, pp. 80–91.",
+      "checkedUtc": "2027-01-01",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/SFCS.1982.45",
+      "catalogNote": "No copy of this paper was found in the Master Catalog on 2027-01-01."
     },
     {
       "doi": "10.1137/0217022",

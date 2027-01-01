@@ -1,5 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// 4667 is this lab's registered port. HIDDEN_BIT_PORT lets a local session that shares
+// a machine with another lab's build pick a different one; CI never sets it.
+const PORT = Number(process.env.HIDDEN_BIT_PORT ?? 4667);
+
 export default defineConfig({
   testDir: './e2e',
   // D6 — marker coverage is a RUNTIME rule, not a scan of spec source.
@@ -19,13 +23,13 @@ export default defineConfig({
   reporter: process.env.CI ? 'list' : [['list'], ['html', { open: 'never' }]],
   use: {
     ...devices['Desktop Chrome'],
-    baseURL: 'http://localhost:4667/crypto-lab-hidden-bit/',
+    baseURL: `http://localhost:${PORT}/crypto-lab-hidden-bit/`,
     colorScheme: 'dark',
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'npm run build && npm run preview -- --port 4667 --strictPort',
-    url: 'http://localhost:4667/crypto-lab-hidden-bit/',
+    command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
+    url: `http://localhost:${PORT}/crypto-lab-hidden-bit/`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

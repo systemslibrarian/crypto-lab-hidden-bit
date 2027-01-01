@@ -916,6 +916,148 @@
       "spec": "e2e/claims.spec.ts",
       "grep": "package versions claim names the pinned range and the audited versions",
       "why": "Moves the recorded curves audit onto the shipped version; the audited version is pinned here and, in src/noble-audit.test.ts, read from the library's own README."
+    },
+    {
+      "id": "bm-vector-chain-shifted",
+      "marker": "bm-vector",
+      "family": "verdict",
+      "asserts": [
+        {
+          "text": "FIXED-SEED VECTOR REPRODUCED",
+          "state": "pass"
+        }
+      ],
+      "file": "src/proofs/blumMicali.ts",
+      "find": "  return construction === 'bm' ? modPow(g, x, p) : (x % (p - 1n)) + 1n;",
+      "replace": "  return construction === 'bm' ? modPow(g, x + 1n, p) : (x % (p - 1n)) + 1n;",
+      "spec": "e2e/blum-micali.spec.ts",
+      "grep": "Blum–Micali group check and fixed-seed vector match independent arithmetic",
+      "why": "Iterates g^(x+1) instead of g^x; the fixed-seed chain no longer matches the independent Python vector, which the test also derives a third time in Node."
+    },
+    {
+      "id": "bm-group-euler-exponent-off",
+      "marker": "bm-group",
+      "family": "claim",
+      "file": "src/ui/blumMicali.ts",
+      "find": "    const twoToQ = modPow(RFC3526_GENERATOR, BM_HALF, BM_P);",
+      "replace": "    const twoToQ = modPow(RFC3526_GENERATOR, BM_HALF - 1n, BM_P);",
+      "spec": "e2e/blum-micali.spec.ts",
+      "grep": "Blum–Micali group check and fixed-seed vector match independent arithmetic",
+      "why": "Runs Euler's criterion on g = 2 with exponent q - 1, so the page no longer shows that RFC 3526's generator is a square; the test recomputes 2^q mod p."
+    },
+    {
+      "id": "bm-stream-forward-order",
+      "marker": "bm-stream",
+      "family": "claim",
+      "file": "src/proofs/blumMicali.ts",
+      "find": "  return { states, chainBits, emitted: chainBits.slice().reverse() };",
+      "replace": "  return { states, chainBits, emitted: chainBits.slice() };",
+      "spec": "e2e/blum-micali.spec.ts",
+      "grep": "Blum–Micali stream re-derives from its raw states and prints them last-first",
+      "why": "Emits the bits first-state-first, against Theorem 2's last-first order; the test rebuilds the chain from the raw states and reverses it itself."
+    },
+    {
+      "id": "bm-reduction-segments-halved",
+      "marker": "bm-reduction",
+      "family": "claim",
+      "file": "src/proofs/blumMicaliReduction.ts",
+      "find": "  const segments = Math.ceil(2 / epsilon);",
+      "replace": "  const segments = Math.ceil(1 / epsilon);",
+      "spec": "e2e/blum-micali.spec.ts",
+      "grep": "Blum–Micali reduction recovers each discrete log that brute force confirms",
+      "why": "Uses t = 1/eps segments, so a wrap-around has probability 1/t = eps instead of at most eps/2 as Lemma 2 needs; the test recomputes t = ceil(2/eps)."
+    },
+    {
+      "id": "bm-inversion-root-choice-swapped",
+      "marker": "bm-inversion",
+      "family": "verdict",
+      "asserts": [
+        {
+          "text": "DISCRETE LOG RECOVERED",
+          "state": "pass"
+        },
+        {
+          "text": "DISCRETE LOG RECOVERED",
+          "state": "pass"
+        },
+        {
+          "text": "DISCRETE LOG RECOVERED",
+          "state": "pass"
+        }
+      ],
+      "file": "src/proofs/blumMicaliReduction.ts",
+      "find": "    return { chosen: answers[0] === 1 ? roots[0] : roots[1], answers };",
+      "replace": "    return { chosen: answers[0] === 1 ? roots[1] : roots[0], answers };",
+      "spec": "e2e/blum-micali.spec.ts",
+      "grep": "Blum–Micali reduction recovers each discrete log that brute force confirms",
+      "why": "Lemma 1 keeps the root the oracle rejects, so halving leaves the initial segment and no candidate verifies; brute force in the test disagrees."
+    },
+    {
+      "id": "bm-game-said-generator-every-trial",
+      "marker": "bm-game",
+      "family": "claim",
+      "file": "src/proofs/blumMicali.ts",
+      "find": "    saidGenerator[b] += guess;",
+      "replace": "    saidGenerator[b] += 1;",
+      "spec": "e2e/blum-micali.spec.ts",
+      "grep": "Blum–Micali counter generator is broken and the hybrid ledger finds the predicted bit",
+      "why": "Counts every trial as a \"generator\" answer in its world; wins no longer equal the right answers in each world, which the test recomputes from the two per-world counts."
+    },
+    {
+      "id": "bm-prg-run-test-never-fires",
+      "marker": "bm-prg",
+      "family": "verdict",
+      "asserts": [
+        {
+          "text": "BROKEN: ADVANTAGE",
+          "state": "alarm"
+        }
+      ],
+      "file": "src/proofs/blumMicali.ts",
+      "find": "  return ones === 0 || ones === bits.length ? 1 : 0;",
+      "replace": "  return ones === 0 && ones === bits.length ? 1 : 0;",
+      "spec": "e2e/blum-micali.spec.ts",
+      "grep": "Blum–Micali counter generator is broken and the hybrid ledger finds the predicted bit",
+      "why": "The run test never answers \"generator\", so the counter generator's constant runs go unseen and the exact 7/8 advantage disappears."
+    },
+    {
+      "id": "bm-hybrids-predictor-flipped",
+      "marker": "bm-hybrids",
+      "family": "claim",
+      "file": "src/proofs/blumMicali.ts",
+      "find": "    const prediction = runAdversary(adversary, sample, random) === 1 ? c : ((1 - c) as Bit);",
+      "replace": "    const prediction = runAdversary(adversary, sample, random) === 1 ? ((1 - c) as Bit) : c;",
+      "spec": "e2e/blum-micali.spec.ts",
+      "grep": "Blum–Micali counter generator is broken and the hybrid ledger finds the predicted bit",
+      "why": "Inverts Yao's predictor: it keeps c exactly when the distinguisher rejects the sample. With three equal bits in front the true predictor is always right; this one is always wrong."
+    },
+    {
+      "id": "bm-parity-jacobi-shifted",
+      "marker": "bm-parity",
+      "family": "claim",
+      "file": "src/proofs/blumMicali.ts",
+      "find": "  const symbol = jacobi(y, p);",
+      "replace": "  const symbol = jacobi(y + 1n, p);",
+      "spec": "e2e/blum-micali.spec.ts",
+      "grep": "Blum–Micali parity is balanced, passes the frequency test and is predicted every time",
+      "why": "The Jacobi cross-check reads y + 1; its agreement with Euler's criterion falls to chance, and the test requires 24 of 24."
+    },
+    {
+      "id": "bm-parity-check-euler-inverted",
+      "marker": "bm-parity-check",
+      "family": "verdict",
+      "asserts": [
+        {
+          "text": "PARITY PREDICTED IN EVERY SAMPLE",
+          "state": "alarm"
+        }
+      ],
+      "file": "src/proofs/blumMicali.ts",
+      "find": "  return symbol === 1 ? 0 : 1;",
+      "replace": "  return symbol === 1 ? 1 : 0;",
+      "spec": "e2e/blum-micali.spec.ts",
+      "grep": "Blum–Micali parity is balanced, passes the frequency test and is predicted every time",
+      "why": "Reads a square as odd x: the Euler predictor is wrong on every sample, and the test's own Euler computation on the recomputed y disagrees."
     }
   ]
 }

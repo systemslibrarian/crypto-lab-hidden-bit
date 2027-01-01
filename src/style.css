@@ -203,7 +203,7 @@ body {
 .exhibit-strip { --strip-line: var(--border-strong); margin: 1.25rem 0; }
 .exhibit-strip[role="tablist"] {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 0;
   padding: 0;
   border-right: 1px solid var(--strip-line);
@@ -242,9 +242,12 @@ body {
 #app .exhibit-strip-item:focus-visible { outline-offset: -3px; }
 .exhibit-strip-item[aria-selected="true"] { border-bottom-color: var(--accent); }
 .exhibit-strip-item[aria-selected="true"] .exhibit-strip-num { color: var(--accent-hover); }
-/* Nine cells fill three rows of three in a narrower window and on a phone: no sideways scrolling. */
+/* Ten cells fill two rows of five in a narrower window and five rows of two on a phone: no sideways scrolling. */
 @media (max-width: 1040px) {
-  .exhibit-strip[role="tablist"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .exhibit-strip[role="tablist"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .exhibit-strip[role="tablist"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .experiment-panel {
@@ -692,3 +695,13 @@ td { color: var(--text-dim); }
 .tcr-move-name {
   font-weight: 600;
 }
+
+/* Exhibit 10 · Blum–Micali */
+.bm-table th, .bm-table td { padding: .45rem .6rem; font-variant-numeric: tabular-nums; }
+.bm-table td { color: var(--text); white-space: nowrap; }
+.bm-raw { margin-top: .75rem; }
+.bm-raw summary { padding: .4rem 0; color: var(--text); font-size: .7rem; font-weight: 600; cursor: pointer; }
+.bm-listing { max-height: 16rem; margin: .4rem 0 0; padding: .75rem; overflow: auto; border: 1px solid var(--border); background-color: var(--surface); color: var(--text); font-size: .64rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bm-limitation { margin: 1rem 0 0; padding: .75rem 1rem; border-left: 3px solid var(--warning); background-color: var(--warning-bg); color: var(--text); font-size: .72rem; line-height: 1.6; }
+#panel-blum-micali .verdict { margin-top: 1rem; }
+.bm-stack { display: grid; gap: 1rem; padding-top: 1rem; }

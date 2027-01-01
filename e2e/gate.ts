@@ -91,13 +91,13 @@ export async function boot(page: Page): Promise<void> {
   await expect(page.locator('#app')).toHaveCount(1);
   await expect(page.locator('#theme-toggle, #themeToggle, .theme-toggle, [data-theme-toggle]')).toHaveCount(0);
   const tabList = page.locator('.tab-list');
-  await expect(tabList.getByRole('tab')).toHaveCount(9);
+  await expect(tabList.getByRole('tab')).toHaveCount(10);
   const tabTracks = await tabList.evaluate((element) =>
     getComputedStyle(element).gridTemplateColumns.split(/\s+/).filter(Boolean).length,
   );
-  // The shared exhibit strip: one row of nine on a desktop, three rows of three at 1040px and below.
+  // The shared exhibit strip: one row of ten on a desktop, two rows of five at 1040px and below, five rows of two at 560px and below.
   const width = page.viewportSize()!.width;
-  expect(tabTracks, 'the exhibit strip must fill its rows with the nine exhibits').toBe(width > 1040 ? 9 : 3);
+  expect(tabTracks, 'the exhibit strip must fill its rows with the ten exhibits').toBe(width > 1040 ? 10 : width > 560 ? 5 : 2);
   // Every cell is on the page at once: nothing to scroll sideways for, at either width.
   const cells = await tabList.evaluate((element) => ({
     scrolls: element.scrollWidth > element.clientWidth + 1,
@@ -111,7 +111,7 @@ export async function boot(page: Page): Promise<void> {
     columns: new Set(cells.tabs.map((tab) => tab.left)).size,
     rows: new Set(cells.tabs.map((tab) => tab.top)).size,
     places: new Set(cells.tabs.map((tab) => `${tab.left},${tab.top}`)).size,
-  }, 'the nine exhibits must fill the strip, one to a cell').toEqual({ columns: tabTracks, rows: 9 / tabTracks, places: 9 });
+  }, 'the ten exhibits must fill the strip, one to a cell').toEqual({ columns: tabTracks, rows: 10 / tabTracks, places: 10 });
   expect(cells.scrolls, 'the exhibit strip must not scroll sideways').toBe(false);
   expect(cells.tabs.filter((tab) => !tab.inside || tab.clipped), 'exhibit strip cells outside the page or cutting their text').toEqual([]);
 }
@@ -264,5 +264,35 @@ export async function driveAllStates(page: Page, viewport: string): Promise<void
   await page.locator('#tcr-sample-run').click();
   await expect(page.locator('#tcr-status')).toContainText('Trials must be an integer');
   await scan(page, `${viewport} / target-collision invalid sample budget`);
+
+  await openTab(page, 'Blum–Micali');
+  await expect(page.locator('#bm-vector-verdict')).toContainText('FIXED-SEED VECTOR REPRODUCED', { timeout: 60_000 });
+  await page.locator('#bm-generate').click();
+  await expect(page.locator('#bm-status')).toContainText('Fresh 8-bit output', { timeout: 60_000 });
+  await scan(page, `${viewport} / Blum–Micali group check, vector and generator output`);
+  await page.locator('#bm-invert').click();
+  await expect(page.locator('#bm-invert-status')).toContainText('Fresh inversion complete', { timeout: 60_000 });
+  await page.locator('#bm-stream .bm-raw > summary').click();
+  await page.locator('#bm-reduction .bm-raw > summary').click();
+  await scan(page, `${viewport} / Blum–Micali Lemma 1 trace and raw data open`);
+  await page.locator('#bm-construction').selectOption('counter');
+  await page.locator('#bm-adversary').selectOption('all-equal');
+  await page.locator('#bm-trials').fill('10');
+  await page.locator('#bm-trials').blur();
+  await page.locator('#bm-game-run').click();
+  await expect(page.locator('#bm-game-status')).toContainText('Fresh game', { timeout: 60_000 });
+  await page.locator('#bm-hybrid-run').click();
+  await expect(page.locator('#bm-game-status')).toContainText('Fresh hybrid ledger', { timeout: 60_000 });
+  await scan(page, `${viewport} / Blum–Micali broken counter game and hybrid ledger`);
+  await page.locator('#bm-parity-run').click();
+  await expect(page.locator('#bm-parity-status')).toContainText('Fresh parity samples', { timeout: 60_000 });
+  await page.locator('#panel-blum-micali .guard-rails > summary').click();
+  await page.locator('#panel-blum-micali .sources > summary').click();
+  await scan(page, `${viewport} / Blum–Micali parity negative claim and boundaries`);
+  await page.locator('#bm-trials').fill('5');
+  await page.locator('#bm-trials').blur();
+  await page.locator('#bm-game-run').click();
+  await expect(page.locator('#bm-game-verdict')).toContainText('INPUT REFUSED');
+  await scan(page, `${viewport} / Blum–Micali invalid trial count`);
   await driveStudentStates(page, (label) => scan(page, `${viewport} / ${label}`));
 }

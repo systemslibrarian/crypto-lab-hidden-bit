@@ -109,7 +109,7 @@
           <h1 class="cl-hero-title">Hidden Bit</h1>
           <p class="cl-hero-sub">Security games · Student-written attacks · Adjacent hybrids</p>
           <p class="cl-hero-desc">
-            Run hidden-bit games over real primitives, write your own distinguishing attack, and connect experimental results with a precise security definition. Explore adjacent hybrids and bounded hard-core-predicate reconstruction in the later exhibits.
+            Run hidden-bit games over real primitives, write your own distinguishing attack, and connect experimental results with a precise security definition. Explore adjacent hybrids, bounded hard-core-predicate reconstruction and the Blum–Micali generator in the later exhibits.
           </p>
           <p class="cl-hero-desc"><a href="#student-adversary">Write your own adversary →</a></p>
         </div>
@@ -144,7 +144,7 @@
           <li><a href="#panel-forgery" data-route-tab="tab-forgery">03 Signature oracle</a><span>Ask for signatures, then try to make a new one.</span></li>
           <li><a href="#challenge" data-route-tab="tab-student" data-route-exercise="prf-xor-key">Challenge H1</a> and <a href="#challenge" data-route-tab="tab-student" data-route-exercise="prf-feistel-2">Challenge H4</a><span>Write your own attack in Python and measure it.</span></li>
         </ol>
-        <p class="route-note">Exhibits 05, 07 and 08 are marked Advanced. They cover the DDH reduction, hybrid proofs, Goldreich–Levin and target collisions. Try them after this path.</p>
+        <p class="route-note">Exhibits 05, 07, 08 and 10 are marked Advanced. They cover the DDH reduction, hybrid proofs, Goldreich–Levin, target collisions and the Blum–Micali generator. Try them after this path.</p>
       </nav>
 
       <section id="kat-strip" class="kat-strip" data-verdict="kat" role="status" aria-live="polite" aria-label="Known-answer test status">
@@ -184,6 +184,9 @@
           <button class="tab-btn exhibit-strip-item" role="tab" id="tab-student" aria-selected="false" aria-controls="challenge" data-panel="student" tabindex="-1">
             <span class="exhibit-strip-num" aria-hidden="true">09</span> Challenge
           </button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-blum-micali" aria-selected="false" aria-controls="panel-blum-micali" data-panel="blum-micali" tabindex="-1">
+            <span class="exhibit-strip-num" aria-hidden="true">10</span> Blum–Micali <span class="level-tag">Advanced</span>
+          </button>
         </div>
       </nav>
 
@@ -197,6 +200,7 @@
         <section id="panel-hybrid-proof" class="experiment-panel" role="tabpanel" aria-labelledby="tab-hybrid-proof" hidden></section>
         <section id="panel-tcr" class="experiment-panel" role="tabpanel" aria-labelledby="tab-tcr" hidden></section>
         <section id="challenge" class="experiment-panel" role="tabpanel" aria-labelledby="tab-student" hidden></section>
+        <section id="panel-blum-micali" class="experiment-panel" role="tabpanel" aria-labelledby="tab-blum-micali" hidden></section>
 
         <div class="lab-scope">
           <section class="scope-band" aria-labelledby="scope-title">
@@ -241,7 +245,7 @@
           <details class="sources">
             <summary>Definitions and primary sources</summary>
             <p>
-              Goldwasser–Micali (1984) · Rackoff–Simon (1991) · Goldreich–Levin (1989) · Bellare–Desai–Pointcheval–Rogaway (1998) · Goldwasser–Micali–Rivest (1988) · Bellare–Rogaway (2006) · Shoup (2004) · FIPS 197 · RFC 6979 · RFC 8032.
+              Goldwasser–Micali (1984) · Rackoff–Simon (1991) · Yao (1982) · Blum–Micali (1984) · Goldreich–Levin (1989) · Bellare–Desai–Pointcheval–Rogaway (1998) · Goldwasser–Micali–Rivest (1988) · Bellare–Rogaway (2006) · Shoup (2004) · FIPS 197 · RFC 6979 · RFC 8032 · RFC 3526.
             </p>
           </details>
         </div>
@@ -256,6 +260,9 @@
       <li><strong>Exhibit 01.</strong> Shafi Goldwasser and Silvio Micali, “Probabilistic encryption,” Journal of Computer and System Sciences 28(2), 1984, pp. 270–299. <a href="https://doi.org/10.1016/0022-0000(84)90070-9" target="_blank" rel="noopener noreferrer">doi:10.1016/0022-0000(84)90070-9</a>. Exhibit 01: Probabilistic encryption and the semantic-security (IND) definition that this lab&#39;s hidden-bit games measure; Exhibit 01 shows why deterministic textbook RSA and AES-ECB fail it, since re-encryption identifies the challenge exactly.</li>
       <li><strong>Exhibit 01, Challenge H9.</strong> Mihir Bellare, Tadayoshi Kohno and Chanathip Namprempre, “Breaking and provably repairing the SSH authenticated encryption scheme: A case study of the Encode-then-Encrypt-and-MAC paradigm,” ACM Transactions on Information and System Security 7(2), 2004, pp. 206–241. <a href="https://doi.org/10.1145/996943.996945" target="_blank" rel="noopener noreferrer">doi:10.1145/996943.996945</a>. Exhibit 01, H9: Finds the SSH authenticated encryption mechanism of its day insecure and proves repaired versions meet new chosen-ciphertext privacy and integrity notions; H9 chains CBC IVs in the SSH-2 style, and Exhibit 01&#39;s chained-IV fixture chains them the same way.</li>
       <li><strong>Exhibit 02.</strong> Daniel Bleichenbacher, “Chosen ciphertext attacks against protocols based on the RSA encryption standard PKCS #1,” Advances in Cryptology — CRYPTO ’98, 1998, pp. 1–12. <a href="https://doi.org/10.1007/bfb0055716" target="_blank" rel="noopener noreferrer">doi:10.1007/bfb0055716</a>. Exhibit 02: Chosen-ciphertext attacks against protocols based on the PKCS #1 RSA encryption standard, the attack class that Exhibit 02&#39;s CCA2 oracle lets students try against ElGamal and RSA-OAEP.</li>
+      <li><strong>Exhibit 07, Exhibit 10.</strong> Oded Goldreich and Leonid A. Levin, “A hard-core predicate for all one-way functions,” Proceedings of the Twenty-First Annual ACM Symposium on Theory of Computing (STOC ’89), 1989, pp. 25–32. <a href="https://doi.org/10.1145/73007.73010" target="_blank" rel="noopener noreferrer">doi:10.1145/73007.73010</a>. Exhibit 07, Exhibit 10: The inner product ⟨x,r⟩ is hard-core for the padded function (f(x),r) of any one-way f; Exhibit 07 runs its bounded reconstruction, and Exhibit 10 cites it as the general way to get the hard-core bit that Blum–Micali found specially for the discrete logarithm.</li>
+      <li><strong>Exhibit 10.</strong> Manuel Blum and Silvio Micali, “How to Generate Cryptographically Strong Sequences of Pseudorandom Bits,” SIAM Journal on Computing 13(4), 1984, pp. 850–864. <a href="https://doi.org/10.1137/0213053" target="_blank" rel="noopener noreferrer">doi:10.1137/0213053</a>. Exhibit 10: The generator this exhibit runs, the principal-square-root predicate B, the Lemma 1 and Theorem 3 reduction that Act B executes on a toy prime, and the Section 2.1 counter warning that Act C&#39;s broken generator reproduces.</li>
+      <li><strong>Exhibit 10.</strong> Andrew C. Yao, “Theory and application of trapdoor functions,” 23rd Annual Symposium on Foundations of Computer Science (FOCS 1982), 1982, pp. 80–91. <a href="https://doi.org/10.1109/SFCS.1982.45" target="_blank" rel="noopener noreferrer">doi:10.1109/SFCS.1982.45</a>. Exhibit 10: A generator that passes the next-bit test passes every efficient statistical test; Act C&#39;s hybrid ledger runs that argument and turns a distinguisher into a next-bit predictor.</li>
       <li><strong>Challenge H4.</strong> Michael Luby and Charles Rackoff, “How to Construct Pseudorandom Permutations from Pseudorandom Functions,” SIAM Journal on Computing 17(2), 1988, pp. 373–386. <a href="https://doi.org/10.1137/0217022" target="_blank" rel="noopener noreferrer">doi:10.1137/0217022</a>. H4: Section 5 gives this two-round distinguisher before proving the three-round result under pseudorandom-function assumptions for the round functions.</li>
       <li><strong>Challenge H6.</strong> Mihir Bellare, Viet Tung Hoang and Stefano Tessaro, “Message-Recovery Attacks on Feistel-Based Format Preserving Encryption,” Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security, 2016, pp. 444–455. <a href="https://doi.org/10.1145/2976749.2978390" target="_blank" rel="noopener noreferrer">doi:10.1145/2976749.2978390</a>. H6: It goes past distinguishing: on small domains it recovers messages from the FF1 and FF3 standards.</li>
       <li><strong>Challenge H7, H8, H9.</strong> M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A concrete security treatment of symmetric encryption,” Proceedings 38th Annual Symposium on Foundations of Computer Science, 1997, pp. 394–403. <a href="https://doi.org/10.1109/SFCS.1997.646128" target="_blank" rel="noopener noreferrer">doi:10.1109/SFCS.1997.646128</a>. H7: Sections two and three define left-or-right security and relate it to encryption of random plaintext. This exercise uses that left-or-right definition. H8: The paper compares real encryption with encryption of random plaintext. This exercise instead compares real ciphertext with uniform ciphertext strings; the definitions must be kept distinct. H9: Its CBC analysis gives every message a fresh random IV, which is exactly what chaining the IV gives up.</li>

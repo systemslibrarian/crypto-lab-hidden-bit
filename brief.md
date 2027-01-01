@@ -139,3 +139,6 @@ Goldwasser & Micali, "Probabilistic Encryption", JCSS 28(2), 1984. Rackoff & Sim
 ---
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
+## Extension, 2027-01-01 — Exhibit 10, Blum–Micali generator
+
+Roadmap row: *Hidden Bit | Blum–Micali generator | replaces One-Way Atlas (251 papers).* The lab gains a tenth tab (Advanced) teaching hard-core predicates and pseudorandom generators from one-way functions: the Blum–Micali generator over the RFC 3526 2048-bit MODP prime with g = 11, the paper's Lemma 1 / Theorem 3 reduction run on a toy safe prime and checked by brute force, the real-or-random game with Yao's hybrid argument, and a scoped negative claim (the parity of x is not hard-core for g^x). The brief's predicate [x < (p − 1)/2] was corrected to the paper's [x ≤ (p − 1)/2] on [1, p − 1]. Decisions, sources, vector provenance and mutations: [docs/decisions-blum-micali.md](docs/decisions-blum-micali.md).

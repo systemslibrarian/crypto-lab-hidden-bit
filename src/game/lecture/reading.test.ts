@@ -12,7 +12,13 @@ const EXHIBIT_PAPERS = [
   { label: 'Exhibit 01', catalogId: 'CL18657', doi: '10.1016/0022-0000(84)90070-9' },
   { label: 'Exhibit 01, Challenge H9', catalogId: 'CL10588', doi: '10.1145/996943.996945' },
   { label: 'Exhibit 02', catalogId: 'CL13813', doi: '10.1007/bfb0055716' },
+  { label: 'Exhibit 07, Exhibit 10', catalogId: 'CL10298', doi: '10.1145/73007.73010' },
+  { label: 'Exhibit 10', catalogId: 'CL31212', doi: '10.1137/0213053' },
+  // Yao (FOCS 1982) has no copy in the Master Catalog; docs/doi-verification.json says so.
+  { label: 'Exhibit 10', catalogId: undefined, doi: '10.1109/SFCS.1982.45' },
 ] as const;
+/** The OpenAlex check date of each exhibit paper: the first three on 24 Dec 2026, the Exhibit 10 additions on 1 Jan 2027. */
+const EXHIBIT_CHECKED = ['2026-12-24', '2026-12-24', '2026-12-24', '2027-01-01', '2027-01-01', '2027-01-01'] as const;
 /** The rest of the list: the papers the Challenge exercises read. */
 const exerciseRecords = records.slice(EXHIBIT_PAPERS.length);
 
@@ -40,13 +46,13 @@ describe('lecture reading list', () => {
     for (const record of crossrefRecords) expect(record.crossrefCheckedAt).toMatch(/^2026-12-10T/);
   });
 
-  it('opens with the three papers for Exhibits 01 and 02, each checked against OpenAlex on 24 Dec 2026', () => {
-    expect(records).toHaveLength(8);
+  it('opens with the exhibit papers, each checked against OpenAlex on its recorded date', () => {
+    expect(records).toHaveLength(11);
     const added = records.slice(0, EXHIBIT_PAPERS.length);
-    expect(added.map(({ label, catalogId, doi }) => ({ label, catalogId, doi }))).toEqual(EXHIBIT_PAPERS);
+    expect(added.map((record) => ({ label: record.label, catalogId: 'catalogId' in record ? record.catalogId : undefined, doi: record.doi }))).toEqual(EXHIBIT_PAPERS);
     const page = readFileSync(new URL('../../../index.html', import.meta.url), 'utf8');
-    for (const record of added) {
-      expect(record.checkedUtc).toBe('2026-12-24');
+    for (const [index, record] of added.entries()) {
+      expect(record.checkedUtc).toBe(EXHIBIT_CHECKED[index]);
       for (const name of record.label.split(', ')) {
         // Each label is a numbered exhibit on the page's strip or an exercise, and the note opens by naming it.
         const exhibit = /^Exhibit (\d\d)$/.exec(name)?.[1];
@@ -56,9 +62,9 @@ describe('lecture reading list', () => {
         expect(record.note.split(': ')[0]!.split(', ')).toContain(exercise);
       }
     }
-    for (const record of verification.records.slice(0, EXHIBIT_PAPERS.length)) {
+    for (const [index, record] of verification.records.slice(0, EXHIBIT_PAPERS.length).entries()) {
       expect(record.metadataSource).toBe(`https://api.openalex.org/works/doi:${record.doi}`);
-      expect(record.checkedUtc).toBe('2026-12-24');
+      expect(record.checkedUtc).toBe(EXHIBIT_CHECKED[index]);
     }
   });
 

@@ -15,6 +15,7 @@ import { initHybridProof } from './ui/hybridProof';
 import { initMultiKey } from './ui/multiKey';
 import { initSwitching } from './ui/switching';
 import { initTcr } from './ui/tcr';
+import { initBlumMicali } from './ui/blumMicali';
 import { initStudent } from './ui/student';
 
 function initTabs(): void {
@@ -128,5 +129,6 @@ initMultiKey();
 void initHybridProof();
 initTcr();
 initStudent();
+initBlumMicali();
 window.addEventListener('hashchange', landOnFurtherReading);
 landOnFurtherReading();

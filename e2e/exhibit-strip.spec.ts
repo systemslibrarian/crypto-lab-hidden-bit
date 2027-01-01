@@ -12,6 +12,7 @@ const CELLS = [
   ['Hybrid proof Advanced', 'panel-hybrid-proof'],
   ['Target collisions Advanced', 'panel-tcr'],
   ['Challenge', 'challenge'],
+  ['Blum–Micali Advanced', 'panel-blum-micali'],
 ] as const;
 
 /** How far the panel's top sits below the sticky top bar; a landed panel is just under it. */
@@ -43,7 +44,7 @@ test('arrow keys, Home and End move along the strip and keep the focused tab in 
   await boot(page);
   const tab = (index: number) => page.getByRole('tab', { name: CELLS[index]![0], exact: true });
   await tab(0).focus();
-  for (const [key, index] of [['ArrowRight', 1], ['End', 8], ['ArrowRight', 0], ['ArrowLeft', 8], ['Home', 0]] as const) {
+  for (const [key, index] of [['ArrowRight', 1], ['End', 9], ['ArrowRight', 0], ['ArrowLeft', 9], ['Home', 0]] as const) {
     await page.keyboard.press(key);
     await expect(tab(index)).toBeFocused();
     await expect(tab(index)).toHaveAttribute('aria-selected', 'true');
